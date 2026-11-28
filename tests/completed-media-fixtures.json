@@ -21,27 +21,25 @@
     }
   },
   "music": {
-    "task": "238d5fba-e9d7-4406-9374-dcac13f20a46",
+    "task": "1ec31ee3-32a0-4fa8-a6a4-363f0955967b",
     "response": {
       "success": true,
-      "task_id": "238d5fba-e9d7-4406-9374-dcac13f20a46",
-      "trace_id": "090bd2ae-950d-4081-9c0a-995f11089157",
+      "task_id": "1ec31ee3-32a0-4fa8-a6a4-363f0955967b",
+      "trace_id": "2f822600-d258-4cb9-a92e-a0a99f63807e",
       "data": [
         {
-          "id": "5c2eed05-b819-4649-8cfe-3619917e1e30",
-          "audio_url": "https://cdn.acedata2.cloud/suno/5c2eed05-b819-4649-8cfe-3619917e1e30.mp3",
-          "created_at": "2026-11-13T00:47:14.986Z",
+          "id": "f039d4eb-feee-4d5e-81aa-9dc4df901551",
+          "audio_url": "https://cdn.acedata2.cloud/suno/f039d4eb-feee-4d5e-81aa-9dc4df901551.mp3",
           "model": "chirp-v6",
           "state": "succeeded",
-          "duration": 236.6
+          "duration": 54.2
         },
         {
-          "id": "3d32e572-37e8-4523-839f-bbd1c2a8f5ab",
-          "audio_url": "https://cdn.acedata2.cloud/suno/3d32e572-37e8-4523-839f-bbd1c2a8f5ab.mp3",
-          "created_at": "2026-11-13T00:47:15.542Z",
+          "id": "04ba87d8-bd8f-4f8e-bd05-45cfbd94d53d",
+          "audio_url": "https://cdn.acedata2.cloud/suno/04ba87d8-bd8f-4f8e-bd05-45cfbd94d53d.mp3",
           "model": "chirp-v6",
           "state": "succeeded",
-          "duration": 236.44
+          "duration": 54.24
         }
       ]
     }
