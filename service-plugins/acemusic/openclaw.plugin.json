@@ -1,7 +1,7 @@
 {
   "id": "ace-acemusic",
   "name": "ACE Music by Ace Data Cloud",
-  "description": "ACE Music by Ace Data Cloud: native music generation and 9 optional service tools for OpenClaw.",
+  "description": "ACE Music by Ace Data Cloud: native music generation and 12 optional service tools for OpenClaw.",
   "categories": [
     "media"
   ],
@@ -53,7 +53,10 @@
       "ace_service_acemusic_generate_lyrics",
       "ace_service_acemusic_task_retrieve",
       "ace_service_acemusic_task_batch",
-      "ace_service_acemusic_task_list"
+      "ace_service_acemusic_task_list",
+      "ace_service_acemusic_upload_asset",
+      "ace_service_acemusic_get_asset",
+      "ace_service_acemusic_list_assets"
     ]
   },
   "musicGenerationProviderMetadata": {
@@ -231,6 +234,54 @@
       "sideEffecting": false
     },
     "ace_service_acemusic_task_list": {
+      "authProviders": [
+        "ace-acemusic"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-acemusic.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_acemusic_upload_asset": {
+      "authProviders": [
+        "ace-acemusic"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-acemusic.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_acemusic_get_asset": {
+      "authProviders": [
+        "ace-acemusic"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-acemusic.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_acemusic_list_assets": {
       "authProviders": [
         "ace-acemusic"
       ],

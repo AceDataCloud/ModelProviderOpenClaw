@@ -349,6 +349,9 @@
       "acedata_acemusic_task_retrieve",
       "acedata_acemusic_task_batch",
       "acedata_acemusic_task_list",
+      "acedata_acemusic_upload_asset",
+      "acedata_acemusic_get_asset",
+      "acedata_acemusic_list_assets",
       "acedata_face_transform",
       "acedata_fish_generate_audio",
       "acedata_fish_search_voices",
@@ -4191,6 +4194,54 @@
       "sideEffecting": false
     },
     "acedata_acemusic_task_list": {
+      "optional": true,
+      "authProviders": [
+        "acedatacloud"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.acedatacloud.config.serviceCredentials.acemusic",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "acedata_acemusic_upload_asset": {
+      "optional": true,
+      "authProviders": [
+        "acedatacloud"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.acedatacloud.config.serviceCredentials.acemusic",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "acedata_acemusic_get_asset": {
+      "optional": true,
+      "authProviders": [
+        "acedatacloud"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.acedatacloud.config.serviceCredentials.acemusic",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "acedata_acemusic_list_assets": {
       "optional": true,
       "authProviders": [
         "acedatacloud"

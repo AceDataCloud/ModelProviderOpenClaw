@@ -20,11 +20,11 @@ describe("independent Dify contract parity", () => {
     if (example.read_only !== undefined) expect(req.readOnly).toBe(example.read_only);
     for (const key of example.body_absent ?? []) expect(req.body).not.toHaveProperty(key);
   });
-  it("keeps 19 services, 115 named optional tools and native capability ownership discoverable", () => {
+  it("keeps 19 services, 118 named optional tools and native capability ownership discoverable", () => {
     const manifest = JSON.parse(readFileSync(new URL("../openclaw.plugin.json", import.meta.url), "utf8"));
     expect(SERVICES).toHaveLength(19);
     const names = SERVICES.flatMap(s => Object.keys(s.endpoints).filter(k => !k.includes(":"))).map(n => `acedata_${n}`);
-    expect(names).toHaveLength(115); expect(new Set(names).size).toBe(115);
+    expect(names).toHaveLength(118); expect(new Set(names).size).toBe(118);
     expect(manifest.contracts.tools).toEqual(names);
     for (const name of names) expect(manifest.toolMetadata[name].optional).toBe(true);
     expect(manifest.contracts.imageGenerationProviders).toHaveLength(6);
@@ -91,6 +91,16 @@ describe("native media request mapping", () => {
 });
 
 describe("ACE Music contracts and task recovery", () => {
+  it("uses the asset resource for paid imports, free reads and optional paired idea input", () => {
+    const service = serviceById("acemusic");
+    const id = "9a178886-cdec-42d2-b94d-3d25e461e904";
+    expect(prepare(service,"acemusic_upload_asset",{type:"midi",url:"https://example.org/owned.mid"})).toMatchObject({path:"/acemusic/assets",readOnly:false,body:{action:"upload",async:true}});
+    expect(prepare(service,"acemusic_get_asset",{id})).toMatchObject({path:"/acemusic/assets",readOnly:true,body:{action:"retrieve",id}});
+    expect(prepare(service,"acemusic_list_assets",{page:2,type:"image"}).body).toEqual({action:"retrieve",page:2,type:"image"});
+    expect(prepare(service,"acemusic_generate_music",{prompt:"A song",asset_id:id,asset_type:"video"}).body.asset_id).toBe(id);
+    expect(() => prepare(service,"acemusic_generate_music",{prompt:"A song",asset_id:id})).toThrow();
+  });
+
   const service = serviceById("acemusic");
 
   it("preserves required custom fields and rejects unsupported reference options before submission", () => {

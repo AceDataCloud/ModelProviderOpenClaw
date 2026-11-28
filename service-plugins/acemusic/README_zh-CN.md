@@ -1,6 +1,6 @@
 # ACE Music by Ace Data Cloud：OpenClaw 完整接入指南
 
-这是 Ace Data Cloud 维护的 ACE Music 独立集成，不是 ACE Music 厂商官方背书。只安装本服务的原生音乐能力、9 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
+这是 Ace Data Cloud 维护的 ACE Music 独立集成，不是 ACE Music 厂商官方背书。只安装本服务的原生音乐能力、12 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
 **先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
 
