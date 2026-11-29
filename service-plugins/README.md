@@ -5,7 +5,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 | Service | Code plugin | Verified ClawHub Skill |
 | --- | --- | --- |
 | Veo | `clawhub:@acedatacloud/veo-openclaw` | — |
-| Midjourney | `clawhub:@acedatacloud/midjourney-openclaw` | [@acedatacloud/midjourney](https://clawhub.ai/acedatacloud/skills/midjourney) |
+| Midjourney | [Private preview](midjourney/README.md) | [@acedatacloud/midjourney](https://clawhub.ai/acedatacloud/skills/midjourney) |
 | Google Search (SERP) | `clawhub:@acedatacloud/serp-openclaw` | [@acedatacloud/google-search](https://clawhub.ai/acedatacloud/skills/google-search) |
 | Seedream | `clawhub:@acedatacloud/seedream-openclaw` | [@acedatacloud/seedream](https://clawhub.ai/acedatacloud/skills/seedream) |
 | Wan | `clawhub:@acedatacloud/wan-openclaw` | — |

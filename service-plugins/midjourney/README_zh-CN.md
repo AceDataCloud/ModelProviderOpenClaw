@@ -2,21 +2,13 @@
 
 这是 Ace Data Cloud 维护的 Midjourney 独立集成，不是 Midjourney 厂商官方背书。只安装本服务的原生图片和视频能力、9 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
-**先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
+**私有预览。** 使用 Midjourney 需要有该服务权限的 Ace Data Cloud 账号。
 
-## 1. 在官方商店找到正确插件
-
-在 [ClawHub Plugins](https://clawhub.ai/plugins) 搜索 **Midjourney**，打开 [Midjourney by Ace Data Cloud](https://clawhub.ai/acedatacloud/plugins/midjourney-openclaw)。核对 owner 为 **acedatacloud**、包为 **@acedatacloud/midjourney-openclaw**，再查看版本、来源及安全提示。
-
-安装到你实际运行的 OpenClaw：
+## 1. 安装经过评审的归档
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/midjourney-openclaw
+openclaw plugins install npm-pack:./acedatacloud-midjourney-openclaw-0.1.0.tgz
 ```
-
-若需固定版本，追加商店当前确实公开的 `@版本号`。检查 OpenClaw/Node 要求与安装权限；最低版本声明不表示每个旧版都逐一实测。不要用关闭安全检查的方式绕过安装失败或来源警告。
-
-本包有独立 runtime ID `ace-midjourney`，可与 Ace 合集及其他单服务包共存。只含指令的 Skill 条目与本代码插件不同，安装 Skill 不会自动安装原生媒体 Provider。
 
 ## 2. 注册、登录 Ace 并取得专用 Token
 

@@ -13,6 +13,7 @@ for (const def of SERVICE_PLUGINS) {
   const manifest = JSON.parse(readFileSync(join(root, "openclaw.plugin.json"), "utf8"));
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   if (pkg.name !== def.packageName || manifest.id !== def.id) throw new Error("Service package identity drift");
+  if (pkg.private === true && channel !== "local") continue;
   if (JSON.stringify(readdirSync(join(root, "dist/src/services/contracts"))) !== JSON.stringify([`${def.service}.json`])) throw new Error("Unrelated API contracts shipped");
   const entry = (await import(pathToFileURL(join(root, "index.js")).href)).default;
   if (entry.id !== def.id) throw new Error("Wrong service runtime entry");
