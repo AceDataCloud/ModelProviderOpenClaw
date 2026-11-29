@@ -4,7 +4,7 @@ import { normalizeResolvedSecretInputString } from "openclaw/plugin-sdk/secret-i
 import { record } from "../services/client.js";
 import { registerMediaProviders } from "../services/media.js";
 import { registerServiceTools } from "../services/tools.js";
-import type { ServicePluginDefinition } from "./definitions.js";
+import type { MediaServicePluginDefinition, ServicePluginDefinition } from "./definitions.js";
 
 export function configuredServiceKey(def: ServicePluginDefinition, cfg?: OpenClawConfig): string | undefined {
   const value = record(cfg?.plugins?.entries?.[def.id]?.config).apiKey;
@@ -22,13 +22,13 @@ export async function resolveStandaloneKey(def: ServicePluginDefinition, api: Op
   if (!auth.apiKey) throw new Error(`Configure ${def.label} by Ace Data Cloud with a key allowing this service.`);
   return auth.apiKey;
 }
-export function applyServiceConfig(def: ServicePluginDefinition, cfg: OpenClawConfig): OpenClawConfig {
+export function applyServiceConfig(def: MediaServicePluginDefinition, cfg: OpenClawConfig): OpenClawConfig {
   if (cfg.agents?.defaults?.mediaModels?.[def.kind]) return cfg;
   return { ...cfg, agents: { ...cfg.agents, defaults: { ...cfg.agents?.defaults,
     mediaModels: { ...cfg.agents?.defaults?.mediaModels, [def.kind]: { primary: `${def.id}/${def.model}` } },
   } } };
 }
-export function createServicePlugin(def: ServicePluginDefinition) {
+export function createServicePlugin(def: MediaServicePluginDefinition) {
   return definePluginEntry({
     id: def.id, name: `${def.label} by Ace Data Cloud`,
     description: `${def.label} ${def.kind} generation, editing and task retrieval through Ace Data Cloud.`,

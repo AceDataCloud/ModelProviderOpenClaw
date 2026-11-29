@@ -111,4 +111,9 @@ MIT License. Maintained by Ace Data Cloud, dev@acedata.cloud.
 
 ## Independent service entry points
 
-Dedicated packages under [service-plugins](service-plugins) expose **ACE Music by Ace Data Cloud**, **Suno by Ace Data Cloud**, **Seedance by Ace Data Cloud**, **HappyHorse by Ace Data Cloud**, **GPT Image by Ace Data Cloud**, and **Nano Banana by Ace Data Cloud**. They share this source but register only their service media provider and tools, use separate keys, and can coexist with the collection. Publication is verified per package and version; consult each ClawHub listing rather than inferring availability from this source. Each README has the exact future package ID, API token steps, native auth choice and same-task result workflow.
+The [standalone packages](service-plugins) share the collection's API adapters and use service-specific credentials. Each package can coexist with the collection and has a README with its exact install command and credential setup. Check the linked ClawHub listing in each README for published versions.
+
+- ACE Music and Suno for music
+- GPT Image, Nano Banana, Seedream, and Midjourney for images
+- Seedance, HappyHorse, Veo, Wan, and Midjourney for video
+- Google Search (SERP) for web search

@@ -1,9 +1,10 @@
 // Full Chinese onboarding, rendered into both the standalone file and public README.
 export function renderChineseReadme({ def, toolCount, app, pricing, usageUrl, listing, referenceImage, usage, retrieve }) {
   const kind = { image: "图片", video: "视频", music: "音乐" }[def.kind];
+  const capabilities = def.service === "midjourney" ? "图片和视频" : kind;
   return `# ${def.label} by Ace Data Cloud：OpenClaw 完整接入指南
 
-这是 Ace Data Cloud 维护的 ${def.label} 独立集成，不是 ${def.label} 厂商官方背书。只安装本服务的原生${kind}能力、${toolCount} 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
+这是 Ace Data Cloud 维护的 ${def.label} 独立集成，不是 ${def.label} 厂商官方背书。只安装本服务的原生${capabilities}能力、${toolCount} 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
 **先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
 
