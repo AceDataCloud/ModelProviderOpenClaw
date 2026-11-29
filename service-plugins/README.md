@@ -12,7 +12,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 
 Each package uses its service icon from the corresponding Ace Data Cloud integration. The Veo source is converted to PNG for the package.
 
-- [Veo](https://github.com/AceDataCloud/VeoDify/blob/bba7352e46e66b3afd3b038d944003a26436743f/_assets/icon.jpg)
+- [Veo](https://github.com/AceDataCloud/VeoN8N/blob/ab5650893bf9c942a43933b259e261eef748bf03/nodes/VeoVideo/icon.svg)
 - [Midjourney](https://github.com/AceDataCloud/MidjourneyDify/blob/b201468a2a0817f4c7fcb8db7af08fb96ae8569c/_assets/icon.png)
 - [Google Search](https://github.com/AceDataCloud/GoogleSearchDify/blob/e67e629bdff07e41a3e99f7ac0242bf12b756137/_assets/icon.png)
 - [Seedream](https://github.com/AceDataCloud/SeedreamDify/blob/9a5ddbbfbee624fcdcaa634ef3a78c1152053ae8/_assets/icon.png)
