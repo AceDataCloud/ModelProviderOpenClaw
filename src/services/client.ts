@@ -157,13 +157,14 @@ function normalizeAceMusic(body: unknown, taskId: string, retrieved: boolean): S
     const track = record(item);
     return !partial || (track.state ?? track.status) === "succeeded";
   }) : [];
+  const reference = done && !partial && ["midi", "image", "video"].includes(String(record(payload.data).type)) && typeof record(payload.data).id === "string" ? record(payload.data) : undefined;
   const urls = delivered.map(item => record(item).audio_url).filter(
     (url): url is string => typeof url === "string" && url.startsWith("https://")
   );
   return {
     status: partial ? "partial" : done ? "succeeded" : "pending",
     success: done && !partial, task_id: id, trace_id: trace, media_urls: urls,
-    data: cleanResult(delivered), result: done ? cleanResult({ ...payload, state, data: delivered }) : { state },
+    data: cleanResult(reference ?? delivered), result: done ? cleanResult({ ...payload, state, data: reference ?? delivered }) : { state },
   };
 }
 
@@ -199,7 +200,7 @@ export class ServiceClient {
     const endpoint = service.endpoints[tool];
     if (!endpoint) throw new Error("Unknown service operation.");
     const settle = (body: unknown, id: string, retrieved: boolean, synchronous = false) =>
-      service.id === "acemusic" && endpoint.operation !== "task_list"
+      service.id === "acemusic" && !["task_list", "get_asset", "list_assets"].includes(endpoint.operation)
         ? normalizeAceMusic(body, id, retrieved)
         : normalize(body, id, retrieved, synchronous, service.id === "seedream");
     if (endpoint.operation === "task") {

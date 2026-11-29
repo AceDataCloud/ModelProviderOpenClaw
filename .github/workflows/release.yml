@@ -36,10 +36,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: OpenClawProvider
-          ref: ${{ inputs.packages == 'provider' && github.sha || steps.ref.outputs.ref }}
+          ref: ${{ (inputs.packages == 'provider' || inputs.packages == 'acemusic') && github.sha || steps.ref.outputs.ref }}
 
-      - name: Check provider release tag against the selected main revision
-        if: inputs.packages == 'provider'
+      - name: Check the scoped release tag against the selected main revision
+        if: inputs.packages == 'provider' || inputs.packages == 'acemusic'
         working-directory: OpenClawProvider
         env:
           RELEASE_TAG: ${{ inputs.tag }}
