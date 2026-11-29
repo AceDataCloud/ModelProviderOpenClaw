@@ -98,18 +98,13 @@ jobs:
         run: |
           node scripts/build-service-plugins.mjs
           node scripts/check-service-plugins.mjs
-      - name: Verify published channels against the most recent release
+      - name: Verify published service plugin releases
         working-directory: OpenClawProvider
         env:
-          GH_TOKEN: ${{ github.token }}
           SERVICE_PLUGIN_HOST: ${{ runner.temp }}/openclaw-stable/node_modules/openclaw/openclaw.mjs
         run: |
-          # A provider-only release carries no independent service package.
-          # Rebuild the most recent release that actually shipped service tarballs.
-          release_tag=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -rs \
-            '[.[][] | select(.draft == false and .prerelease == false) | select(any(.assets[]?; .name | test("^acedatacloud-.+-openclaw-[0-9].*\\.tgz$")))] | first.tag_name')
-          test -n "$release_tag" && test "$release_tag" != null
-          git fetch --depth=1 origin "refs/tags/$release_tag"
+          # This release has five service plugins available on both npm and ClawHub.
+          git fetch --depth=1 origin refs/tags/v2026.11.13
           git worktree add --detach "$RUNNER_TEMP/openclaw-published-source" FETCH_HEAD
           cd "$RUNNER_TEMP/openclaw-published-source"
           ln -s "$GITHUB_WORKSPACE/OpenClawProvider/node_modules" node_modules
@@ -118,6 +113,14 @@ jobs:
           SERVICE_PLUGIN_CHANNEL=clawhub node scripts/check-service-plugins.mjs
           SERVICE_PLUGIN_CHANNEL=npm node scripts/check-service-plugins.mjs
           cd "$GITHUB_WORKSPACE/OpenClawProvider"
+
+          # The separately shipped ACE Music 0.2.0 has an npm release.
+          export OPENCLAW_HOME="$RUNNER_TEMP/published-home-acemusic"
+          export OPENCLAW_STATE_DIR="$RUNNER_TEMP/published-state-acemusic"
+          export OPENCLAW_CONFIG_PATH="$OPENCLAW_STATE_DIR/openclaw.json"
+          node "$SERVICE_PLUGIN_HOST" plugins install 'npm:@acedatacloud/acemusic-openclaw@0.2.0' --force --accept-capabilities
+          node "$SERVICE_PLUGIN_HOST" plugins inspect ace-acemusic --runtime --json > published-acemusic-runtime-inspect.json
+          jq -e '(.plugin | .status == "loaded" and .packageName == "@acedatacloud/acemusic-openclaw" and .packageVersion == "0.2.0" and .musicGenerationProviderIds == ["ace-acemusic"]) and all(.diagnostics[]; .level != "error")' published-acemusic-runtime-inspect.json
           npm view @acedatacloud/openclaw-provider@2026.10.12 dist --json --registry=https://registry.npmjs.org > provider-public-dist.json
 
       - name: Verify guarded downloads of existing media
