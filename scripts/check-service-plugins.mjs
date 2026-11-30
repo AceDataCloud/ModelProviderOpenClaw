@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.ts";
+import { SERVICE_PLUGINS, servicePluginContracts } from "../src/service-plugins/definitions.ts";
 const host = process.env.SERVICE_PLUGIN_HOST;
 const channel = process.env.SERVICE_PLUGIN_CHANNEL ?? "local";
 if (!["local", "clawhub", "npm"].includes(channel)) throw new Error("Unsupported service install channel");
@@ -17,6 +17,7 @@ for (const def of SERVICE_PLUGINS) {
   const manifest = JSON.parse(readFileSync(join(root, "openclaw.plugin.json"), "utf8"));
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   if (pkg.name !== def.packageName || manifest.id !== def.id) throw new Error("Service package identity drift");
+  if (pkg.private === true && channel !== "local") continue;
   if (JSON.stringify(readdirSync(join(root, "dist/src/services/contracts"))) !== JSON.stringify([`${def.service}.json`])) throw new Error("Unrelated API contracts shipped");
   const entry = (await import(pathToFileURL(join(root, "index.js")).href)).default;
   if (entry.id !== def.id) throw new Error("Wrong service runtime entry");
@@ -25,7 +26,7 @@ for (const def of SERVICE_PLUGINS) {
   if (iconHashes.has(iconSha256)) throw new Error(`${def.id} reuses another plugin's icon`);
   iconHashes.add(iconSha256);
   execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", process.cwd()], { cwd: root, stdio: "inherit" });
-  const tar = join(process.cwd(), `acedatacloud-${def.service}-openclaw-${pkg.version}.tgz`);
+  const tar = join(process.cwd(), `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`);
   const packedIcon = execFileSync("tar", ["-xOf", tar, `package/${iconPath}`]);
   if (!packedIcon.equals(icon)) throw new Error(`${def.id} packed icon differs from its source`);
   if (host) {
@@ -44,14 +45,16 @@ for (const def of SERVICE_PLUGINS) {
     const installedIconSha256 = iconHash(readFileSync(join(actual.rootDir, iconPath)));
     if (installedPackage.version === pkg.version && installedIconSha256 !== iconSha256) throw new Error(`${def.id} installed icon differs from its source`);
     if (actual.status !== "loaded" || result.diagnostics.some(x => x.level === "error")) throw new Error(`${def.id} did not load`);
-    for (const [field, contract] of [["toolNames", "tools"], [`${def.kind}GenerationProviderIds`, `${def.kind}GenerationProviders`]]) {
+    const nativeContracts = servicePluginContracts(def);
+    for (const [field, contract] of [["toolNames", "tools"], ...nativeContracts.map(contract => [`${contract.slice(0, -1)}Ids`, contract])]) {
       if (JSON.stringify([...actual[field]].sort()) !== JSON.stringify([...manifest.contracts[contract]].sort())) throw new Error(`${def.id} runtime contract mismatch ${field}`);
     }
-    if (actual.providerIds.length !== 1 || actual.providerIds[0] !== def.id) throw new Error("Unrelated auth provider registered");
-    const models = JSON.parse(run(["models", "list", "--provider", def.id, "--all", "--json"]));
+    const expectedProviders = def.kind === "search" ? [] : [def.id];
+    if (JSON.stringify(actual.providerIds) !== JSON.stringify(expectedProviders)) throw new Error("Unexpected auth provider registered");
+    const models = def.kind === "search" ? { models: [] } : JSON.parse(run(["models", "list", "--provider", def.id, "--all", "--json"]));
     // models list is the text-inference inventory; media discovery belongs to
     // the host native capability registration/manifest, not invented chat rows.
     if (models.models.some(x => !x.key.startsWith(def.id + "/"))) throw new Error("Unrelated chat models exposed by media-only package");
-    writeFileSync(join(evidence, `${channel}-${def.service}.json`), JSON.stringify({ channel, package: pkg.name, version: installedPackage.version, candidateVersion: pkg.version, pluginId: def.id, status: actual.status, installedIconSha256, tools: actual.toolNames, textModels: models.models, nativeCapability: {kind:def.kind, providerId:def.id, contract:manifest.contracts[`${def.kind}GenerationProviders`]}, diagnostics: result.diagnostics, authenticatedApiCalls: 0, newGenerationCalls: 0 }, null, 2) + "\n");
+    writeFileSync(join(evidence, `${channel}-${def.service}.json`), JSON.stringify({ channel, package: pkg.name, version: installedPackage.version, candidateVersion: pkg.version, pluginId: def.id, status: actual.status, installedIconSha256, tools: actual.toolNames, textModels: models.models, nativeCapabilities: Object.fromEntries(nativeContracts.map(contract => [contract, manifest.contracts[contract]])), diagnostics: result.diagnostics, authenticatedApiCalls: 0, newGenerationCalls: 0 }, null, 2) + "\n");
   }
 }

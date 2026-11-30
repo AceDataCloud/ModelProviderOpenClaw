@@ -4,7 +4,9 @@ import type { OpenClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
 import aggregate from "../index.js";
 import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.js";
 import { createServicePlugin, applyServiceConfig, resolveStandaloneKey } from "../src/service-plugins/entry.js";
+import serp from "../src/service-plugins/google-search.js";
 import { serviceById } from "../src/services/catalog.js";
+import { operationModels } from "../src/services/media.js";
 
 function registry() {
   const rows = { provider: [] as any[], image: [] as any[], video: [] as any[], music: [] as any[], speech: [] as any[], search: [] as any[], tools: [] as any[], catalogs: [] as any[] };
@@ -21,23 +23,25 @@ function registry() {
 }
 describe("independent service plugins", () => {
   for (const def of SERVICE_PLUGINS) {
+    if (def.kind === "search") continue;
     it(`${def.label} registers exactly its native capability and owned optional tools`, () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
       const manifest = JSON.parse(readFileSync(new URL(`../service-plugins/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
       expect(rows.provider.map(x => x.id)).toEqual([def.id]);
-      expect([...rows.image, ...rows.video, ...rows.music].map(x => x.id)).toEqual([def.id]);
+      expect([...rows.image, ...rows.video, ...rows.music].map(x => x.id)).toEqual(def.service === "midjourney" ? [def.id, def.id] : [def.id]);
+      expect(rows.video.map(x => x.id)).toEqual(def.service === "midjourney" || def.kind === "video" ? [def.id] : []);
       expect(rows[def.kind]).toHaveLength(1); expect(rows.speech).toHaveLength(0); expect(rows.search).toHaveLength(0);
       expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
       expect(rows.tools.every(x => x.optional)).toBe(true);
       const names = Object.keys(serviceById(def.service).endpoints).filter(name => !name.includes(":"));
       expect(rows.tools.map(x => x.name)).toEqual(names.map(name => `ace_service_${name}`));
       expect(manifest.name).toBe(`${def.label} by Ace Data Cloud`);
-      expect(rows.catalogs[0].staticCatalog().every((x: any) => x.provider === def.id && x.authEnvVars.includes(def.envVar))).toBe(true);
+      expect(rows.catalogs.flatMap(x => x.staticCatalog()).every((x: any) => x.provider === def.id && x.authEnvVars.includes(def.envVar))).toBe(true);
       expect(manifest.providerAuthChoices[0].optionKey).toBe(manifest.providerAuthChoices[0].cliFlag.slice(2).replace(/-([a-z])/g, (_m: string, c: string) => c.toUpperCase()));
       const config = { agents: { defaults: { model: { primary: "other/chat" }, mediaModels: { [def.kind]: { primary: "other/media" } } } } };
       expect(applyServiceConfig(def, config)).toBe(config);
       expect(applyServiceConfig(def, {}).agents?.defaults?.mediaModels?.[def.kind]).toEqual({primary:`${def.id}/${def.model}`});
-      expect((serviceById(def.service).endpoints[def.action].properties.model.enum as string[])).toContain(def.model);
+      expect(operationModels(serviceById(def.service).endpoints[def.action])).toContain(def.model);
     });
     it(`${def.label} resolves only its scoped key/profile and fails closed for unresolved overrides`, async () => {
       const { api, resolve } = registry();
@@ -51,8 +55,10 @@ describe("independent service plugins", () => {
   it("coexists with the collection and all standalone service packages", () => {
     const { rows, api } = registry(); aggregate.register!(api);
     expect(rows.music.map(provider => provider.id)).toEqual(["acedatacloud-suno", "acedatacloud-acemusic"]);
-    for (const def of SERVICE_PLUGINS) createServicePlugin(def).register!(api);
-    for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.tools.map(x => ({id:x.name}))]) {
+    for (const def of SERVICE_PLUGINS) {
+      (def.kind === "search" ? serp : createServicePlugin(def)).register!(api);
+    }
+    for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);
     }
   });
@@ -68,6 +74,51 @@ describe("independent service plugins", () => {
       expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer test-scoped-key");
     } finally { vi.unstubAllGlobals(); }
   });
+});
+
+it("standalone SERP uses its own key and fixed origin for both search entry points", async () => {
+  const { rows, api, resolve } = registry();
+  serp.register!(api);
+  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/google-search/openclaw.plugin.json", import.meta.url), "utf8"));
+  const provider = rows.search[0];
+  expect(rows.search.map(x => x.id)).toEqual(manifest.contracts.webSearchProviders);
+  expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
+  expect(rows.provider).toHaveLength(0);
+  expect(provider.credentialPath).toBe("plugins.entries.ace-serp.config.apiKey");
+
+  const cfg = { plugins: { entries: { acedatacloud: { config: {
+    webSearch: { apiKey: "aggregate-key", baseUrl: "https://directory.example" },
+  } } } } };
+  const fetchMock = vi.fn(async () => Response.json({
+    organic: [{ title: "OpenClaw", link: "https://openclaw.ai" }],
+  }));
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("ACEDATA_API_KEY", "aggregate-env");
+  vi.stubEnv("ACEDATA_SERP_API_KEY", "");
+  try {
+    const native = provider.createTool({ config: cfg });
+    const optional = rows.tools[0].factory({ config: cfg });
+    await expect(native.execute({ query: "OpenClaw" })).rejects.toThrow("ACEDATA_SERP_API_KEY");
+    await expect(optional.execute("call", { query: "OpenClaw" })).rejects.toThrow("ACEDATA_SERP_API_KEY");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    provider.setConfiguredCredentialValue(cfg, "scoped-search-key");
+    expect(provider.getConfiguredCredentialValue(cfg)).toBe("scoped-search-key");
+    await expect(native.execute({ query: "OpenClaw", count: 2 })).resolves.toMatchObject({
+      organic_results: [{ title: "OpenClaw", link: "https://openclaw.ai" }],
+    });
+    await optional.execute("call", { query: "OpenClaw", type: "images", image_size: "large" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const calls = fetchMock.mock.calls as unknown as [string | URL, RequestInit][];
+    for (const [url, options] of calls) {
+      expect(String(url)).toBe("https://api.acedata.cloud/serp/google");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-search-key");
+      expect(options.redirect).toBe("error");
+    }
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ number: 2 });
+    expect(JSON.parse(calls[1][1].body as string)).toMatchObject({ image_size: "large" });
+    expect(resolve).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });
 
 it("ACE Music native generation preserves an ordinary prompt and rejects supplied lyrics", async () => {

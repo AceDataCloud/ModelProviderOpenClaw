@@ -127,12 +127,16 @@ jobs:
         working-directory: OpenClawProvider
         run: node scripts/verify-public-media.mjs && node scripts/verify-media-adapters.mjs
 
+      - name: Stage public CI package archives
+        working-directory: OpenClawProvider
+        run: node scripts/publish-release-artifacts.mjs . --stage ci-public-artifacts
+
       - name: Save build and resolved lockfile
         uses: actions/upload-artifact@v4
         with:
           name: provider-package
           path: |
-            OpenClawProvider/*.tgz
+            OpenClawProvider/ci-public-artifacts/*.tgz
             OpenClawProvider/pnpm-lock.yaml
             OpenClawProvider/*runtime-inspect.json
             OpenClawProvider/stable-models.json

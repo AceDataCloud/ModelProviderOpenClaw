@@ -1,11 +1,17 @@
 // Full Chinese onboarding, rendered into both the standalone file and public README.
 export function renderChineseReadme({ def, toolCount, app, pricing, usageUrl, listing, referenceImage, usage, retrieve }) {
   const kind = { image: "图片", video: "视频", music: "音乐" }[def.kind];
-  return `# ${def.label} by Ace Data Cloud：OpenClaw 完整接入指南
+  const capabilities = def.service === "midjourney" ? "图片和视频" : kind;
+  const archive = `${def.packageName.slice(1).replace("/", "-")}-${def.version}.tgz`;
+  const install = def.private === true ? `**私有预览。** 使用 ${def.label} 需要有该服务权限的 Ace Data Cloud 账号。
 
-这是 Ace Data Cloud 维护的 ${def.label} 独立集成，不是 ${def.label} 厂商官方背书。只安装本服务的原生${kind}能力、${toolCount} 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
+## 1. 安装经过评审的归档
 
-**先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
+\`\`\`sh
+openclaw plugins install npm-pack:./${archive}
+\`\`\`
+
+` : `**先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
 
 ## 1. 在官方商店找到正确插件
 
@@ -21,7 +27,12 @@ openclaw plugins install clawhub:${def.packageName}
 
 本包有独立 runtime ID \x60${def.id}\x60，可与 Ace 合集及其他单服务包共存。只含指令的 Skill 条目与本代码插件不同，安装 Skill 不会自动安装原生媒体 Provider。
 
-## 2. 注册、登录 Ace 并取得专用 Token
+`;
+  return `# ${def.label} by Ace Data Cloud：OpenClaw 完整接入指南
+
+这是 Ace Data Cloud 维护的 ${def.label} 独立集成，不是 ${def.label} 厂商官方背书。只安装本服务的原生${capabilities}能力、${toolCount} 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
+
+${install}## 2. 注册、登录 Ace 并取得专用 Token
 
 1. 新用户先注册并登录 [Ace Data Cloud → Applications](${app})。
 2. 打开 **General application**；如果没有，选择 **Initialize General Application**。通用应用可访问账号已经拥有权限的服务；专用服务应用的 Key 仅能使用该服务。
