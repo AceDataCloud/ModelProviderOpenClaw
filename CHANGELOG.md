@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.11.30
+
+- Use product icons for the independent Suno 0.1.4, ACE Music 0.2.1, and GPT Image, HappyHorse, Nano Banana and Seedance 0.1.3 packages.
+
 ## 2026.11.28
 
 - Add nine Tripo tools for 3D generation, model processing, animation and task retrieval. Model downloads are included in completed tool results.

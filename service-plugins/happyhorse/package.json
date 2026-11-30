@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/happyhorse-openclaw",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "HappyHorse by Ace Data Cloud: native video generation and 3 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",

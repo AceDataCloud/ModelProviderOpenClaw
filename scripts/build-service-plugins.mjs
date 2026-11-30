@@ -1,17 +1,26 @@
 // One canonical implementation, independently installable service packages.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, unlinkSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.ts";
 import { renderChineseReadme } from "./service-plugin-readme-zh.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const outputRoot = process.env.SERVICE_PLUGIN_OUTPUT ?? join(root, "service-plugins");
+const sourceRoot = join(root, "service-plugins");
+const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
 const base = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const versionFor = service => service === "acemusic" ? "0.2.0" : service === "suno" ? "0.1.3" : "0.1.2";
+const versions = {
+  acemusic: "0.2.1",
+  "gpt-image": "0.1.3",
+  happyhorse: "0.1.3",
+  "nano-banana": "0.1.3",
+  seedance: "0.1.3",
+  suno: "0.1.4",
+};
 const publicStatus = "Independent service release. Before installing, check that the linked ClawHub listing shows this package and an approved published version; source code or CI alone does not prove publication. The package may be available on ClawHub before npm.";
 function write(path, value) { mkdirSync(join(path, ".."), { recursive: true }); writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n"); }
 for (const def of SERVICE_PLUGINS) {
-  const version = versionFor(def.service);
+  const version = versions[def.service];
+  if (!version) throw new Error(`Missing package version for ${def.service}`);
   const out = join(outputRoot, def.service);
   const contract = JSON.parse(readFileSync(join(root, `src/services/contracts/${def.service}.json`), "utf8"));
   const endpointNames = Object.keys(contract.endpoints).filter(name => !name.includes(":"));
@@ -36,7 +45,10 @@ for (const def of SERVICE_PLUGINS) {
   write(join(out, "dist/src/services/catalog.js"), `import c0 from "./contracts/${def.service}.json" with { type: "json" };\nexport const SERVICES = [c0];\nexport function serviceById(id) { const s = SERVICES.find(s => s.id === id); if (!s) throw new Error("Unknown service: " + id); return s; }\n`);
   for (const name of readdirSync(join(out, "dist/src/service-plugins"))) if (!['entry.js', 'entry.d.ts', 'definitions.js', 'definitions.d.ts', `${def.service}.js`, `${def.service}.d.ts`].includes(name)) unlinkSync(join(out, "dist/src/service-plugins", name));
   }
-  cpSync(join(root, "assets"), join(out, "assets"), { recursive: true }); cpSync(join(root, "LICENSE"), join(out, "LICENSE"));
+  // The checked-in service directory owns its artwork, including for builds into a separate output directory.
+  const source = join(sourceRoot, def.service);
+  if (out !== source) cpSync(join(source, "assets"), join(out, "assets"), { recursive: true });
+  cpSync(join(root, "LICENSE"), join(out, "LICENSE"));
   write(join(out, "index.js"), `export { default } from "./dist/src/service-plugins/${def.service}.js";\n`);
   write(join(out, "package.json"), pkg); write(join(out, "openclaw.plugin.json"), fields);
   const utm = "utm_source=opensource&utm_medium=referral&utm_campaign=evergreen";
