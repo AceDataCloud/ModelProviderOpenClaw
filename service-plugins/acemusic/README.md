@@ -14,7 +14,7 @@ From an OpenClawProvider checkout containing ACE Music:
 ```sh
 pnpm install --frozen-lockfile && pnpm build:services
 npm pack ./service-plugins/acemusic --ignore-scripts
-openclaw plugins install npm-pack:./acedatacloud-acemusic-openclaw-0.2.0.tgz
+openclaw plugins install npm-pack:./acedatacloud-acemusic-openclaw-0.2.1.tgz
 ```
 
 The local archive works before registry publication. Set `ACEDATA_ACEMUSIC_API_KEY` for the OpenClaw process. The native song command accepts an ordinary idea prompt. OpenClaw can ignore unsupported lyrics or instrumental overrides before calling a provider. For custom lyrics use the optional custom music tool and supply title, lyric and style.
