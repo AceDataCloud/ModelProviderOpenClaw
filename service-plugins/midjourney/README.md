@@ -4,7 +4,7 @@
 
 Use Midjourney through Ace Data Cloud without installing the all-services provider. This vendor-maintained integration is not an official Midjourney endorsement. It registers only this service's native image and video providers, 9 optional tools, and a service usage skill. Your chat provider stays unchanged.
 
-**Service access.** Requires an Ace Data Cloud application with existing Midjourney API access. Ace Data Cloud authorizes each API request. This client connects to the Ace Data Cloud API and uses an Ace application key. See the [API definitions](https://docs.acedata.cloud/openapi/midjourney.json).
+**Service access.** Requires an Ace Data Cloud application with existing Midjourney API access. Ace Data Cloud authorizes each API request. This client connects to the Ace Data Cloud API and uses an Ace application key. See the [API definitions](https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en).
 
 **Independent service release. Before installing, check that the linked ClawHub listing shows this package and an approved published version; source code or CI alone does not prove publication. The package may be available on ClawHub before npm.**
 
@@ -79,7 +79,7 @@ Prompts/reference URLs go to https://api.acedata.cloud; billable operations cons
 
 这是 Ace Data Cloud 维护的 Midjourney 独立集成，不是 Midjourney 厂商官方背书。只安装本服务的原生图片和视频能力、9 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
-**服务权限。** 请使用已经获准调用 Midjourney API 的 Ace Data Cloud 应用。插件通过 Ace Data Cloud 应用密钥访问 Ace Data Cloud API，服务端逐次检查权限。 [API 定义](https://docs.acedata.cloud/openapi/midjourney.json)
+**服务权限。** 请使用已经获准调用 Midjourney API 的 Ace Data Cloud 应用。插件通过 Ace Data Cloud 应用密钥访问 Ace Data Cloud API，服务端逐次检查权限。 [API 定义](https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en)
 
 **先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
 
