@@ -5,8 +5,9 @@ import aggregate from "../index.js";
 import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.js";
 import { createServicePlugin, applyServiceConfig, resolveStandaloneKey } from "../src/service-plugins/entry.js";
 import serp from "../src/service-plugins/google-search.js";
+import qwenImage from "../src/service-plugins/qwen-image.js";
 import { serviceById } from "../src/services/catalog.js";
-import { operationModels } from "../src/services/media.js";
+import { mapImageRequest, operationModels } from "../src/services/media.js";
 
 function registry() {
   const rows = { provider: [] as any[], image: [] as any[], video: [] as any[], music: [] as any[], speech: [] as any[], search: [] as any[], tools: [] as any[], catalogs: [] as any[] };
@@ -74,6 +75,70 @@ describe("independent service plugins", () => {
       expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer test-scoped-key");
     } finally { vi.unstubAllGlobals(); }
   });
+});
+
+it("standalone Qwen Image exposes its published models and reference limits", async () => {
+  const { rows, api } = registry();
+  qwenImage.register!(api);
+  const native = rows.image[0];
+  expect(native.id).toBe("ace-qwen-image");
+  expect(native.models).toEqual(["qwen-image-3.0", "qwen-image-3.0-pro"]);
+  expect(native.capabilities).toMatchObject({ generate: { maxCount: 6, supportsSize: true }, edit: { enabled: true, maxInputImages: 3 } });
+  const image = { buffer: Buffer.from("fixture image"), mimeType: "image/png" };
+  const mapped = mapImageRequest("qwen-image", {
+    provider: "ace-qwen-image", model: "qwen-image-3.0-pro", prompt: "A paper boat", size: "1024x1024", count: 2, inputImages: [image], cfg: {},
+  });
+  expect(mapped).toMatchObject({ tool: "qwen_image", params: {
+    model: "qwen-image-3.0-pro", size: "1024*1024", n: 2, image_urls: [`data:image/png;base64,${image.buffer.toString("base64")}`],
+  } });
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    await expect(native.generateImage({ provider: "ace-qwen-image", model: "qwen-image-3.0-pro", prompt: "fixture", inputImages: [image, image, image, image], cfg: {} }))
+      .rejects.toThrow("maxItems");
+    expect(fetchMock).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("standalone Qwen Image queries original task IDs and treats only delivered images as success", async () => {
+  const { rows, api, resolve } = registry();
+  qwenImage.register!(api);
+  const cfg = { plugins: { entries: { "ace-qwen-image": { config: { apiKey: "scoped-qwen-key" } } } } };
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_${name}`).factory({ config: cfg });
+  const output = "https://example.test/generated.png";
+  const completed = { id: "original-qwen", finished_at: "now", response: { success: true, data: [{ image_url: output }], api_key: "fixture-secret" } };
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: "original-qwen" }))
+    .mockResolvedValueOnce(Response.json(completed))
+    .mockResolvedValueOnce(Response.json({ items: [completed, { id: "pending-qwen" }] }))
+    .mockResolvedValueOnce(Response.json({ error: "private upstream details" }, { status: 429 }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    const submission = await tool("qwen_image").execute("start", { model: "qwen-image-3.0-pro", prompt: "A paper boat" });
+    expect(submission.details).toMatchObject({ status: "pending", success: false, task_id: "original-qwen", media_urls: [] });
+    const retrieved = await tool("qwen_image_task_retrieve").execute("retrieve", { task_id: submission.details.task_id, wait_seconds: 0 });
+    expect(retrieved.details).toMatchObject({ status: "succeeded", task_id: "original-qwen", media_urls: [output] });
+    expect(JSON.stringify(retrieved)).not.toContain("fixture-secret");
+    const batch = await tool("qwen_image_tasks_retrieve_batch").execute("batch", { ids: ["original-qwen", "pending-qwen"] });
+    expect(batch.details).toMatchObject({ status: "pending", data: [
+      { task_id: "original-qwen", status: "succeeded" }, { task_id: "pending-qwen", status: "pending" },
+    ] });
+    await expect(tool("qwen_image").execute("limited", { prompt: "fixture" })).rejects.toThrow(/^Ace Data Cloud HTTP 429\.$/);
+    expect(resolve).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([url]) => url.pathname)).toEqual([
+      "/qwen-image/images", "/qwen-image/tasks", "/qwen-image/tasks", "/qwen-image/images",
+    ]);
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ model: "qwen-image-3.0-pro", async: true, n: 1 });
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ action: "retrieve", id: "original-qwen" });
+    expect(JSON.parse(calls[2][1].body as string)).toEqual({ action: "retrieve_batch", ids: ["original-qwen", "pending-qwen"] });
+    for (const [url, options] of calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-qwen-key");
+      expect(options.redirect).toBe("error");
+    }
+  } finally { vi.unstubAllGlobals(); }
 });
 
 it("standalone SERP uses its own key and fixed origin for both search entry points", async () => {

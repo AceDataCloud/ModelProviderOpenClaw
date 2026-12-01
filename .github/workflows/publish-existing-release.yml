@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Approved immutable release tag with collection and five service artifacts'
+        description: 'Approved immutable release tag containing the selected packages'
         required: true
         default: 'v2026.10.19'
       packages:
         description: 'Package set carried by the existing release'
         type: choice
-        options: [all, acemusic, provider]
+        options: [all, acemusic, provider, qwen-image]
         default: all
       already_submitted:
         description: 'Exact name@version already accepted by npm in a prior attempt; read back without uploading again'
@@ -33,7 +33,9 @@ jobs:
           node-version: '24.16.0'
           registry-url: 'https://registry.npmjs.org'
       - name: Validate immutable release tag
-        run: node -e 'if (!/^v\d{4}\.\d+\.\d+$/.test(process.env.RELEASE_TAG)) throw new Error("Expected an exact CalVer release tag")'
+        env:
+          NPM_RELEASE_SCOPE: ${{ inputs.packages }}
+        run: node -e 'const expected = process.env.NPM_RELEASE_SCOPE === "qwen-image" ? /^qwen-image-v0\.\d+\.\d+$/ : /^v\d{4}\.\d+\.\d+$/; if (!expected.test(process.env.RELEASE_TAG)) throw new Error("Expected an exact tag for the selected release scope")'
       - name: Read the immutable tag's service package inventory
         uses: actions/checkout@v4
         with:
