@@ -26,20 +26,23 @@ export function inspectArtifact(path) {
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const directory = resolve(process.argv[2] ?? ".");
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
-  if (!["all", "acemusic", "provider", "qwen-image"].includes(scope)) throw new Error("Unknown npm release scope");
+  const standaloneScopes = ["qwen-image", "midjourney"];
+  if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
-  const qwenOnly = scope === "qwen-image";
-  const expected = new Set(qwenOnly ? [] : ["@acedatacloud/openclaw-provider"]);
+  const standaloneOnly = standaloneScopes.includes(scope);
+  const expected = new Set(standaloneOnly ? [] : ["@acedatacloud/openclaw-provider"]);
   const privatePackages = new Set();
   for (const entry of readdirSync(serviceRoot, { withFileTypes: true })) {
     if (scope === "provider" || !entry.isDirectory() || (scope === "acemusic" && entry.name !== "acemusic")) continue;
-    if (qwenOnly && entry.name !== "qwen-image") continue;
+    if (standaloneOnly && entry.name !== scope) continue;
     const metadata = JSON.parse(readFileSync(join(serviceRoot, entry.name, "package.json"), "utf8"));
     if (metadata.private === true) privatePackages.add(metadata.name);
     else expected.add(metadata.name);
   }
   if (scope === "acemusic" && !expected.has("@acedatacloud/acemusic-openclaw")) throw new Error("This release has no ACE Music package");
-  if (qwenOnly && !expected.has("@acedatacloud/qwen-image-openclaw")) throw new Error("This release has no public Qwen Image package");
+  if (standaloneOnly && !expected.has(SERVICE_PLUGINS.find(plugin => plugin.service === scope)?.packageName)) {
+    throw new Error(`This release has no public ${scope} package`);
+  }
   const files = [];
   const found = new Set();
   for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*-([\d.]+)\.tgz$/.test(name)).sort()) {

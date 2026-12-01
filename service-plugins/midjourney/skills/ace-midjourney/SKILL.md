@@ -5,6 +5,8 @@ description: Use Midjourney through Ace Data Cloud for imagine, edits, describe,
 
 # Midjourney via Ace Data Cloud
 
+Requires an Ace Data Cloud application with existing Midjourney API access. Stop on an access denial and confirm the application scope.
+
 Use this independently installed service plugin's optional tools only when the operator has enabled them. Common media generation also uses OpenClaw native media providers.
 
 - `ace_service_midjourney_imagine`: Generate or transform images via Ace Data Cloud Midjourney Imagine API. For asynchronous results, preserve task_id and use the task retrieval tool until completion. A successful submission is not completed output.

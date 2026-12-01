@@ -10,7 +10,7 @@ on:
       packages:
         description: 'Package set carried by the existing release'
         type: choice
-        options: [all, acemusic, provider, qwen-image]
+        options: [all, acemusic, provider, qwen-image, midjourney]
         default: all
       already_submitted:
         description: 'Exact name@version already accepted by npm in a prior attempt; read back without uploading again'
@@ -36,7 +36,10 @@ jobs:
         env:
           NPM_RELEASE_SCOPE: ${{ inputs.packages }}
         run: |
-          node -e 'const expected = process.env.NPM_RELEASE_SCOPE === "qwen-image" ? /^qwen-image-v0\.\d+\.\d+$/ : /^v\d{4}\.\d+\.\d+$/; if (!expected.test(process.env.RELEASE_TAG)) throw new Error("Expected an exact tag for the selected release scope")'
+          node -e 'const { NPM_RELEASE_SCOPE: scope, RELEASE_TAG: tag } = process.env;
+          const isService = ["qwen-image", "midjourney"].includes(scope);
+          const valid = isService ? tag.startsWith(`${scope}-`) && /^v0\.\d+\.\d+$/.test(tag.slice(scope.length + 1)) : /^v\d{4}\.\d+\.\d+$/.test(tag);
+          if (!valid) throw new Error("Expected an exact tag for the selected release scope")'
       - name: Read the immutable tag's service package inventory
         uses: actions/checkout@v4
         with:
