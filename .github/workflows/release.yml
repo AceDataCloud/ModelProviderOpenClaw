@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Version tag to release (e.g. v2026.5.31)'
+        description: 'Version tag (v2026.5.31 or qwen-image-v0.1.0)'
         required: true
       packages:
         description: 'Package set for this release'
         type: choice
-        options: [all, acemusic, provider]
+        options: [all, acemusic, provider, qwen-image]
         default: all
 
 permissions:
@@ -25,9 +25,12 @@ jobs:
     steps:
       - name: Resolve ref
         id: ref
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "ref=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+            [[ "$RELEASE_TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|qwen-image-v0\.[0-9]+\.[0-9]+)$ ]]
+            echo "ref=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           else
             echo "ref=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
           fi
@@ -53,6 +56,17 @@ jobs:
           else
             test "$?" -eq 2
           fi
+
+      - name: Verify the exact Qwen Image release tag
+        if: inputs.packages == 'qwen-image'
+        working-directory: OpenClawProvider
+        env:
+          RELEASE_TAG: ${{ steps.ref.outputs.ref }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$RELEASE_TAG" = "qwen-image-v$(node -p "require('./service-plugins/qwen-image/package.json').version")"
+          test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code origin "refs/tags/$RELEASE_TAG" | cut -f1)"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
