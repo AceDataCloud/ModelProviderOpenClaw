@@ -1,7 +1,7 @@
 {
   "id": "ace-midjourney",
   "name": "Midjourney by Ace Data Cloud",
-  "description": "Midjourney by Ace Data Cloud: native image and video generation and 9 optional service tools for OpenClaw.",
+  "description": "Midjourney by Ace Data Cloud: native image and video generation and 9 optional service tools for OpenClaw. Requires an Ace Data Cloud application with existing Midjourney API access.",
   "categories": [
     "media"
   ],

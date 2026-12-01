@@ -1,7 +1,7 @@
 {
   "name": "@acedatacloud/midjourney-openclaw",
   "version": "0.1.0",
-  "description": "Midjourney by Ace Data Cloud: native image and video generation and 9 optional service tools for OpenClaw.",
+  "description": "Midjourney by Ace Data Cloud: native image and video generation and 9 optional service tools for OpenClaw. Requires an Ace Data Cloud application with existing Midjourney API access.",
   "keywords": [
     "openclaw-plugin",
     "midjourney",
@@ -38,7 +38,9 @@
   "peerDependencies": {
     "openclaw": ">=2026.6.8"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "openclaw": {
     "extensions": [
       "./index.js"
@@ -58,8 +60,8 @@
       "bundledDist": false
     },
     "release": {
-      "publishToClawHub": false,
-      "publishToNpm": false
+      "publishToClawHub": true,
+      "publishToNpm": true
     }
   }
 }

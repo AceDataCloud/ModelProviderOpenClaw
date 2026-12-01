@@ -2,6 +2,9 @@
 export function renderChineseReadme({ def, toolCount, app, pricing, usageUrl, listing, referenceImage, usage, retrieve }) {
   const kind = { image: "图片", video: "视频", music: "音乐" }[def.kind];
   const capabilities = def.service === "midjourney" ? "图片和视频" : kind;
+  const requiresMidjourneyAccess = def.service === "midjourney";
+  const access = requiresMidjourneyAccess ? "**服务权限。** 请使用已经获准调用 Midjourney API 的 Ace Data Cloud 应用。插件通过 Ace Data Cloud 应用密钥访问 Ace Data Cloud API，服务端逐次检查权限。 [API 定义](https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en)\n\n" : "";
+  const keySetup = requiresMidjourneyAccess ? `登录 [Ace Data Cloud → Applications](${app})，打开已经获准调用 Midjourney API 的应用。\n2. 核对应用的 **Allowed APIs** 已覆盖本次操作和任务查询。` : `新用户先注册并登录 [Ace Data Cloud → Applications](${app})。\n2. 打开 **General application**；如果没有，选择 **Initialize General Application**。通用应用可访问账号已经拥有权限的服务；专用服务应用的 Key 仅能使用该服务。`;
   const archive = `${def.packageName.slice(1).replace("/", "-")}-${def.version}.tgz`;
   const install = def.private === true ? `**私有预览。** 使用 ${def.label} 需要有该服务权限的 Ace Data Cloud 账号。
 
@@ -11,7 +14,7 @@ export function renderChineseReadme({ def, toolCount, app, pricing, usageUrl, li
 openclaw plugins install npm-pack:./${archive}
 \`\`\`
 
-` : `**先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
+` : `${access}**先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
 
 ## 1. 在官方商店找到正确插件
 
@@ -32,10 +35,9 @@ openclaw plugins install clawhub:${def.packageName}
 
 这是 Ace Data Cloud 维护的 ${def.label} 独立集成，不是 ${def.label} 厂商官方背书。只安装本服务的原生${capabilities}能力、${toolCount} 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
-${install}## 2. 注册、登录 Ace 并取得专用 Token
+${install}## 2. ${requiresMidjourneyAccess ? "取得已经授权的应用密钥" : "注册、登录 Ace 并取得专用 Token"}
 
-1. 新用户先注册并登录 [Ace Data Cloud → Applications](${app})。
-2. 打开 **General application**；如果没有，选择 **Initialize General Application**。通用应用可访问账号已经拥有权限的服务；专用服务应用的 Key 仅能使用该服务。
+1. ${keySetup}
 3. 如要复用已有 Key，点击应用卡片复制按钮；如要单独管理这次接入，打开 **Manage Keys → Create**，创建可单独撤销/轮换的 Key。
 
 ![真实平台应用页：复制Key或进入Manage Keys；固定源截图，本指南引用日期2026-10-18](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -102,7 +104,7 @@ ${usage}
 请求拒绝携带凭据重定向；输出媒体下载不带 API Key，并使用宿主 SSRF 防护。本包不注册 shell、文件系统或后台服务工具。
 
 - **401/认证失败**：核对完整原始 token、应用/服务/API权限、有效期、用量上限和余额，不先盲目重复创建 Key。
-- **找不到 Provider**：核对 \x60${def.id}\x60、本包真实安装状态、OpenClaw/Node 版本与权限。
+${requiresMidjourneyAccess ? "- API 返回 **403** 时，先核对应用的 Midjourney API 权限和 Allowed APIs。\n" : ""}- **找不到 Provider**：核对 \x60${def.id}\x60、本包真实安装状态、OpenClaw/Node 版本与权限。
 - **来源/provenance 警告**：检查来源和诊断；允许列表能准许加载，不代表官方可信身份，不关闭保护消除警告。
 - **任务 pending/失败**：保留 task/trace，查询原任务；不要重复生成，也不自行替换模型。
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。

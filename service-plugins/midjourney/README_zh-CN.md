@@ -2,18 +2,28 @@
 
 这是 Ace Data Cloud 维护的 Midjourney 独立集成，不是 Midjourney 厂商官方背书。只安装本服务的原生图片和视频能力、9 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
-**私有预览。** 使用 Midjourney 需要有该服务权限的 Ace Data Cloud 账号。
+**服务权限。** 请使用已经获准调用 Midjourney API 的 Ace Data Cloud 应用。插件通过 Ace Data Cloud 应用密钥访问 Ace Data Cloud API，服务端逐次检查权限。 [API 定义](https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en)
 
-## 1. 安装经过评审的归档
+**先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
+
+## 1. 在官方商店找到正确插件
+
+在 [ClawHub Plugins](https://clawhub.ai/plugins) 搜索 **Midjourney**，打开 [Midjourney by Ace Data Cloud](https://clawhub.ai/acedatacloud/plugins/midjourney-openclaw)。核对 owner 为 **acedatacloud**、包为 **@acedatacloud/midjourney-openclaw**，再查看版本、来源及安全提示。
+
+安装到你实际运行的 OpenClaw：
 
 ```sh
-openclaw plugins install npm-pack:./acedatacloud-midjourney-openclaw-0.1.0.tgz
+openclaw plugins install clawhub:@acedatacloud/midjourney-openclaw
 ```
 
-## 2. 注册、登录 Ace 并取得专用 Token
+若需固定版本，追加商店当前确实公开的 `@版本号`。检查 OpenClaw/Node 要求与安装权限；最低版本声明不表示每个旧版都逐一实测。不要用关闭安全检查的方式绕过安装失败或来源警告。
 
-1. 新用户先注册并登录 [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。
-2. 打开 **General application**；如果没有，选择 **Initialize General Application**。通用应用可访问账号已经拥有权限的服务；专用服务应用的 Key 仅能使用该服务。
+本包有独立 runtime ID `ace-midjourney`，可与 Ace 合集及其他单服务包共存。只含指令的 Skill 条目与本代码插件不同，安装 Skill 不会自动安装原生媒体 Provider。
+
+## 2. 取得已经授权的应用密钥
+
+1. 登录 [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)，打开已经获准调用 Midjourney API 的应用。
+2. 核对应用的 **Allowed APIs** 已覆盖本次操作和任务查询。
 3. 如要复用已有 Key，点击应用卡片复制按钮；如要单独管理这次接入，打开 **Manage Keys → Create**，创建可单独撤销/轮换的 Key。
 
 ![真实平台应用页：复制Key或进入Manage Keys；固定源截图，本指南引用日期2026-10-18](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -80,6 +90,7 @@ openclaw infer image generate --model ace-midjourney/midjourney --prompt "A blue
 请求拒绝携带凭据重定向；输出媒体下载不带 API Key，并使用宿主 SSRF 防护。本包不注册 shell、文件系统或后台服务工具。
 
 - **401/认证失败**：核对完整原始 token、应用/服务/API权限、有效期、用量上限和余额，不先盲目重复创建 Key。
+- API 返回 **403** 时，先核对应用的 Midjourney API 权限和 Allowed APIs。
 - **找不到 Provider**：核对 `ace-midjourney`、本包真实安装状态、OpenClaw/Node 版本与权限。
 - **来源/provenance 警告**：检查来源和诊断；允许列表能准许加载，不代表官方可信身份，不关闭保护消除警告。
 - **任务 pending/失败**：保留 task/trace，查询原任务；不要重复生成，也不自行替换模型。

@@ -5,6 +5,7 @@ import aggregate from "../index.js";
 import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.js";
 import { createServicePlugin, applyServiceConfig, resolveStandaloneKey } from "../src/service-plugins/entry.js";
 import serp from "../src/service-plugins/google-search.js";
+import midjourney from "../src/service-plugins/midjourney.js";
 import qwenImage from "../src/service-plugins/qwen-image.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, operationModels } from "../src/services/media.js";
@@ -75,6 +76,41 @@ describe("independent service plugins", () => {
       expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer test-scoped-key");
     } finally { vi.unstubAllGlobals(); }
   });
+});
+
+it("standalone Midjourney preserves service denials and a failed original task", async () => {
+  const { rows, api, resolve } = registry();
+  midjourney.register!(api);
+  const cfg = { plugins: { entries: { "ace-midjourney": { config: { apiKey: "scoped-midjourney-key" } } } } };
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_midjourney_${name}`).factory({ config: cfg });
+  const taskId = "original-midjourney";
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ error: "private access-denial detail" }, { status: 403 }))
+    .mockResolvedValueOnce(Response.json({ error: "private access-denial detail" }, { status: 403 }))
+    .mockResolvedValueOnce(Response.json({ task_id: taskId }))
+    .mockResolvedValueOnce(Response.json({ id: taskId, finished_at: "now", response: { success: false, state: "failed" } }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    await expect(rows.image[0].generateImage({ provider: "ace-midjourney", model: "midjourney", prompt: "fixture", cfg }))
+      .rejects.toThrow(/^Ace Data Cloud HTTP 403\.$/);
+    await expect(rows.video[0].generateVideo({ provider: "ace-midjourney", model: "midjourney-video", prompt: "fixture", inputImages: [{ url: "https://example.test/fixture.png" }], cfg }))
+      .rejects.toThrow(/^Ace Data Cloud HTTP 403\.$/);
+    const submitted = await tool("imagine").execute("start", { prompt: "fixture", async: true });
+    expect(submitted.details).toMatchObject({ status: "pending", task_id: taskId, media_urls: [] });
+    await expect(tool("task_retrieve").execute("retrieve", { task_id: submitted.details.task_id, wait_seconds: 0 }))
+      .rejects.toThrow(`Ace Data Cloud task failed (${taskId})`);
+    expect(resolve).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock.mock.calls.map(([url]) => url.pathname)).toEqual([
+      "/midjourney/imagine", "/midjourney/videos", "/midjourney/imagine", "/midjourney/tasks",
+    ]);
+    expect(JSON.parse(fetchMock.mock.calls[3][1].body)).toEqual({ action: "retrieve", id: taskId });
+    for (const [url, options] of fetchMock.mock.calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-midjourney-key");
+      expect(options.redirect).toBe("error");
+    }
+  } finally { vi.unstubAllGlobals(); }
 });
 
 it("standalone Qwen Image exposes its published models and reference limits", async () => {
