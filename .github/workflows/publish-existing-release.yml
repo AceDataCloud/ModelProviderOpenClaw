@@ -35,7 +35,8 @@ jobs:
       - name: Validate immutable release tag
         env:
           NPM_RELEASE_SCOPE: ${{ inputs.packages }}
-        run: node -e 'const expected = process.env.NPM_RELEASE_SCOPE === "qwen-image" ? /^qwen-image-v0\.\d+\.\d+$/ : /^v\d{4}\.\d+\.\d+$/; if (!expected.test(process.env.RELEASE_TAG)) throw new Error("Expected an exact tag for the selected release scope")'
+        run: |
+          node -e 'const expected = process.env.NPM_RELEASE_SCOPE === "qwen-image" ? /^qwen-image-v0\.\d+\.\d+$/ : /^v\d{4}\.\d+\.\d+$/; if (!expected.test(process.env.RELEASE_TAG)) throw new Error("Expected an exact tag for the selected release scope")'
       - name: Read the immutable tag's service package inventory
         uses: actions/checkout@v4
         with:

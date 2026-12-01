@@ -141,6 +141,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           tag_name: ${{ steps.ref.outputs.ref }}
           name: ${{ steps.ref.outputs.ref }}
+          make_latest: ${{ inputs.packages == 'qwen-image' && 'false' || 'legacy' }}
           generate_release_notes: true
           files: OpenClawProvider/release-artifacts/*.tgz
           fail_on_unmatched_files: true
