@@ -6,6 +6,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 | --- | --- | --- |
 | Veo | `clawhub:@acedatacloud/veo-openclaw` | — |
 | FLUX | `clawhub:@acedatacloud/flux-openclaw` | [@acedatacloud/flux](https://clawhub.ai/acedatacloud/flux) |
+| Grok | `clawhub:@acedatacloud/grok-openclaw` | — |
 | Kling | `clawhub:@acedatacloud/kling-openclaw` | [@acedatacloud/kling](https://clawhub.ai/acedatacloud/kling) |
 | Midjourney | [Private preview](midjourney/README.md) | [@acedatacloud/midjourney](https://clawhub.ai/acedatacloud/skills/midjourney) |
 | Google Search (SERP) | `clawhub:@acedatacloud/serp-openclaw` | [@acedatacloud/google-search](https://clawhub.ai/acedatacloud/skills/google-search) |

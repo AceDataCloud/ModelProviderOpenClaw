@@ -115,5 +115,5 @@ The [standalone packages](service-plugins) share the collection's API adapters a
 
 - ACE Music and Suno for music
 - GPT Image, Nano Banana, Seedream, and Midjourney for images
-- Seedance, HappyHorse, Veo, Wan, and Midjourney for video
+- Seedance, HappyHorse, Veo, Wan, Kling, Grok, FLUX, and Midjourney for video
 - Google Search (SERP) for web search

@@ -9,6 +9,7 @@ import midjourney from "../src/service-plugins/midjourney.js";
 import qwenImage from "../src/service-plugins/qwen-image.js";
 import flux from "../src/service-plugins/flux.js";
 import kling from "../src/service-plugins/kling.js";
+import grok from "../src/service-plugins/grok.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -173,6 +174,57 @@ it("standalone FLUX exposes both native media capabilities and preserves origina
     for (const [url, options] of calls) {
       expect(url.origin).toBe("https://api.acedata.cloud");
       expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-flux-key");
+      expect(options.redirect).toBe("error");
+    }
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("standalone Grok isolates credentials and preserves the original video task", async () => {
+  const { rows, api, resolve } = registry();
+  grok.register!(api);
+  expect(rows.video.map(x => x.id)).toEqual(["ace-grok"]);
+  expect(rows.image).toHaveLength(0);
+  expect(rows.tools.map(x => x.name)).toEqual([
+    "ace_service_grok_generate_video", "ace_service_grok_chat_completions",
+    "ace_service_grok_task_retrieve", "ace_service_grok_tasks_retrieve_batch",
+  ]);
+  const model = "grok-imagine-video";
+  const image = { url: "https://example.test/frame.png" };
+  expect(mapVideoRequest("grok", { provider: "ace-grok", model, prompt: "fixture", cfg: {}, inputImages: [image] }))
+    .toMatchObject({ tool: "grok_generate_video", params: { model, image_url: image.url } });
+  expect(mapVideoRequest("grok", { provider: "ace-grok", model, prompt: "fixture", cfg: {}, inputImages: [image, image] }))
+    .toMatchObject({ params: { reference_image_urls: [image.url, image.url] } });
+
+  const cfg = { plugins: { entries: { "ace-grok": { config: { apiKey: "scoped-grok-key" } } } } };
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_grok_${name}`).factory({ config: cfg });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: "original-grok" }))
+    .mockResolvedValueOnce(Response.json({ id: "original-grok", finished_at: null, response: { success: false } }))
+    .mockResolvedValueOnce(Response.json({ id: "original-grok", finished_at: "now", response: { success: true, data: [{ video_url: "https://example.test/result.mp4" }] } }))
+    .mockResolvedValueOnce(Response.json({ id: "chat-fixture", choices: [{ message: { role: "assistant", content: "hello" } }] }))
+    .mockResolvedValueOnce(Response.json({ error: "private upstream details" }, { status: 429 }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    const submitted = await tool("generate_video").execute("start", { prompt: "fixture", model, image_url: image.url });
+    expect(submitted.details).toMatchObject({ status: "pending", task_id: "original-grok", media_urls: [] });
+    const pending = await tool("task_retrieve").execute("pending", { task_id: submitted.details.task_id, wait_seconds: 0 });
+    expect(pending.details).toMatchObject({ status: "pending", task_id: "original-grok", media_urls: [] });
+    const completed = await tool("task_retrieve").execute("complete", { task_id: submitted.details.task_id, wait_seconds: 0 });
+    expect(completed.details).toMatchObject({ status: "succeeded", task_id: "original-grok", media_urls: ["https://example.test/result.mp4"] });
+    const chat = await tool("chat_completions").execute("chat", { model: "grok-4.7", messages: [{ role: "user", content: "hi" }] });
+    expect(chat.details).toMatchObject({ status: "succeeded", result: { choices: [{ message: { content: "hello" } }] } });
+    await expect(tool("generate_video").execute("limited", { prompt: "fixture", model })).rejects.toThrow(/^Ace Data Cloud HTTP 429\.$/);
+    expect(resolve).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([url]) => url.pathname)).toEqual(["/grok/videos", "/grok/tasks", "/grok/tasks", "/grok/chat/completions", "/grok/videos"]);
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ model, image_url: image.url, async: true });
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ action: "retrieve", id: "original-grok" });
+    expect(JSON.parse(calls[2][1].body as string)).toEqual({ action: "retrieve", id: "original-grok" });
+    expect(JSON.parse(calls[3][1].body as string)).toMatchObject({ model: "grok-4.7", stream: false });
+    for (const [url, options] of calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-grok-key");
       expect(options.redirect).toBe("error");
     }
   } finally { vi.unstubAllGlobals(); }
