@@ -8,6 +8,7 @@ import serp from "../src/service-plugins/google-search.js";
 import midjourney from "../src/service-plugins/midjourney.js";
 import qwenImage from "../src/service-plugins/qwen-image.js";
 import flux from "../src/service-plugins/flux.js";
+import kling from "../src/service-plugins/kling.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -172,6 +173,46 @@ it("standalone FLUX exposes both native media capabilities and preserves origina
     for (const [url, options] of calls) {
       expect(url.origin).toBe("https://api.acedata.cloud");
       expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-flux-key");
+      expect(options.redirect).toBe("error");
+    }
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("standalone Kling keeps scoped credentials and queries the original video task", async () => {
+  const { rows, api, resolve } = registry();
+  kling.register!(api);
+  expect(rows.video.map(x => x.id)).toEqual(["ace-kling"]);
+  expect(rows.image).toHaveLength(0);
+  expect(rows.video[0].models).toContain("kling-v3-turbo");
+  expect(rows.tools).toHaveLength(12);
+  const video = mapVideoRequest("kling", {
+    provider: "ace-kling", model: "kling-v3-turbo", prompt: "fixture", cfg: {},
+    inputImages: [{ url: "https://example.test/frame.png" }],
+  });
+  expect(video).toMatchObject({ tool: "kling_generate_video", params: { model: "kling-v3-turbo", action: "image2video", start_image_url: "https://example.test/frame.png" } });
+
+  const cfg = { plugins: { entries: { "ace-kling": { config: { apiKey: "scoped-kling-key" } } } } };
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_kling_${name}`).factory({ config: cfg });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: "original-kling" }))
+    .mockResolvedValueOnce(Response.json({ id: "original-kling", finished_at: "now", response: { success: true, data: [{ video_url: "https://example.test/result.mp4" }] } }))
+    .mockResolvedValueOnce(Response.json({ error: "private upstream details" }, { status: 429 }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    const submitted = await tool("generate_video").execute("start", { prompt: "fixture", model: "kling-v3-turbo" });
+    expect(submitted.details).toMatchObject({ status: "pending", task_id: "original-kling" });
+    const result = await tool("task_retrieve").execute("retrieve", { task_id: submitted.details.task_id, wait_seconds: 0 });
+    expect(result.details).toMatchObject({ status: "succeeded", task_id: "original-kling", media_urls: ["https://example.test/result.mp4"] });
+    await expect(tool("generate_video").execute("limited", { prompt: "fixture" })).rejects.toThrow(/^Ace Data Cloud HTTP 429\.$/);
+    expect(resolve).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([url]) => url.pathname)).toEqual(["/kling/videos", "/kling/tasks", "/kling/videos"]);
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ action: "text2video", model: "kling-v3-turbo" });
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ action: "retrieve", id: "original-kling" });
+    for (const [url, options] of calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-kling-key");
       expect(options.redirect).toBe("error");
     }
   } finally { vi.unstubAllGlobals(); }

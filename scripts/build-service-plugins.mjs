@@ -7,6 +7,7 @@ import { renderChineseReadme } from "./service-plugin-readme-zh.mjs";
 import { renderSerpReadmes, renderSerpSkill } from "./serp-plugin-readme.mjs";
 import { renderQwenImageDocs } from "./qwen-image-plugin-readme.mjs";
 import { renderFluxDocs } from "./flux-plugin-readme.mjs";
+import { renderKlingDocs } from "./kling-plugin-readme.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -106,6 +107,14 @@ for (const def of SERVICE_PLUGINS) {
   }
   if (def.service === "flux") {
     const { english, chinese, skill } = renderFluxDocs({ def, app, pricing, listing });
+    write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
+    write(join(out, "README_zh-CN.md"), chinese);
+    write(join(out, `skills/${def.id}/SKILL.md`), skill);
+    console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} tools`);
+    continue;
+  }
+  if (def.service === "kling") {
+    const { english, chinese, skill } = renderKlingDocs({ def, app, pricing, listing });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);
