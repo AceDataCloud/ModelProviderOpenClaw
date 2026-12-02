@@ -14,6 +14,7 @@ import { renderTripoDocs } from "./tripo-plugin-readme.mjs";
 import { renderMiniMaxDocs } from "./minimax-plugin-readme.mjs";
 import { renderShortUrlDocs } from "./shorturl-plugin-readme.mjs";
 import { renderLocalizationDocs } from "./localization-plugin-readme.mjs";
+import { renderWebExtratorDocs } from "./webextrator-plugin-readme.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -50,13 +51,13 @@ for (const def of SERVICE_PLUGINS) {
   const optionKey = `${def.service.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}AceApiKey`;
   const auth = { provider: def.id, method: "api-key", choiceId: `${def.id}-api-key`, choiceLabel: `${def.label} by Ace Data Cloud`, groupId: def.id, groupLabel: `${def.label} by Ace Data Cloud`, groupHint: `${def.label} ${def.kind}`, onboardingScopes: def.kind === "video" || def.kind === "speech" ? [] : [`${def.kind}-generation`], optionKey, cliFlag: `--${def.service}-ace-api-key`, cliOption: `--${def.service}-ace-api-key <key>`, cliDescription: `${def.label} Ace Data Cloud API key` };
   const metadata = { ...(hasAuthProvider && { authProviders: [def.id] }), configSignals: [{ rootPath: `plugins.entries.${def.id}.config`, required: ["apiKey"] }] };
-  const toolDescription = def.service === "shorturl" ? "one optional short-link tool" : def.service === "localization" ? "one optional localization tool" : `${endpointNames.length} optional 3D model tools`;
+  const toolDescription = def.service === "shorturl" ? "one optional short-link tool" : def.service === "localization" ? "one optional localization tool" : def.service === "webextrator" ? `${endpointNames.length} optional webpage tools` : `${endpointNames.length} optional 3D model tools`;
   const pkg = { name: def.packageName, version, description: isTools ? `${def.label} by Ace Data Cloud: ${toolDescription} for OpenClaw.` : `${def.label} by Ace Data Cloud: native ${capability} and ${endpointNames.length} optional service tools for OpenClaw.${requiresMidjourneyAccess ? ` ${accessRequirement}` : ""}`, keywords: [...new Set(["openclaw-plugin", def.service, ...def.searchTerms, "acedatacloud"])], license: "MIT", author: "Ace Data Cloud <dev@acedata.cloud>", type: "module", files: ["dist", "index.js", "assets", "skills", "openclaw.plugin.json", "README.md", "README_zh-CN.md", "LICENSE"], homepage: listing, repository: { type: "git", url: "https://github.com/AceDataCloud/OpenClawProvider.git", directory: `service-plugins/${def.service}` }, bugs: base.bugs, engines: { node: ">=24.16.0 <25 || >=26.1.0" }, dependencies: base.dependencies, peerDependencies: base.peerDependencies, ...(isPrivate ? { private: true } : { publishConfig: { access: "public" } }), openclaw: { extensions: ["./index.js"], install: { clawhubSpec: def.packageName, npmSpec: def.packageName, defaultChoice: "clawhub", minHostVersion: ">=2026.6.8" }, compat: base.openclaw.compat, build: base.openclaw.build, release: { publishToClawHub: !isPrivate, publishToNpm: !isPrivate } } };
   const fields = {
     id: def.id,
     name: `${def.label} by Ace Data Cloud`,
     description: pkg.description,
-    categories: [isSearch || def.service === "shorturl" ? "web" : def.service === "localization" ? "documents-files" : def.kind === "speech" ? "voice" : "media"],
+    categories: [isSearch || ["shorturl", "webextrator"].includes(def.service) ? "web" : def.service === "localization" ? "documents-files" : def.kind === "speech" ? "voice" : "media"],
     activation: { onStartup: false },
     enabledByDefault: true,
     ...(hasAuthProvider && {
@@ -175,6 +176,14 @@ for (const def of SERVICE_PLUGINS) {
   }
   if (def.service === "localization") {
     const { english, chinese, skill } = renderLocalizationDocs({ def, app, pricing, listing });
+    write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
+    write(join(out, "README_zh-CN.md"), chinese);
+    write(join(out, `skills/${def.id}/SKILL.md`), skill);
+    console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} tools`);
+    continue;
+  }
+  if (def.service === "webextrator") {
+    const { english, chinese, skill } = renderWebExtratorDocs({ def, app, pricing, listing });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);

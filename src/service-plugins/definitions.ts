@@ -19,6 +19,7 @@ export const SERVICE_PLUGINS = [
   { service: "tripo", version: "0.1.1", label: "Tripo 3D", id: "ace-tripo", packageName: "@acedatacloud/tripo-openclaw", envVar: "ACEDATA_TRIPO_API_KEY", kind: "tools", model: "v3.1-20260211", action: "tripo_generate", searchTerms: ["tripo", "tripo 3d", "3d model", "3d generation"] },
   { service: "shorturl", version: "0.1.0", label: "Short URL", id: "ace-shorturl", packageName: "@acedatacloud/shorturl-openclaw", envVar: "ACEDATA_SHORTURL_API_KEY", kind: "tools", action: "shorturl_create", searchTerms: ["short url", "short link", "url shortener"] },
   { service: "localization", version: "0.1.0", label: "Localization", id: "ace-localization", packageName: "@acedatacloud/localization-openclaw", envVar: "ACEDATA_LOCALIZATION_API_KEY", kind: "tools", action: "localization_translate", searchTerms: ["localization", "translation", "i18n", "json translation"] },
+  { service: "webextrator", version: "0.1.0", label: "WebExtrator", id: "ace-webextrator", packageName: "@acedatacloud/webextrator-openclaw", envVar: "ACEDATA_WEBEXTRATOR_API_KEY", kind: "tools", action: "webextrator_extract", searchTerms: ["webextrator", "web extraction", "web render", "webpage"] },
 ] as const;
 export type ServicePluginDefinition = (typeof SERVICE_PLUGINS)[number];
 export type MediaServicePluginDefinition = Exclude<ServicePluginDefinition, { kind: "search" | "tools" }>;

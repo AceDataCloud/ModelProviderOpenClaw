@@ -1,0 +1,38 @@
+{
+  "id": "webextrator",
+  "label": "WebExtrator",
+  "standaloneOnly": true,
+  "source": {
+    "repository": "https://github.com/AceDataCloud/WebExtratorDify",
+    "commit": "fca7d26413fdfdfe0e3538cf28e3c69427555d6f",
+    "path": "tools/client.py"
+  },
+  "taskPath": "/webextrator/tasks",
+  "endpoints": {
+    "webextrator_extract": {
+      "method": "POST", "path": "/webextrator/extract", "operation": "web_extract",
+      "schema": { "type": "object", "required": ["url", "async", "wait_until", "timeout", "expected_type", "enable_llm"], "properties": {
+        "url": { "type": "string" }, "async": { "type": "boolean" }, "wait_until": { "type": "string", "enum": ["domcontentloaded"] }, "timeout": { "type": "integer", "minimum": 1 }, "expected_type": { "type": "string", "enum": ["general", "article", "product"] }, "enable_llm": { "type": "boolean" }
+      }, "additionalProperties": false },
+      "properties": { "url": { "type": "string" }, "async": { "type": "boolean" }, "wait_until": { "type": "string", "enum": ["domcontentloaded"] }, "timeout": { "type": "integer", "minimum": 1 }, "expected_type": { "type": "string", "enum": ["general", "article", "product"] }, "enable_llm": { "type": "boolean" } },
+      "fixed": { "async": false, "wait_until": "domcontentloaded", "timeout": 15, "enable_llm": false },
+      "tool": { "label": "Extract public webpage", "description": "Extract bounded content from one authorized public webpage.", "input": [] }
+    },
+    "webextrator_render": {
+      "method": "POST", "path": "/webextrator/render", "operation": "web_render",
+      "schema": { "type": "object", "required": ["url", "async", "wait_until", "timeout"], "properties": {
+        "url": { "type": "string" }, "async": { "type": "boolean" }, "wait_until": { "type": "string", "enum": ["domcontentloaded"] }, "timeout": { "type": "integer", "minimum": 1 }
+      }, "additionalProperties": false },
+      "properties": { "url": { "type": "string" }, "async": { "type": "boolean" }, "wait_until": { "type": "string", "enum": ["domcontentloaded"] }, "timeout": { "type": "integer", "minimum": 1 } },
+      "fixed": { "async": false, "wait_until": "domcontentloaded", "timeout": 15 },
+      "tool": { "label": "Render public webpage", "description": "Render bounded content from one authorized public webpage.", "input": [] }
+    },
+    "webextrator_retrieve": {
+      "method": "POST", "path": "/webextrator/tasks", "operation": "web_task", "read_only": true,
+      "schema": { "type": "object", "required": ["action"], "properties": { "action": { "type": "string", "enum": ["retrieve"] }, "id": { "type": "string" }, "trace_id": { "type": "string" } }, "additionalProperties": false },
+      "properties": { "action": { "type": "string", "enum": ["retrieve"] }, "id": { "type": "string" }, "trace_id": { "type": "string" } },
+      "fixed": { "action": "retrieve" },
+      "tool": { "label": "Get original WebExtrator task", "description": "Read the original task by task ID or trace ID.", "input": [] }
+    }
+  }
+}
