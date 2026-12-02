@@ -59,6 +59,15 @@ export function adaptParameters(service: string, params: Values, endpoint: Endpo
 }
 
 export function finalizePayload(service: string, body: Values, endpoint: Endpoint): Values {
+  if (service === "fish-audio" && endpoint.path === "/fish/tts" && body.references !== undefined) {
+    if (body.reference_id) throw new Error("Use either reference_id or one reference recording, not both.");
+    const references = body.references;
+    if (Array.isArray(references)) for (const reference of references) {
+      const audio = reference && typeof reference === "object" ? (reference as Values).audio : undefined;
+      try { if (typeof audio !== "string" || new URL(audio).protocol !== "https:") throw new Error(); }
+      catch { throw new Error("A reference recording must be an HTTPS URL."); }
+    }
+  }
   if (["nano-banana", "gpt-image"].includes(service) && endpoint.operation === "edit")
     required(body, [service === "nano-banana" ? "image_urls" : "image"]);
   if (service === "flux" && endpoint.path.endsWith("/images")) {

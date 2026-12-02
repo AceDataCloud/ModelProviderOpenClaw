@@ -10,6 +10,7 @@ import qwenImage from "../src/service-plugins/qwen-image.js";
 import flux from "../src/service-plugins/flux.js";
 import kling from "../src/service-plugins/kling.js";
 import grok from "../src/service-plugins/grok.js";
+import fishAudio from "../src/service-plugins/fish-audio.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -33,9 +34,9 @@ describe("independent service plugins", () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
       const manifest = JSON.parse(readFileSync(new URL(`../service-plugins/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
       expect(rows.provider.map(x => x.id)).toEqual([def.id]);
-      expect([...rows.image, ...rows.video, ...rows.music].map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) ? [def.id, def.id] : [def.id]);
+      expect([...rows.image, ...rows.video, ...rows.music, ...rows.speech].map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) ? [def.id, def.id] : [def.id]);
       expect(rows.video.map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) || def.kind === "video" ? [def.id] : []);
-      expect(rows[def.kind]).toHaveLength(1); expect(rows.speech).toHaveLength(0); expect(rows.search).toHaveLength(0);
+      expect(rows[def.kind]).toHaveLength(1); expect(rows.speech).toHaveLength(def.kind === "speech" ? 1 : 0); expect(rows.search).toHaveLength(0);
       expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
       expect(rows.tools.every(x => x.optional)).toBe(true);
       const names = Object.keys(serviceById(def.service).endpoints).filter(name => !name.includes(":"));
@@ -43,9 +44,15 @@ describe("independent service plugins", () => {
       expect(manifest.name).toBe(`${def.label} by Ace Data Cloud`);
       expect(rows.catalogs.flatMap(x => x.staticCatalog()).every((x: any) => x.provider === def.id && x.authEnvVars.includes(def.envVar))).toBe(true);
       expect(manifest.providerAuthChoices[0].optionKey).toBe(manifest.providerAuthChoices[0].cliFlag.slice(2).replace(/-([a-z])/g, (_m: string, c: string) => c.toUpperCase()));
-      const config = { agents: { defaults: { model: { primary: "other/chat" }, mediaModels: { [def.kind]: { primary: "other/media" } } } } };
-      expect(applyServiceConfig(def, config)).toBe(config);
-      expect(applyServiceConfig(def, {}).agents?.defaults?.mediaModels?.[def.kind]).toEqual({primary:`${def.id}/${def.model}`});
+      if (def.kind === "speech") {
+        const config = { tts: { provider: "other-speech" } };
+        expect(applyServiceConfig(def, config)).toBe(config);
+        expect(applyServiceConfig(def, {})).toEqual({});
+      } else {
+        const config = { agents: { defaults: { model: { primary: "other/chat" }, mediaModels: { [def.kind]: { primary: "other/media" } } } } };
+        expect(applyServiceConfig(def, config)).toBe(config);
+        expect(applyServiceConfig(def, {}).agents?.defaults?.mediaModels?.[def.kind]).toEqual({primary:`${def.id}/${def.model}`});
+      }
       expect(operationModels(serviceById(def.service).endpoints[def.action])).toContain(def.model);
     });
     it(`${def.label} resolves only its scoped key/profile and fails closed for unresolved overrides`, async () => {
@@ -63,7 +70,7 @@ describe("independent service plugins", () => {
     for (const def of SERVICE_PLUGINS) {
       (def.kind === "search" ? serp : createServicePlugin(def)).register!(api);
     }
-    for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.search, rows.tools.map(x => ({id:x.name}))]) {
+    for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);
     }
   });
@@ -80,6 +87,65 @@ describe("independent service plugins", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 });
+
+it("standalone Fish Audio uses its own TTS settings and retains the original task after lookup failure", async () => {
+  const { rows, api, resolve } = registry();
+  fishAudio.register!(api);
+  const speech = rows.speech[0];
+  expect(speech.id).toBe("ace-fish-audio");
+  expect(speech.models).toEqual(["s1", "s2-pro", "s2.1-pro"]);
+  expect(rows.tools.map(row => row.name)).toEqual([
+    "ace_service_fish_generate_audio", "ace_service_fish_search_voices", "ace_service_fish_get_voice",
+    "ace_service_fish_create_model", "ace_service_fish_create_voice", "ace_service_fish_task_retrieve",
+    "ace_service_fish_tasks_retrieve_batch",
+  ]);
+  const settings = speech.resolveConfig({ rawConfig: { providers: {
+    "acedatacloud-fish-audio": { model: "s1", speakerVoiceId: "collection-voice" },
+    "ace-fish-audio": { model: "s2.1-pro", speakerVoiceId: "own-voice" },
+  } } });
+  expect(settings).toMatchObject({ model: "s2.1-pro", speakerVoiceId: "own-voice" });
+  const cfg = { plugins: { entries: {
+    acedatacloud: { config: { apiKey: "collection-key" } },
+    "ace-fish-audio": { config: { apiKey: "fish-scoped-key" } },
+  } } };
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_fish_${name}`).factory({ config: cfg });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: "original-native-fish" }))
+    .mockResolvedValueOnce(Response.json({}, { status: 429 }))
+    .mockResolvedValueOnce(Response.json({ task_id: "original-tool-fish" }))
+    .mockResolvedValueOnce(Response.json({ id: "original-tool-fish", finished_at: null, response: { success: false } }))
+    .mockResolvedValueOnce(Response.json({ id: "original-tool-fish", finished_at: "now", response: { success: true, data: [{ audio_url: "https://example.test/result.mp3" }] } }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    await expect(speech.synthesize({ cfg, text: "fixture", providerConfig: settings, providerOverrides: { voice: "one-off-voice" }, timeoutMs: 6000 }))
+      .rejects.toThrow(/original-native-fish.*HTTP 429.*Retrieve this task/);
+    const submission = await tool("generate_audio").execute("start", { text: "fixture", model: "s1", reference_id: "own-voice" });
+    expect(submission.details).toMatchObject({ status: "pending", task_id: "original-tool-fish" });
+    const pending = await tool("task_retrieve").execute("pending", { task_id: submission.details.task_id, wait_seconds: 0 });
+    const done = await tool("task_retrieve").execute("done", { task_id: submission.details.task_id, wait_seconds: 0 });
+    expect(pending.details).toMatchObject({ status: "pending", task_id: "original-tool-fish" });
+    expect(done.details).toMatchObject({ status: "succeeded", task_id: "original-tool-fish", media_urls: ["https://example.test/result.mp3"] });
+    await expect(tool("generate_audio").execute("invalid", { text: "fixture", reference_id: "voice", references: [{ audio: "https://example.test/ref.mp3", text: "words" }] }))
+      .rejects.toThrow("either reference_id");
+    await expect(tool("generate_audio").execute("invalid", { text: "fixture", references: [{ audio: "http://example.test/ref.mp3", text: "words" }] }))
+      .rejects.toThrow("HTTPS URL");
+    expect(resolve).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([url]) => url.pathname)).toEqual(["/fish/tts", "/fish/tasks", "/fish/tts", "/fish/tasks", "/fish/tasks"]);
+    expect(new Headers(calls[0][1].headers).get("model")).toBe("s2.1-pro");
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ text: "fixture", reference_id: "one-off-voice", format: "mp3", async: true });
+    expect(JSON.parse(calls[0][1].body as string)).not.toHaveProperty("model");
+    expect(new Headers(calls[2][1].headers).get("model")).toBe("s1");
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ action: "retrieve", id: "original-native-fish" });
+    expect(JSON.parse(calls[3][1].body as string)).toEqual({ action: "retrieve", id: "original-tool-fish" });
+    for (const [url, options] of calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer fish-scoped-key");
+      expect(options.redirect).toBe("error");
+    }
+  } finally { vi.unstubAllGlobals(); }
+}, 10_000);
 
 it("standalone Midjourney preserves service denials and a failed original task", async () => {
   const { rows, api, resolve } = registry();

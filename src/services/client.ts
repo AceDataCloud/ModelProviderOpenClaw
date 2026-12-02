@@ -235,7 +235,11 @@ export class ServiceClient {
     while (result.status === "pending") {
       if (!task || !result.task_id) throw new Error("Pending generation has no supported task retrieval contract.");
       try { await delay(3000, signal); result = await this.invoke(service, task, { task_id: result.task_id }, signal); }
-      catch (error) { if (signal.aborted) throw new Error(`Generation is still pending: ${service.id} task ${result.task_id}. Retrieve this task; do not submit again.`); throw error; }
+      catch (error) {
+        if (signal.aborted) throw new Error(`Generation is still pending: ${service.id} task ${result.task_id}. Retrieve this task; do not submit again.`);
+        const detail = error instanceof Error ? error.message : "Task lookup failed.";
+        throw new Error(`Could not check ${service.id} task ${result.task_id}: ${detail} Retrieve this task; do not submit again.`, { cause: error });
+      }
     }
     return result;
   }
