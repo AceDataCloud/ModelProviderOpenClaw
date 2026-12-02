@@ -72,7 +72,8 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
           test "$RELEASE_TAG" = "$RELEASE_SERVICE-v$(node -p 'require(`./service-plugins/${process.env.RELEASE_SERVICE}/package.json`).version')"
-          test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code origin "refs/tags/$RELEASE_TAG" | cut -f1)"
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse 'FETCH_HEAD^{commit}')"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
