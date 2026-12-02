@@ -2,7 +2,7 @@
 
 通过 Ace Data Cloud 搜索 Google 网页、图片、新闻、视频、地图和地点。插件提供 OpenClaw 原生搜索 Provider `ace-serp` 与可选工具 `ace_service_serp_google`，后者支持按图片尺寸筛选。
 
-确认 [ClawHub 页面](https://clawhub.ai/acedatacloud/plugins/serp-openclaw) 的发布者为 **acedatacloud**，并核对版本后安装。
+确认 [ClawHub 页面](https://clawhub.ai/acedatacloud/plugins/serp-openclaw) 的发布者为 **acedatacloud**，并安装 0.1.1 或更新版本。0.1.1 修复了使用环境变量密钥时可选工具无法发现的问题。
 
 ```sh
 openclaw plugins install clawhub:@acedatacloud/serp-openclaw

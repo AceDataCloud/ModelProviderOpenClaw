@@ -417,6 +417,9 @@ it("standalone SERP uses its own key and fixed origin for both search entry poin
   const provider = rows.search[0];
   expect(rows.search.map(x => x.id)).toEqual(manifest.contracts.webSearchProviders);
   expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
+  expect(manifest.toolMetadata.ace_service_serp_google).toMatchObject({ optional: true });
+  expect(manifest.toolMetadata.ace_service_serp_google.configSignals).toBeUndefined();
+  expect(manifest.toolMetadata.ace_service_serp_google.authProviders).toBeUndefined();
   expect(rows.provider).toHaveLength(0);
   expect(provider.credentialPath).toBe("plugins.entries.ace-serp.config.apiKey");
 
@@ -451,6 +454,19 @@ it("standalone SERP uses its own key and fixed origin for both search entry poin
     }
     expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ number: 2 });
     expect(JSON.parse(calls[1][1].body as string)).toMatchObject({ image_size: "large" });
+
+    vi.stubEnv("ACEDATA_SERP_API_KEY", "env-search-key");
+    const envNative = provider.createTool({ config: {} });
+    const envOptional = rows.tools[0].factory({ config: {} });
+    await envNative.execute({ query: "Environment native" });
+    await envOptional.execute("call", { query: "Environment tool" });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    for (const [, options] of (fetchMock.mock.calls as unknown as [string | URL, RequestInit][]).slice(2)) {
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer env-search-key");
+    }
+    await rows.tools[0].factory({ config: cfg }).execute("call", { query: "Configured key wins" });
+    expect(new Headers((fetchMock.mock.calls as unknown as [string | URL, RequestInit][])[4][1].headers).get("authorization"))
+      .toBe("Bearer scoped-search-key");
     expect(resolve).not.toHaveBeenCalled();
   } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });

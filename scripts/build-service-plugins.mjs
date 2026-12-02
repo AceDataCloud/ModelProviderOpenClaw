@@ -77,9 +77,9 @@ for (const def of SERVICE_PLUGINS) {
   };
   for (const name of endpointNames) {
     const e = contract.endpoints[name]; const readOnly = e.method === "GET" || e.read_only === true || ["task", "batch"].includes(e.operation);
-    // Tool-only plugins resolve their own env/config key at execution. A
-    // config-only discovery gate would hide tools when the env key is used.
-    fields.toolMetadata[`ace_service_${name}`] = { ...(isTools ? {} : metadata), optional: true, replaySafe: readOnly, sideEffecting: !readOnly };
+    // Search and tool-only plugins resolve their own env/config key at execution.
+    // A config-only discovery gate would hide tools when the env key is used.
+    fields.toolMetadata[`ace_service_${name}`] = { ...(isTools || isSearch ? {} : metadata), optional: true, replaySafe: readOnly, sideEffecting: !readOnly };
   }
   if (!process.argv.includes("--docs-only")) {
   // Copy shared compiled modules, then include only this service's request contract.
