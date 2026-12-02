@@ -49,14 +49,6 @@
   },
   "toolMetadata": {
     "ace_service_serp_google": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-serp.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
