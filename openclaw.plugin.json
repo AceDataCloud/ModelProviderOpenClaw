@@ -5038,8 +5038,8 @@
           ]
         }
       ],
-      "replaySafe": false,
-      "sideEffecting": true
+      "replaySafe": true,
+      "sideEffecting": false
     },
     "acedata_minimax_delete_task": {
       "optional": true,
@@ -6221,5 +6221,5 @@
     "acedatacloud-acemusic": "acedatacloud",
     "acedatacloud-fish-audio": "acedatacloud"
   },
-  "version": "2026.11.30"
+  "version": "2026.12.2"
 }

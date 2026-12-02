@@ -45,7 +45,7 @@
   {"service":"midjourney","name":"midjourney_shorten-7","tool":"midjourney_shorten","inputs":{"prompt":"Test"},"method":"POST","path":"/midjourney/shorten","body":{"prompt":"Test"}},
   {"service":"midjourney","name":"midjourney_tasks_retrieve_batch-8","tool":"midjourney_tasks_retrieve_batch","inputs":{"ids":"[\"owned-task\"]"},"method":"POST","path":"/midjourney/tasks","body":{"action":"retrieve_batch","ids":["owned-task"]},"read_only":true},
   {"service":"minimax","name":"minimax_generate_video-1","tool":"minimax_generate_video","inputs":{"content":"[{\"type\":\"text\",\"text\":\"Test\"}]"},"method":"POST","path":"/minimax/videos","body":{"content":[{"type":"text","text":"Test"}],"resolution":"768P"}},
-  {"service":"minimax","name":"minimax_list_tasks-4","tool":"minimax_list_tasks","inputs":{"limit":2},"method":"POST","path":"/minimax/tasks","body":{"action":"retrieve","limit":2},"read_only":true},
+  {"service":"minimax","name":"minimax_list_tasks-4","tool":"minimax_list_tasks","inputs":{"limit":2},"method":"POST","path":"/minimax/tasks","body":{"action":"retrieve_batch","limit":2},"read_only":true},
   {"service":"minimax","name":"minimax_delete_task-5","tool":"minimax_delete_task","inputs":{"id":"owned-task","confirm":true},"method":"POST","path":"/minimax/tasks","body":{"id":"owned-task","action":"delete"}},
   {"service":"minimax","name":"minimax_delete_task-6","tool":"minimax_delete_task","inputs":{"id":"owned-task"},"method":"POST","path":"/minimax/tasks","body":{},"error":true},
   {"service":"minimax","name":"minimax_tasks_retrieve_batch-7","tool":"minimax_tasks_retrieve_batch","inputs":{"ids":"[\"owned-task\"]"},"method":"POST","path":"/minimax/tasks","body":{"action":"retrieve_batch","ids":["owned-task"]},"read_only":true},
