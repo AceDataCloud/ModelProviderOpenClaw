@@ -6,15 +6,15 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { basename, join, resolve } from "node:path";
 import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.ts";
 
-export function registryDecision(result, integrity) {
+export function registryDecision(result, integrity, spec = "artifact") {
   let value;
-  try { value = JSON.parse(result.stdout || "{}"); } catch { throw new Error("npm registry returned non-JSON metadata"); }
+  try { value = JSON.parse(result.stdout || "{}"); } catch { throw new Error(`${spec}: npm registry returned non-JSON metadata`); }
   if (result.status === 0) {
-    if (value.integrity !== integrity) throw new Error("Existing npm version has different artifact bytes; do not overwrite or silently skip");
+    if (value.integrity !== integrity) throw new Error(`${spec}: existing npm version has different artifact bytes; do not overwrite or silently skip`);
     return "already-published";
   }
   if (value.error?.code === "E404") return "publish";
-  throw new Error(`npm registry preflight failed (${value.error?.code ?? "unknown"}); refusing to publish blindly`);
+  throw new Error(`${spec}: npm registry preflight failed (${value.error?.code ?? "unknown"}); refusing to publish blindly`);
 }
 export function inspectArtifact(path) {
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" }));
@@ -69,13 +69,22 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const accepted = new Set((process.env.NPM_ALREADY_SUBMITTED ?? "").split(",").map(x => x.trim()).filter(Boolean));
   const records = [];
   const save = () => writeFileSync("npm-publication-receipt.json", JSON.stringify(records, null, 2) + "\n");
+  const decide = (result, record) => {
+    try { return registryDecision(result, record.integrity, record.spec); }
+    catch (error) {
+      record.state = "preflight-failed";
+      record.error = error instanceof Error ? error.message : String(error);
+      save();
+      throw error;
+    }
+  };
   const argsFor = spec => ["view", spec, "dist", "--json", "--registry=https://registry.npmjs.org", "--fetch-retries=2", "--fetch-timeout=30000"];
   for (const file of files) {
     const path = join(directory, file), artifact = inspectArtifact(path), spec = `${artifact.name}@${artifact.version}`;
     const result = spawnSync("npm", argsFor(spec), { encoding: "utf8" });
     const record = { ...artifact, spec, state: "preflight" };
     records.push(record); save();
-    if (registryDecision(result, artifact.integrity) === "publish") {
+    if (decide(result, record) === "publish") {
       if (accepted.has(spec)) {
         record.state = "accepted-previous-run";
       } else {
@@ -90,7 +99,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   for (let attempt = 0; attempt < 20 && records.some(x => x.state !== "verified"); attempt++) {
     for (const record of records.filter(x => x.state !== "verified")) {
       const result = spawnSync("npm", argsFor(record.spec), { encoding: "utf8" });
-      if (registryDecision(result, record.integrity) === "already-published") record.state = "verified";
+      if (decide(result, record) === "already-published") record.state = "verified";
     }
     save();
     if (records.some(x => x.state !== "verified")) await new Promise(resolve => setTimeout(resolve, 15000));

@@ -46,6 +46,13 @@ jobs:
           path: OpenClawProvider
           ref: ${{ (inputs.packages == 'provider' || inputs.packages == 'acemusic') && github.sha || steps.ref.outputs.ref }}
 
+      - name: Check the pushed provider tag
+        if: github.event_name == 'push'
+        working-directory: OpenClawProvider
+        env:
+          RELEASE_TAG: ${{ steps.ref.outputs.ref }}
+        run: test "$RELEASE_TAG" = "v$(node -p "require('./package.json').version")"
+
       - name: Check the scoped release tag against the selected main revision
         if: inputs.packages == 'provider' || inputs.packages == 'acemusic'
         working-directory: OpenClawProvider
@@ -119,7 +126,8 @@ jobs:
       - name: Stage the selected release packages
         working-directory: OpenClawProvider
         env:
-          NPM_RELEASE_SCOPE: ${{ inputs.packages || 'all' }}
+          # A pushed v* tag names the provider; all services require an explicit dispatch.
+          NPM_RELEASE_SCOPE: ${{ inputs.packages || 'provider' }}
         run: node scripts/publish-release-artifacts.mjs . --stage release-artifacts
 
       - name: Check npm publishing availability
@@ -139,8 +147,16 @@ jobs:
         working-directory: OpenClawProvider
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_RELEASE_SCOPE: ${{ inputs.packages || 'all' }}
+          NPM_RELEASE_SCOPE: ${{ inputs.packages || 'provider' }}
         run: node scripts/publish-release-artifacts.mjs release-artifacts
+
+      - name: Save npm publication receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-publication-receipt
+          path: OpenClawProvider/npm-publication-receipt.json
+          if-no-files-found: ignore
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
