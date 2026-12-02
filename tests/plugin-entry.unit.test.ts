@@ -25,6 +25,12 @@ describe("plugin manifest", () => {
     expect(typeof pluginEntry.register).toBe("function");
   });
 
+  it("keeps the plugin manifest version aligned with its published package", () => {
+    const manifest = JSON.parse(readFileSync(new URL("../openclaw.plugin.json", import.meta.url), "utf8"));
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    expect(manifest.version).toBe(pkg.version);
+  });
+
   it("onboarding preserves an existing explicit model selection", () => {
     const config = {
       agents: {
