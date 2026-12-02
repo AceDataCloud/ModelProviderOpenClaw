@@ -4,7 +4,7 @@ export function renderChineseReadme({ def, toolCount, app, pricing, usageUrl, li
   const capabilities = def.service === "midjourney" ? "图片和视频" : kind;
   const requiresMidjourneyAccess = def.service === "midjourney";
   const access = requiresMidjourneyAccess ? "**服务权限。** 请使用已经获准调用 Midjourney API 的 Ace Data Cloud 应用。插件通过 Ace Data Cloud 应用密钥访问 Ace Data Cloud API，服务端逐次检查权限。 [API 定义](https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en)\n\n" : "";
-  const keySetup = requiresMidjourneyAccess ? `登录 [Ace Data Cloud → Applications](${app})，打开已经获准调用 Midjourney API 的应用。\n2. 核对应用的 **Allowed APIs** 已覆盖本次操作和任务查询。` : `新用户先注册并登录 [Ace Data Cloud → Applications](${app})。\n2. 打开 **General application**；如果没有，选择 **Initialize General Application**。通用应用可访问账号已经拥有权限的服务；专用服务应用的 Key 仅能使用该服务。`;
+  const keySetup = requiresMidjourneyAccess ? `登录 [Ace Data Cloud → Applications](${app})，打开已经获准调用 Midjourney API 的应用。\n2. 核对应用的 **Allowed APIs** 已覆盖本次操作和任务查询。` : `新用户先注册并登录 [Ace Data Cloud → Applications](${app})。\n2. 打开 **General application**。通用应用可访问账号已经拥有权限的服务；专用服务应用的 Key 仅能使用该服务。`;
   const archive = `${def.packageName.slice(1).replace("/", "-")}-${def.version}.tgz`;
   const install = def.private === true ? `**私有预览。** 使用 ${def.label} 需要有该服务权限的 Ace Data Cloud 账号。
 
