@@ -39,6 +39,10 @@ describe("independent DeepSeek text provider", () => {
     expect(await providers[0].catalog.run({ resolveProviderApiKey: () => ({}) })).toBeNull();
     expect(resolveDeepseekModel({ modelId: "ace-deepseek/deepseek-v3.2" } as any)).toMatchObject({ id: "deepseek-v3.2", provider: "ace-deepseek", baseUrl: "https://api.acedata.cloud/deepseek" });
     expect(resolveDeepseekModel({ modelId: "ace-deepseek/deepseek-r1" } as any)).toBeUndefined();
+    const toolModel = resolveDeepseekModel({ modelId: "deepseek-v4-flash" } as any)!;
+    expect(providers[0].normalizeResolvedModel({ modelId: toolModel.id, model: toolModel })).toMatchObject({ reasoning: true });
+    expect(providers[0].resolveThinkingProfile({ modelId: toolModel.id })).toMatchObject({ levels: [{ id: "low", label: "automatic" }], defaultLevel: "low" });
+    expect(providers[0].normalizeResolvedModel({ modelId: "deepseek-v3.2", model: resolveDeepseekModel({ modelId: "deepseek-v3.2" } as any) })).toBeUndefined();
   });
 
   it("preserves an existing default model on login", () => {

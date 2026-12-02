@@ -110,6 +110,13 @@ export default definePluginEntry({
       },
       staticCatalog: { order: "simple", run: async () => ({ provider: buildDeepseekProvider() }) },
       resolveDynamicModel: resolveDeepseekModel,
+      // Keep returned reasoning blocks through tool continuations using a single
+      // automatic runtime profile. The public catalog does not advertise thinking
+      // controls, and the stream wrapper removes unsupported request controls.
+      normalizeResolvedModel: ({ model, modelId }) => toolsSupported.has(bareDeepseekId(modelId)) ? { ...model, reasoning: true } : undefined,
+      resolveThinkingProfile: ({ modelId }) => toolsSupported.has(bareDeepseekId(modelId))
+        ? { levels: [{ id: "low", label: "automatic" }], defaultLevel: "low", preserveWhenCatalogReasoningFalse: true }
+        : null,
       wrapStreamFn: wrapDeepseekStream,
       wrapSimpleCompletionStreamFn: wrapDeepseekStream,
     });
