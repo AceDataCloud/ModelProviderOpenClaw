@@ -92,7 +92,11 @@ function page(result: WebResult, value: unknown): WebResult {
 export function settleWebExtrator(value: unknown, request: WebRequest): WebResult {
   const envelope = record(value);
   if (request.kind) {
-    if (envelope.success !== true) throw new Error("WebExtrator did not confirm the original request. Check request history before retrying.");
+    if (envelope.success !== true) {
+      let trace = "";
+      try { trace = originalReference(envelope.trace_id); } catch { /* Do not expose an invalid trace. */ }
+      throw new Error(`WebExtrator did not confirm the original request (${safeWebError(envelope, "api_error")}).${trace ? ` Original trace ID: ${trace}.` : ""} Check request history before retrying.`);
+    }
     const task = originalReference(envelope.task_id), trace = originalReference(envelope.trace_id);
     if (envelope.data == null) return blank("pending", task, trace, request.kind);
     return page(blank("succeeded", task, trace, request.kind), envelope.data);

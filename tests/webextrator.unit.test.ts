@@ -97,6 +97,14 @@ describe("WebExtrator submission and original-task recovery", () => {
     await expect(client.invoke(service, "webextrator_extract", start)).rejects.toThrow("Inspect task/request history");
     expect(fetchFn).toHaveBeenCalledTimes(3);
   });
+  it("preserves only a safe trace and code from an unsuccessful 200 response", async () => {
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ success: false, trace_id: "trace-1", error: { code: "timeout", message: "secret detail" } }));
+    const error = await new ServiceClient("key", fetchFn).invoke(service, "webextrator_extract", start).then(() => { throw new Error("Expected failure"); }, value => value as Error);
+    expect(error.message).toContain("timeout");
+    expect(error.message).toContain("Original trace ID: trace-1");
+    expect(error.message).not.toContain("secret detail");
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
 });
 
 it("keeps the independent tools separate, optional and scoped to their own key", async () => {
