@@ -54,118 +54,46 @@
   },
   "toolMetadata": {
     "ace_service_tripo_generate": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_import": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_texture": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_convert": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_rig_check": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_rig": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_retarget": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": false,
       "sideEffecting": true
     },
     "ace_service_tripo_retrieve": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": true,
       "sideEffecting": false
     },
     "ace_service_tripo_retrieve_batch": {
-      "configSignals": [
-        {
-          "rootPath": "plugins.entries.ace-tripo.config",
-          "required": [
-            "apiKey"
-          ]
-        }
-      ],
       "optional": true,
       "replaySafe": true,
       "sideEffecting": false
