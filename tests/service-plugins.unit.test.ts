@@ -7,8 +7,9 @@ import { createServicePlugin, applyServiceConfig, resolveStandaloneKey } from ".
 import serp from "../src/service-plugins/google-search.js";
 import midjourney from "../src/service-plugins/midjourney.js";
 import qwenImage from "../src/service-plugins/qwen-image.js";
+import flux from "../src/service-plugins/flux.js";
 import { serviceById } from "../src/services/catalog.js";
-import { mapImageRequest, operationModels } from "../src/services/media.js";
+import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
 function registry() {
   const rows = { provider: [] as any[], image: [] as any[], video: [] as any[], music: [] as any[], speech: [] as any[], search: [] as any[], tools: [] as any[], catalogs: [] as any[] };
@@ -30,8 +31,8 @@ describe("independent service plugins", () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
       const manifest = JSON.parse(readFileSync(new URL(`../service-plugins/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
       expect(rows.provider.map(x => x.id)).toEqual([def.id]);
-      expect([...rows.image, ...rows.video, ...rows.music].map(x => x.id)).toEqual(def.service === "midjourney" ? [def.id, def.id] : [def.id]);
-      expect(rows.video.map(x => x.id)).toEqual(def.service === "midjourney" || def.kind === "video" ? [def.id] : []);
+      expect([...rows.image, ...rows.video, ...rows.music].map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) ? [def.id, def.id] : [def.id]);
+      expect(rows.video.map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) || def.kind === "video" ? [def.id] : []);
       expect(rows[def.kind]).toHaveLength(1); expect(rows.speech).toHaveLength(0); expect(rows.search).toHaveLength(0);
       expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
       expect(rows.tools.every(x => x.optional)).toBe(true);
@@ -133,6 +134,46 @@ it("standalone Qwen Image exposes its published models and reference limits", as
     await expect(native.generateImage({ provider: "ace-qwen-image", model: "qwen-image-3.0-pro", prompt: "fixture", inputImages: [image, image, image, image], cfg: {} }))
       .rejects.toThrow("maxItems");
     expect(fetchMock).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("standalone FLUX exposes both native media capabilities and preserves original task identity", async () => {
+  const { rows, api, resolve } = registry();
+  flux.register!(api);
+  expect(rows.image.map(x => x.id)).toEqual(["ace-flux"]);
+  expect(rows.video.map(x => x.id)).toEqual(["ace-flux"]);
+  expect(rows.image[0].models).toContain("flux-2-pro");
+  expect(rows.video[0].models).toEqual(["flux-3"]);
+  const video = mapVideoRequest("flux", {
+    provider: "ace-flux", model: "flux-3", prompt: "fixture", cfg: {},
+    inputImages: [{ url: "https://example.test/frame.png" }],
+  });
+  expect(video).toMatchObject({ tool: "flux_generate_video", params: { model: "flux-3", mode: "i2v" } });
+
+  const cfg = { plugins: { entries: { "ace-flux": { config: { apiKey: "scoped-flux-key" } } } } };
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_flux_${name}`).factory({ config: cfg });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: "original-flux" }))
+    .mockResolvedValueOnce(Response.json({ id: "original-flux", finished_at: "now", response: { success: true, data: [{ image_url: "https://example.test/result.png" }] } }))
+    .mockResolvedValueOnce(Response.json({ error: "private upstream details" }, { status: 429 }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    const submitted = await tool("generate_image").execute("start", { prompt: "fixture", model: "flux-2-pro" });
+    expect(submitted.details).toMatchObject({ status: "pending", task_id: "original-flux" });
+    const result = await tool("task_retrieve").execute("retrieve", { task_id: submitted.details.task_id, wait_seconds: 0 });
+    expect(result.details).toMatchObject({ status: "succeeded", task_id: "original-flux", media_urls: ["https://example.test/result.png"] });
+    await expect(tool("generate_image").execute("limited", { prompt: "fixture" })).rejects.toThrow(/^Ace Data Cloud HTTP 429\.$/);
+    expect(resolve).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([url]) => url.pathname)).toEqual(["/flux/images", "/flux/tasks", "/flux/images"]);
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ action: "generate", model: "flux-2-pro" });
+    expect(JSON.parse(calls[1][1].body as string)).toEqual({ action: "retrieve", id: "original-flux" });
+    for (const [url, options] of calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-flux-key");
+      expect(options.redirect).toBe("error");
+    }
   } finally { vi.unstubAllGlobals(); }
 });
 

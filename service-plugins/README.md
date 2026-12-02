@@ -5,6 +5,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 | Service | Code plugin | Verified ClawHub Skill |
 | --- | --- | --- |
 | Veo | `clawhub:@acedatacloud/veo-openclaw` | — |
+| FLUX | `clawhub:@acedatacloud/flux-openclaw` | [@acedatacloud/flux](https://clawhub.ai/acedatacloud/flux) |
 | Midjourney | [Private preview](midjourney/README.md) | [@acedatacloud/midjourney](https://clawhub.ai/acedatacloud/skills/midjourney) |
 | Google Search (SERP) | `clawhub:@acedatacloud/serp-openclaw` | [@acedatacloud/google-search](https://clawhub.ai/acedatacloud/skills/google-search) |
 | Seedream | `clawhub:@acedatacloud/seedream-openclaw` | [@acedatacloud/seedream](https://clawhub.ai/acedatacloud/skills/seedream) |
@@ -13,6 +14,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 Each package uses its service icon from the corresponding Ace Data Cloud integration. The Veo source is converted to PNG for the package.
 
 - [Veo](https://github.com/AceDataCloud/VeoN8N/blob/ab5650893bf9c942a43933b259e261eef748bf03/nodes/VeoVideo/icon.svg)
+- [FLUX](https://raw.githubusercontent.com/AceDataCloud/FluxDify/dfa8c79456c325f9486d88a0831b41cc40fe92e2/_assets/icon.png)
 - [Midjourney](https://github.com/AceDataCloud/MidjourneyDify/blob/b201468a2a0817f4c7fcb8db7af08fb96ae8569c/_assets/icon.png)
 - [Google Search](https://github.com/AceDataCloud/GoogleSearchDify/blob/e67e629bdff07e41a3e99f7ac0242bf12b756137/_assets/icon.png)
 - [Seedream](https://github.com/AceDataCloud/SeedreamDify/blob/9a5ddbbfbee624fcdcaa634ef3a78c1152053ae8/_assets/icon.png)

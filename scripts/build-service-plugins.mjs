@@ -6,6 +6,7 @@ import { SERVICE_PLUGINS, servicePluginContracts } from "../src/service-plugins/
 import { renderChineseReadme } from "./service-plugin-readme-zh.mjs";
 import { renderSerpReadmes, renderSerpSkill } from "./serp-plugin-readme.mjs";
 import { renderQwenImageDocs } from "./qwen-image-plugin-readme.mjs";
+import { renderFluxDocs } from "./flux-plugin-readme.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -34,7 +35,7 @@ for (const def of SERVICE_PLUGINS) {
   const operation = contract.endpoints[def.action];
   if (!isSearch && def.service !== "midjourney" && !operation.properties.model.enum.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
   const nativeContracts = servicePluginContracts(def);
-  const capability = isSearch ? "web search" : def.service === "midjourney" ? "image and video generation" : `${def.kind} generation`;
+  const capability = isSearch ? "web search" : ["midjourney", "flux"].includes(def.service) ? "image and video generation" : `${def.kind} generation`;
   const listing = `https://clawhub.ai/acedatacloud/plugins/${def.packageName.split("/")[1]}`;
   const optionKey = `${def.service.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}AceApiKey`;
   const auth = { provider: def.id, method: "api-key", choiceId: `${def.id}-api-key`, choiceLabel: `${def.label} by Ace Data Cloud`, groupId: def.id, groupLabel: `${def.label} by Ace Data Cloud`, groupHint: `${def.label} ${def.kind}`, onboardingScopes: def.kind === "video" ? [] : [`${def.kind}-generation`], optionKey, cliFlag: `--${def.service}-ace-api-key`, cliOption: `--${def.service}-ace-api-key <key>`, cliDescription: `${def.label} Ace Data Cloud API key` };
@@ -97,6 +98,14 @@ for (const def of SERVICE_PLUGINS) {
   }
   if (def.service === "qwen-image") {
     const { english, chinese, skill } = renderQwenImageDocs({ def, app, pricing, listing });
+    write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
+    write(join(out, "README_zh-CN.md"), chinese);
+    write(join(out, `skills/${def.id}/SKILL.md`), skill);
+    console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} tools`);
+    continue;
+  }
+  if (def.service === "flux") {
+    const { english, chinese, skill } = renderFluxDocs({ def, app, pricing, listing });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);
