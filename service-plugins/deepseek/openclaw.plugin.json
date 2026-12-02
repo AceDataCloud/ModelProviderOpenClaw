@@ -1,0 +1,243 @@
+{
+  "id": "ace-deepseek",
+  "name": "DeepSeek by Ace Data Cloud",
+  "description": "DeepSeek by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-deepseek"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-deepseek",
+        "envVars": [
+          "ACEDATA_DEEPSEEK_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-deepseek",
+      "method": "api-key",
+      "choiceId": "ace-deepseek-api-key",
+      "choiceLabel": "DeepSeek by Ace Data Cloud",
+      "groupId": "ace-deepseek",
+      "groupLabel": "DeepSeek by Ace Data Cloud",
+      "groupHint": "DeepSeek text inference",
+      "onboardingScopes": [
+        "text-inference"
+      ],
+      "optionKey": "deepseekAceApiKey",
+      "cliFlag": "--deepseek-ace-api-key",
+      "cliOption": "--deepseek-ace-api-key <key>",
+      "cliDescription": "DeepSeek Ace Data Cloud API key"
+    }
+  ],
+  "modelIdNormalization": {
+    "providers": {
+      "ace-deepseek": {
+        "stripPrefixes": [
+          "ace-deepseek/"
+        ]
+      }
+    }
+  },
+  "providerRequest": {
+    "providers": {
+      "ace-deepseek": {
+        "family": "openai-compatible"
+      }
+    }
+  },
+  "contracts": {
+    "tools": []
+  },
+  "modelCatalog": {
+    "providers": {
+      "ace-deepseek": {
+        "baseUrl": "https://api.acedata.cloud/deepseek",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "deepseek-flash",
+            "name": "DeepSeek Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/deepseek",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.1618904,
+              "output": 0.485671375,
+              "cacheRead": 0.005151125,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "deepseek-v3.2",
+            "name": "DeepSeek V3.2",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/deepseek",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.1618904,
+              "output": 0.485671375,
+              "cacheRead": 0.005151125,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek V4.1 Flash 1017",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/deepseek",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.1618904,
+              "output": 0.485671375,
+              "cacheRead": 0.005151125,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "deepseek-v4-flash",
+            "name": "DeepSeek V4 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/deepseek",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.1618904,
+              "output": 0.485671375,
+              "cacheRead": 0.005151125,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "deepseek-v4-pro",
+            "name": "DeepSeek V4 Pro",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/deepseek",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.485671375,
+              "output": 1.457014125,
+              "cacheRead": 0.016189075,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "deepseek-v4.1-flash",
+            "name": "DeepSeek V4.1 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/deepseek",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.1618904,
+              "output": 0.485671375,
+              "cacheRead": 0.005151125,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "toolMetadata": {},
+  "skills": [
+    "./skills"
+  ]
+}

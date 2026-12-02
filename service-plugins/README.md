@@ -15,6 +15,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 | WebExtrator | Check [listing](https://clawhub.ai/acedatacloud/plugins/webextrator-openclaw) for published versions | — |
 | GLM | Check [listing](https://clawhub.ai/acedatacloud/plugins/glm-openclaw) for published versions | — |
 | Kimi | Check [listing](https://clawhub.ai/acedatacloud/plugins/kimi-openclaw) for published versions | — |
+| DeepSeek | Check [listing](https://clawhub.ai/acedatacloud/plugins/deepseek-openclaw) for published versions | — |
 | Kling | `clawhub:@acedatacloud/kling-openclaw` | [@acedatacloud/kling](https://clawhub.ai/acedatacloud/kling) |
 | Midjourney | [Private preview](midjourney/README.md) | [@acedatacloud/midjourney](https://clawhub.ai/acedatacloud/skills/midjourney) |
 | Google Search (SERP) | `clawhub:@acedatacloud/serp-openclaw` | [@acedatacloud/google-search](https://clawhub.ai/acedatacloud/skills/google-search) |
@@ -33,6 +34,7 @@ Each package uses its service icon from the corresponding Ace Data Cloud integra
 - [WebExtrator](https://raw.githubusercontent.com/AceDataCloud/WebExtratorDify/fca7d26413fdfdfe0e3538cf28e3c69427555d6f/_assets/icon.png)
 - [GLM](https://raw.githubusercontent.com/AceDataCloud/GLMFastGPT/2685d8fbd82a2da69fef18e65ac53363772c65da/logo.png)
 - [Kimi](https://raw.githubusercontent.com/AceDataCloud/KimiFastGPT/becfe4efdb996eaea0ad61747dbce5150549988c/logo.png)
+- [DeepSeek](https://raw.githubusercontent.com/AceDataCloud/DeepSeekFastGPT/097fb5b9ee77be9e6f84e530e418f4e5059caf5e/logo.png)
 - [Kling](https://raw.githubusercontent.com/AceDataCloud/KlingDify/b651ddaba92bbe36d69c4159e117844e02ddad20/_assets/icon.jpg)
 - [Midjourney](https://github.com/AceDataCloud/MidjourneyDify/blob/b201468a2a0817f4c7fcb8db7af08fb96ae8569c/_assets/icon.png)
 - [Google Search](https://github.com/AceDataCloud/GoogleSearchDify/blob/e67e629bdff07e41a3e99f7ac0242bf12b756137/_assets/icon.png)

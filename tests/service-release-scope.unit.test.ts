@@ -12,6 +12,7 @@ it.each([
   { scope: "webextrator", name: "@acedatacloud/webextrator-openclaw", version: "0.1.0" },
   { scope: "glm", name: "@acedatacloud/glm-openclaw", version: "0.1.0" },
   { scope: "kimi", name: "@acedatacloud/kimi-openclaw", version: "0.1.0" },
+  { scope: "deepseek", name: "@acedatacloud/deepseek-openclaw", version: "0.1.0" },
 ])("stages only the $scope archive for a scoped release", ({ scope, name, version }) => {
   const root = mkdtempSync(join(tmpdir(), "serp-release-scope-"));
   try {
@@ -40,7 +41,7 @@ it.each([
   }
 });
 
-it.each(["shorturl", "localization", "webextrator", "glm", "kimi"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
+it.each(["shorturl", "localization", "webextrator", "glm", "kimi", "deepseek"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
   const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
   const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
   expect(choices).toContain(scope);

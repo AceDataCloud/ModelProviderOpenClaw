@@ -17,6 +17,7 @@ import { renderLocalizationDocs } from "./localization-plugin-readme.mjs";
 import { renderWebExtratorDocs } from "./webextrator-plugin-readme.mjs";
 import { renderGlmDocs } from "./glm-plugin-readme.mjs";
 import { renderKimiDocs } from "./kimi-plugin-readme.mjs";
+import { renderDeepseekDocs } from "./deepseek-plugin-readme.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -48,7 +49,11 @@ for (const def of SERVICE_PLUGINS) {
   const operation = contract.endpoints[def.action];
   const modelOptions = operation?.properties?.model?.enum ?? operation?.parameters?.find(p => p.in === "header" && p.name === "model")?.schema?.enum;
   if (!isText && !isSearch && (!isTools || def.model !== undefined) && def.service !== "midjourney" && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
-  const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => model) : [];
+  const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => {
+    if (!def.modelOverrides) return model;
+    const { thinkingLevelMap, ...base } = model;
+    return { ...base, ...def.modelOverrides, compat: { ...def.modelOverrides.compat, supportsTools: def.toolModelIds.includes(model.id) } };
+  }) : [];
   if (isText && def.modelIds && (new Set(def.modelIds).size !== def.modelIds.length || textModels.length !== def.modelIds.length || new Set(textModels.map(model => model.id)).size !== def.modelIds.length)) throw new Error(`Missing or duplicate ${def.service} text models`);
   if (isText && !textModels.some(model => model.id === def.model)) throw new Error(`Invalid default text model ${def.model}`);
   const nativeContracts = servicePluginContracts(def);
@@ -208,7 +213,7 @@ for (const def of SERVICE_PLUGINS) {
     continue;
   }
   if (isText) {
-    const renderDocs = def.service === "kimi" ? renderKimiDocs : renderGlmDocs;
+    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : renderGlmDocs;
     const { english, chinese, skill } = renderDocs({ def, app, pricing, listing });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);

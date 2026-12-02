@@ -1368,6 +1368,126 @@
       }
     },
     {
+      "id": "deepseek-flash",
+      "name": "DeepSeek Flash",
+      "api": "openai-completions",
+      "baseUrl": "https://api.acedata.cloud/deepseek",
+      "reasoning": false,
+      "input": [
+        "text"
+      ],
+      "contextWindow": 32768,
+      "maxTokens": 4096,
+      "cost": {
+        "input": 0.1618904,
+        "output": 0.485671375,
+        "cacheRead": 0.005151125,
+        "cacheWrite": 0
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsUsageInStreaming": true,
+        "maxTokensField": "max_tokens",
+        "supportsTools": false,
+        "thinkingFormat": "openai"
+      },
+      "reasoningEfforts": [],
+      "thinkingToggle": false,
+      "source": {
+        "api": "https://platform.acedata.cloud/api/v1/apis/f416edc1-a771-4a31-90e7-b14ca3a3d674",
+        "package": {
+          "amount": 40.0,
+          "price": 7.0
+        },
+        "limits": "https://platform.acedata.cloud/api/v1/apis/f416edc1-a771-4a31-90e7-b14ca3a3d674",
+        "checkedAt": "2026-12-03",
+        "integration": "Context and output values are conservative client limits; the public API does not specify per-model limits. Reasoning controls are omitted pending a model-specific contract.",
+        "tools": "The public API documents function calls; this model is enabled for tools only when existing direct-route tool-message requests have been observed."
+      }
+    },
+    {
+      "id": "deepseek-v3.2",
+      "name": "DeepSeek V3.2",
+      "api": "openai-completions",
+      "baseUrl": "https://api.acedata.cloud/deepseek",
+      "reasoning": false,
+      "input": [
+        "text"
+      ],
+      "contextWindow": 32768,
+      "maxTokens": 4096,
+      "cost": {
+        "input": 0.1618904,
+        "output": 0.485671375,
+        "cacheRead": 0.005151125,
+        "cacheWrite": 0
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsUsageInStreaming": true,
+        "maxTokensField": "max_tokens",
+        "supportsTools": false,
+        "thinkingFormat": "openai"
+      },
+      "reasoningEfforts": [],
+      "thinkingToggle": false,
+      "source": {
+        "api": "https://platform.acedata.cloud/api/v1/apis/f416edc1-a771-4a31-90e7-b14ca3a3d674",
+        "package": {
+          "amount": 40.0,
+          "price": 7.0
+        },
+        "limits": "https://platform.acedata.cloud/api/v1/apis/f416edc1-a771-4a31-90e7-b14ca3a3d674",
+        "checkedAt": "2026-12-03",
+        "integration": "Context and output values are conservative client limits; the public API does not specify per-model limits. Reasoning controls are omitted pending a model-specific contract.",
+        "tools": "The public API documents function calls; this model is enabled for tools only when existing direct-route tool-message requests have been observed."
+      }
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "api": "openai-completions",
+      "baseUrl": "https://api.acedata.cloud/deepseek",
+      "reasoning": false,
+      "input": [
+        "text"
+      ],
+      "contextWindow": 32768,
+      "maxTokens": 4096,
+      "cost": {
+        "input": 0.1618904,
+        "output": 0.485671375,
+        "cacheRead": 0.005151125,
+        "cacheWrite": 0
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsUsageInStreaming": true,
+        "maxTokensField": "max_tokens",
+        "supportsTools": true,
+        "thinkingFormat": "openai"
+      },
+      "reasoningEfforts": [],
+      "thinkingToggle": false,
+      "source": {
+        "api": "https://platform.acedata.cloud/api/v1/apis/f416edc1-a771-4a31-90e7-b14ca3a3d674",
+        "package": {
+          "amount": 40.0,
+          "price": 7.0
+        },
+        "limits": "https://platform.acedata.cloud/api/v1/apis/f416edc1-a771-4a31-90e7-b14ca3a3d674",
+        "checkedAt": "2026-12-03",
+        "integration": "Context and output values are conservative client limits; the public API does not specify per-model limits. Reasoning controls are omitted pending a model-specific contract.",
+        "tools": "The public API documents function calls; this model is enabled for tools only when existing direct-route tool-message requests have been observed."
+      }
+    },
+    {
       "id": "deepseek-v4-flash",
       "name": "DeepSeek V4 Flash",
       "api": "openai-completions",
