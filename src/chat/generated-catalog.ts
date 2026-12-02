@@ -3730,6 +3730,40 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
     "thinkingToggle": true
   },
   {
+    "id": "kimi-k2.7-code",
+    "name": "Kimi K2.7 Code",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/kimi",
+    "reasoning": true,
+    "input": [
+      "text",
+      "image"
+    ],
+    "contextWindow": 262144,
+    "maxTokens": 262144,
+    "cost": {
+      "input": 0.5460875,
+      "output": 2.2685425,
+      "cacheRead": 0.0924175,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "requiresReasoningContentOnAssistantMessages": true,
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": false,
+    "thinkingLevelMap": {
+      "off": null
+    }
+  },
+  {
     "id": "kimi-k3",
     "name": "Kimi K3",
     "api": "openai-completions",
@@ -3745,6 +3779,52 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
       "input": 2.1,
       "output": 10.5,
       "cacheRead": 0.21,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": true,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "requiresReasoningContentOnAssistantMessages": true,
+      "supportedReasoningEfforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [
+      "low",
+      "high",
+      "max"
+    ],
+    "thinkingToggle": false,
+    "thinkingLevelMap": {
+      "low": "low",
+      "high": "high",
+      "max": "max",
+      "off": "low"
+    }
+  },
+  {
+    "id": "kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/kimi",
+    "reasoning": true,
+    "input": [
+      "text",
+      "image"
+    ],
+    "contextWindow": 1048576,
+    "maxTokens": 131072,
+    "cost": {
+      "input": 3.675,
+      "output": 18.375,
+      "cacheRead": 0.3675,
       "cacheWrite": 0
     },
     "compat": {

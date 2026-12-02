@@ -21,7 +21,7 @@ for (const def of SERVICE_PLUGINS) {
   if (def.kind === "text") {
     if (existsSync(join(root, "dist/src/services/contracts"))) throw new Error("Text provider ships unrelated service contracts");
     const source = JSON.parse(readFileSync("src/chat/model-catalog.json", "utf8"));
-    const expected = source.models.filter(model => model.id.startsWith(`${def.service}-`)).map(model => model.id).sort();
+    const expected = source.models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(model => model.id).sort();
     const declared = manifest.modelCatalog.providers[def.id].models.map(model => model.id).sort();
     if (JSON.stringify(declared) !== JSON.stringify(expected)) throw new Error("Text provider model catalog drift");
   } else if (JSON.stringify(readdirSync(join(root, "dist/src/services/contracts"))) !== JSON.stringify([`${def.service}.json`])) throw new Error("Unrelated API contracts shipped");

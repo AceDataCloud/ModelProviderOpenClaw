@@ -21,6 +21,7 @@ export const SERVICE_PLUGINS = [
   { service: "localization", version: "0.1.0", label: "Localization", id: "ace-localization", packageName: "@acedatacloud/localization-openclaw", envVar: "ACEDATA_LOCALIZATION_API_KEY", kind: "tools", action: "localization_translate", searchTerms: ["localization", "translation", "i18n", "json translation"] },
   { service: "webextrator", version: "0.1.0", label: "WebExtrator", id: "ace-webextrator", packageName: "@acedatacloud/webextrator-openclaw", envVar: "ACEDATA_WEBEXTRATOR_API_KEY", kind: "tools", action: "webextrator_extract", searchTerms: ["webextrator", "web extraction", "web render", "webpage"] },
   { service: "glm", version: "0.1.0", label: "GLM", id: "ace-glm", packageName: "@acedatacloud/glm-openclaw", envVar: "ACEDATA_GLM_API_KEY", kind: "text", model: "glm-5.3", searchTerms: ["glm", "zhipu", "chat", "reasoning"] },
+  { service: "kimi", version: "0.1.0", label: "Kimi", id: "ace-kimi", packageName: "@acedatacloud/kimi-openclaw", envVar: "ACEDATA_KIMI_API_KEY", kind: "text", model: "kimi-k3.1-pro", modelIds: ["kimi-k2.6", "kimi-k2.7-code", "kimi-k3", "kimi-k3.1-pro"], searchTerms: ["kimi", "moonshot", "chat", "reasoning"] },
 ] as const;
 export type ServicePluginDefinition = (typeof SERVICE_PLUGINS)[number];
 export type MediaServicePluginDefinition = Exclude<ServicePluginDefinition, { kind: "search" | "tools" | "text" }>;

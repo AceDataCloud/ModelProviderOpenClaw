@@ -1,0 +1,7 @@
+{
+  "product": "Kimi",
+  "source": "https://github.com/AceDataCloud/KimiFastGPT/blob/becfe4efdb996eaea0ad61747dbce5150549988c/logo.png",
+  "catalog": "https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat",
+  "source_license": "Apache-2.0",
+  "sha256": "294046b1ff12b59ea677d0dea4da6b01ab3c014f62e6ef7c548479e270890bcc"
+}

@@ -16,6 +16,7 @@ import { renderShortUrlDocs } from "./shorturl-plugin-readme.mjs";
 import { renderLocalizationDocs } from "./localization-plugin-readme.mjs";
 import { renderWebExtratorDocs } from "./webextrator-plugin-readme.mjs";
 import { renderGlmDocs } from "./glm-plugin-readme.mjs";
+import { renderKimiDocs } from "./kimi-plugin-readme.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -47,7 +48,8 @@ for (const def of SERVICE_PLUGINS) {
   const operation = contract.endpoints[def.action];
   const modelOptions = operation?.properties?.model?.enum ?? operation?.parameters?.find(p => p.in === "header" && p.name === "model")?.schema?.enum;
   if (!isText && !isSearch && (!isTools || def.model !== undefined) && def.service !== "midjourney" && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
-  const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => model) : [];
+  const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => model) : [];
+  if (isText && def.modelIds && (new Set(def.modelIds).size !== def.modelIds.length || textModels.length !== def.modelIds.length || new Set(textModels.map(model => model.id)).size !== def.modelIds.length)) throw new Error(`Missing or duplicate ${def.service} text models`);
   if (isText && !textModels.some(model => model.id === def.model)) throw new Error(`Invalid default text model ${def.model}`);
   const nativeContracts = servicePluginContracts(def);
   const capability = isSearch ? "web search" : isTools ? "3D model operations" : isText ? "text inference" : ["midjourney", "flux"].includes(def.service) ? "image and video generation" : `${def.kind} generation`;
@@ -71,7 +73,7 @@ for (const def of SERVICE_PLUGINS) {
     }),
     ...(isText && { modelIdNormalization: { providers: { [def.id]: { stripPrefixes: [`${def.id}/`] } } }, providerRequest: { providers: { [def.id]: { family: "openai-compatible" } } } }),
     contracts: { ...Object.fromEntries(nativeContracts.map(contract => [contract, [def.id]])), tools: toolNames },
-    ...(isText && { modelCatalog: { providers: { [def.id]: { baseUrl: "https://api.acedata.cloud/glm", api: "openai-completions", models: textModels.map(({ reasoningEfforts, thinkingToggle, ...model }) => model) } } } }),
+    ...(isText && { modelCatalog: { providers: { [def.id]: { baseUrl: `https://api.acedata.cloud/${def.service}`, api: "openai-completions", models: textModels.map(({ reasoningEfforts, thinkingToggle, ...model }) => model) } } } }),
     ...(hasAuthProvider && def.kind !== "speech" && Object.fromEntries(nativeContracts.map(contract => [
       `${contract.slice(0, -1)}Metadata`,
       { [def.id]: { ...metadata, ...(def.service === "seedance" ? { referenceAudioInputs: true } : {}) } },
@@ -98,6 +100,7 @@ for (const def of SERVICE_PLUGINS) {
     cpSync(join(root, "dist/src/constants.js"), join(out, "dist/src/constants.js"));
     mkdirSync(join(out, "dist/src/service-plugins"), { recursive: true });
     cpSync(join(root, `dist/src/service-plugins/${def.service}.js`), join(out, `dist/src/service-plugins/${def.service}.js`));
+    if (def.modelIds) write(join(out, "dist/src/service-plugins/definitions.js"), `export const SERVICE_PLUGINS = ${JSON.stringify([def], null, 2)};\n`);
     write(join(out, "dist/src/chat/generated-catalog.js"), `export const GENERATED_CHAT_MODELS = ${JSON.stringify(textModels, null, 2)};\n`);
   } else {
     // Copy shared compiled modules, then include only this service's request contract.
@@ -205,7 +208,8 @@ for (const def of SERVICE_PLUGINS) {
     continue;
   }
   if (isText) {
-    const { english, chinese, skill } = renderGlmDocs({ def, app, pricing, listing });
+    const renderDocs = def.service === "kimi" ? renderKimiDocs : renderGlmDocs;
+    const { english, chinese, skill } = renderDocs({ def, app, pricing, listing });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);
