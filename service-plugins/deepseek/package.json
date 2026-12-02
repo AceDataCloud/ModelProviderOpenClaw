@@ -1,0 +1,65 @@
+{
+  "name": "@acedatacloud/deepseek-openclaw",
+  "version": "0.1.0",
+  "description": "DeepSeek by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "keywords": [
+    "openclaw-plugin",
+    "deepseek",
+    "chat",
+    "text",
+    "acedatacloud"
+  ],
+  "license": "MIT",
+  "author": "Ace Data Cloud <dev@acedata.cloud>",
+  "type": "module",
+  "files": [
+    "dist",
+    "index.js",
+    "assets",
+    "skills",
+    "openclaw.plugin.json",
+    "README.md",
+    "README_zh-CN.md",
+    "LICENSE"
+  ],
+  "homepage": "https://clawhub.ai/acedatacloud/plugins/deepseek-openclaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceDataCloud/OpenClawProvider.git",
+    "directory": "service-plugins/deepseek"
+  },
+  "bugs": "https://github.com/AceDataCloud/OpenClawProvider/issues",
+  "engines": {
+    "node": ">=24.16.0 <25 || >=26.1.0"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "openclaw": ">=2026.9.8"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "install": {
+      "clawhubSpec": "@acedatacloud/deepseek-openclaw",
+      "npmSpec": "@acedatacloud/deepseek-openclaw",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.9.8"
+    },
+    "compat": {
+      "pluginApi": ">=2026.9.8"
+    },
+    "build": {
+      "openclawVersion": "2026.9.8",
+      "pluginSdkVersion": "2026.9.8",
+      "bundledDist": false
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": true
+    }
+  }
+}

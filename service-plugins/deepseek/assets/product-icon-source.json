@@ -1,0 +1,7 @@
+{
+  "product": "DeepSeek",
+  "source": "https://github.com/AceDataCloud/DeepSeekFastGPT/blob/097fb5b9ee77be9e6f84e530e418f4e5059caf5e/logo.png",
+  "catalog": "https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat",
+  "source_license": "Apache-2.0",
+  "sha256": "d613f40e9ca09fe21ac72728bdc48a420fa1f048e35479ead57ce84104878b04"
+}

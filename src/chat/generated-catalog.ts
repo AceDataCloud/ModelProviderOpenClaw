@@ -1144,6 +1144,93 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
     "thinkingToggle": true
   },
   {
+    "id": "deepseek-flash",
+    "name": "DeepSeek Flash",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/deepseek",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "contextWindow": 32768,
+    "maxTokens": 4096,
+    "cost": {
+      "input": 0.1618904,
+      "output": 0.485671375,
+      "cacheRead": 0.005151125,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": false,
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": false
+  },
+  {
+    "id": "deepseek-v3.2",
+    "name": "DeepSeek V3.2",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/deepseek",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "contextWindow": 32768,
+    "maxTokens": 4096,
+    "cost": {
+      "input": 0.1618904,
+      "output": 0.485671375,
+      "cacheRead": 0.005151125,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": false,
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": false
+  },
+  {
+    "id": "deepseek-v4.1-flash-1017",
+    "name": "DeepSeek V4.1 Flash 1017",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/deepseek",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "contextWindow": 32768,
+    "maxTokens": 4096,
+    "cost": {
+      "input": 0.1618904,
+      "output": 0.485671375,
+      "cacheRead": 0.005151125,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": false
+  },
+  {
     "id": "deepseek-v4-flash",
     "name": "DeepSeek V4 Flash",
     "api": "openai-completions",

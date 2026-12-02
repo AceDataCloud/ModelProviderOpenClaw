@@ -10,7 +10,7 @@ on:
       packages:
         description: 'Package set carried by the existing release'
         type: choice
-        options: [all, acemusic, provider, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization, webextrator, glm, kimi]
+        options: [all, acemusic, provider, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization, webextrator, glm, kimi, deepseek]
         default: all
       already_submitted:
         description: 'Exact name@version already accepted by npm in a prior attempt; read back without uploading again'
@@ -37,7 +37,7 @@ jobs:
           NPM_RELEASE_SCOPE: ${{ inputs.packages }}
         run: |
           node -e 'const { NPM_RELEASE_SCOPE: scope, RELEASE_TAG: tag } = process.env;
-          const isService = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "webextrator", "glm", "kimi"].includes(scope);
+          const isService = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "webextrator", "glm", "kimi", "deepseek"].includes(scope);
           const valid = isService ? tag.startsWith(`${scope}-`) && /^v0\.\d+\.\d+$/.test(tag.slice(scope.length + 1)) : /^v\d{4}\.\d+\.\d+$/.test(tag);
           if (!valid) throw new Error("Expected an exact tag for the selected release scope")'
       - name: Read the immutable tag's service package inventory
