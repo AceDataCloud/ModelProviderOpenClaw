@@ -57,6 +57,10 @@ function fixture() {
     `#!/bin/sh
 if [ "$1" = view ]; then
   if [ "$FAKE_MODE" = mismatch ]; then echo '{"integrity":"sha512-other"}'; exit 0; fi
+  if [ "$FAKE_MODE" = previously-accepted ]; then
+    if [ ! -f "$FAKE_MARKER.viewed" ]; then touch "$FAKE_MARKER.viewed"; echo '{"error":{"code":"E404"}}'; exit 1; fi
+    printf '{"integrity":"%s"}' "$FAKE_INTEGRITY"; exit 0
+  fi
   if [ "$FAKE_MODE" = already ] || [ -f "$FAKE_MARKER" ]; then printf '{"integrity":"%s"}' "$FAKE_INTEGRITY"; exit 0; fi
   echo '{"error":{"code":"E404"}}'; exit 1
 fi
@@ -140,3 +144,18 @@ it.each(["already", "absent"])(
     }
   },
 );
+
+it("does not re-upload a previously accepted version while npm indexing catches up", () => {
+  const f = fixture();
+  try {
+    execFileSync(process.execPath, [script, f.packages], {
+      cwd: f.run,
+      env: { ...f.env, FAKE_MODE: "previously-accepted", NPM_ALREADY_SUBMITTED: "@acedatacloud/openclaw-provider@2026.12.3" },
+    });
+    const [receipt] = JSON.parse(readFileSync(join(f.run, "npm-publication-receipt.json"), "utf8"));
+    expect(receipt.state).toBe("verified");
+    expect(existsSync(f.marker)).toBe(false);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});

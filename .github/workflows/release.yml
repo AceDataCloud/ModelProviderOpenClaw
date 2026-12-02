@@ -14,6 +14,10 @@ on:
         type: choice
         options: [all, acemusic, provider, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl]
         default: all
+      already_submitted:
+        description: 'Exact name@version accepted by npm in a prior attempt; verify without uploading again'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -148,6 +152,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_RELEASE_SCOPE: ${{ inputs.packages || 'provider' }}
+          NPM_ALREADY_SUBMITTED: ${{ inputs.already_submitted }}
         run: node scripts/publish-release-artifacts.mjs release-artifacts
 
       - name: Save npm publication receipt
