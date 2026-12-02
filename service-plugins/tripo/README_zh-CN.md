@@ -3,7 +3,7 @@
 通过 Ace Data Cloud 使用 Tripo 3D。独立代码插件提供九个可选工具，覆盖模型生成、导入、贴图、转换、绑定、动画和任务查询。该集成由 Ace Data Cloud 维护，不是 Tripo 官方插件；可与 Ace 合集共存，不注册聊天或原生 3D Provider。
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/tripo-openclaw@0.1.0
+openclaw plugins install clawhub:@acedatacloud/tripo-openclaw@0.1.1
 openclaw plugins inspect ace-tripo --runtime --json
 ```
 
