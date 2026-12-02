@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/openclaw-provider",
-  "version": "2026.11.28",
+  "version": "2026.12.3",
   "description": "Ace Data Cloud models, image, video, music, speech, search and creative tools for OpenClaw.",
   "keywords": [
     "openclaw",

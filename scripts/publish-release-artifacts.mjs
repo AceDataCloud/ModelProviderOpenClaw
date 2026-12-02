@@ -21,25 +21,39 @@ export function inspectArtifact(path) {
   const allowed = new Set(["@acedatacloud/openclaw-provider", ...SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
   if (!allowed.has(pkg.name) || !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version)) throw new Error("Unexpected release artifact identity");
   if (basename(path) !== `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`) throw new Error("Artifact filename differs from packed metadata");
-  return { name: pkg.name, version: pkg.version, integrity: `sha512-${createHash("sha512").update(readFileSync(path)).digest("base64")}` };
+  return { name: pkg.name, version: pkg.version, ...(pkg.private === true && { private: true }), integrity: `sha512-${createHash("sha512").update(readFileSync(path)).digest("base64")}` };
 }
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const directory = resolve(process.argv[2] ?? ".");
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
-  if (!["all", "acemusic", "provider"].includes(scope)) throw new Error("Unknown npm release scope");
+  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax"];
+  if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
-  const expected = new Set(["@acedatacloud/openclaw-provider"]);
+  const standaloneOnly = standaloneScopes.includes(scope);
+  const expected = new Set(standaloneOnly ? [] : ["@acedatacloud/openclaw-provider"]);
+  const privatePackages = new Set();
   for (const entry of readdirSync(serviceRoot, { withFileTypes: true })) {
     if (scope === "provider" || !entry.isDirectory() || (scope === "acemusic" && entry.name !== "acemusic")) continue;
+    if (standaloneOnly && entry.name !== scope) continue;
     const metadata = JSON.parse(readFileSync(join(serviceRoot, entry.name, "package.json"), "utf8"));
-    expected.add(metadata.name);
+    if (metadata.private === true) privatePackages.add(metadata.name);
+    else expected.add(metadata.name);
   }
   if (scope === "acemusic" && !expected.has("@acedatacloud/acemusic-openclaw")) throw new Error("This release has no ACE Music package");
+  if (standaloneOnly && !expected.has(SERVICE_PLUGINS.find(plugin => plugin.service === scope)?.packageName)) {
+    throw new Error(`This release has no public ${scope} package`);
+  }
   const files = [];
   const found = new Set();
   for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*-([\d.]+)\.tgz$/.test(name)).sort()) {
-    const { name } = inspectArtifact(join(directory, file));
+    const artifact = inspectArtifact(join(directory, file));
+    const { name } = artifact;
+    if (privatePackages.has(name)) {
+      if (!artifact.private) throw new Error("Private release declaration differs from archive: " + name);
+      continue;
+    }
     if (scope !== "all" && !expected.has(name)) continue;
+    if (artifact.private) throw new Error("Private archive cannot be staged for public release: " + name);
     if (!expected.has(name) || found.has(name)) throw new Error("Unexpected or duplicate release package: " + name);
     found.add(name);
     files.push(file);

@@ -1,7 +1,7 @@
 {
   "name": "@acedatacloud/acemusic-openclaw",
-  "version": "0.1.0",
-  "description": "ACE Music by Ace Data Cloud: native music generation and 9 optional service tools for OpenClaw.",
+  "version": "0.2.1",
+  "description": "ACE Music by Ace Data Cloud: native music generation and 12 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",
     "acemusic",

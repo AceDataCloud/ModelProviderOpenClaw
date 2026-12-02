@@ -29,7 +29,7 @@ export const VIDEO_OPERATIONS: Record<string, string> = {
 };
 export const providerId = (service: string): string => `acedatacloud-${service}`;
 export function operationModels(endpoint: Endpoint): string[] {
-  const models = endpoint.properties.model?.enum;
+  const models = endpoint.properties.model?.enum ?? endpoint.parameters?.find(p => p.in === "header" && p.name === "model")?.schema?.enum;
   if (Array.isArray(models)) return models.filter((m): m is string => typeof m === "string");
   if (endpoint.path.startsWith("/midjourney/")) return endpoint.path.endsWith("/videos") ? ["midjourney-video"] : ["midjourney"];
   return [];
@@ -161,11 +161,13 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
     if (!includes(id)) continue;
     const service = serviceById(id), endpoint = service.endpoints[generate];
     const models = operationModels(endpoint);
+    const maxInputImages = ["flux", "midjourney"].includes(id) ? 1
+      : id === "seedream" ? 10 : id === "qwen-image" ? Number(endpoint.properties.image_urls.maxItems) : 4;
     const provider: ImageProvider = {
       id: mediaProviderId(id), label: label(id, service.label), models,
       defaultModel: String(endpoint.defaults?.model ?? models[0]), defaultTimeoutMs: 600_000,
       isConfigured: ({cfg, agentDir}) => isConfigured(id, cfg, agentDir),
-      capabilities: { generate: { maxCount: id === "nano-banana" ? 4 : id === "gpt-image" ? 10 : id === "qwen-image" ? 6 : 1, supportsSize: !!endpoint.properties.size, supportsAspectRatio: !!endpoint.properties.aspect_ratio || id === "flux", supportsResolution: !!endpoint.properties.resolution || id === "seedream" }, edit: { enabled: !!edit, maxInputImages: ["flux", "midjourney"].includes(id) ? 1 : id === "seedream" ? 10 : 4, ...(id === "gpt-image" ? {maxInputImagesByModel: { "dall-e-2": 0, "dall-e-3": 0 }} : {}), ...(id === "seedream" ? {maxInputImagesByModel: { "doubao-seedream-5-0-lite-260128": 14, "doubao-seedream-5-0-pro-260628": 10 }} : {}) }, ...(id === "nano-banana" ? { geometry: { aspectRatios: endpoint.properties.aspect_ratio.enum as string[], resolutions: ["1K", "2K", "4K"] } } : {}) },
+      capabilities: { generate: { maxCount: id === "nano-banana" ? 4 : id === "gpt-image" ? 10 : id === "qwen-image" ? 6 : 1, supportsSize: !!endpoint.properties.size, supportsAspectRatio: !!endpoint.properties.aspect_ratio || id === "flux", supportsResolution: !!endpoint.properties.resolution || id === "seedream" }, edit: { enabled: !!edit, maxInputImages, ...(id === "gpt-image" ? {maxInputImagesByModel: { "dall-e-2": 0, "dall-e-3": 0 }} : {}), ...(id === "seedream" ? {maxInputImagesByModel: { "doubao-seedream-5-0-lite-260128": 14, "doubao-seedream-5-0-pro-260628": 10 }} : {}) }, ...(id === "nano-banana" ? { geometry: { aspectRatios: endpoint.properties.aspect_ratio.enum as string[], resolutions: ["1K", "2K", "4K"] } } : {}) },
       async generateImage(req) {
         const mapped = mapImageRequest(id, req);
         const result = await new ServiceClient(await resolveKey(id, req.cfg)).complete(service, mapped.tool, mapped.params, req.timeoutMs ?? 600_000);
@@ -251,11 +253,11 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
   }
   if (includes("fish-audio")) {
   api.registerSpeechProvider({
-    id: mediaProviderId("fish-audio"), label: "Ace Data Cloud — Fish Audio", defaultModel: "s2-pro", models: ["s1", "s2-pro", "s2.1-pro"], defaultTimeoutMs: 300_000,
+    id: mediaProviderId("fish-audio"), label: label("fish-audio", "Fish Audio"), defaultModel: "s2-pro", models: ["s1", "s2-pro", "s2.1-pro"], defaultTimeoutMs: 300_000,
     resolveConfig: ({rawConfig}) => {
       const source = record(rawConfig);
-      const settings = record(record(source.providers)[providerId("fish-audio")] ?? source);
-      const allowed = new Set([...Object.keys(serviceById("fish-audio").endpoints.fish_generate_audio.properties), "model", "voice", "voiceId", "modelId", "responseFormat"]);
+      const settings = record(record(source.providers)[mediaProviderId("fish-audio")] ?? source);
+      const allowed = new Set([...Object.keys(serviceById("fish-audio").endpoints.fish_generate_audio.properties), "model", "voice", "voiceId", "speakerVoice", "speakerVoiceId", "modelId", "responseFormat"]);
       return { ...Object.fromEntries(Object.entries(settings).filter(([key]) => allowed.has(key))), model: settings.model ?? "s2-pro" };
     },
     resolveTalkOverrides: ({params}) => ({ ...(params.voiceId ? {voice: params.voiceId} : {}), ...(params.modelId ? {model: params.modelId} : {}) }),
@@ -263,8 +265,10 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
     async synthesize(req) {
       const { apiKey: _key, ...settings } = req.providerConfig;
       const merged = { ...settings, ...req.providerOverrides };
-      const { voice, modelId, voiceId, responseFormat, ...rest } = merged;
-      const params = { ...rest, ...(modelId ? {model: modelId} : {}), ...(voice || voiceId ? {reference_id: voice || voiceId} : {}), text: req.text, format: responseFormat ?? rest.format ?? "mp3" };
+      const { voice, modelId, voiceId, speakerVoice, speakerVoiceId, responseFormat, ...rest } = merged;
+      const overrides = record(req.providerOverrides);
+      const selectedVoice = overrides.speakerVoice ?? overrides.speakerVoiceId ?? overrides.voice ?? overrides.voiceId ?? speakerVoice ?? speakerVoiceId ?? voice ?? voiceId;
+      const params = { ...rest, ...(modelId ? {model: modelId} : {}), ...(selectedVoice ? {reference_id: selectedVoice} : {}), text: req.text, format: responseFormat ?? rest.format ?? "mp3" };
       const result = await new ServiceClient(await resolveKey("fish-audio", req.cfg)).complete(serviceById("fish-audio"), "fish_generate_audio", params, req.timeoutMs);
       if (!result.media_urls[0]) throw new Error(`No speech audio in completed task ${result.task_id}.`);
       let asset: {buffer: Buffer; mimeType: string};
@@ -279,6 +283,6 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
       return Array.isArray(voices) ? voices.map(v => { const row=record(v); return {id:String(row._id ?? row.id), name:String(row.title ?? row.name ?? row._id ?? row.id)}; }) : [];
     },
   });
-  catalog(api, mediaProviderId("fish-audio"), "voice", ["s1", "s2-pro", "s2.1-pro"], "Fish Audio");
+  catalog(api, mediaProviderId("fish-audio"), "voice", ["s1", "s2-pro", "s2.1-pro"], "Fish Audio", undefined, options.authEnvVars);
   }
 }

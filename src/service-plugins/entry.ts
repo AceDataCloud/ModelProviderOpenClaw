@@ -4,7 +4,7 @@ import { normalizeResolvedSecretInputString } from "openclaw/plugin-sdk/secret-i
 import { record } from "../services/client.js";
 import { registerMediaProviders } from "../services/media.js";
 import { registerServiceTools } from "../services/tools.js";
-import type { ServicePluginDefinition } from "./definitions.js";
+import type { MediaServicePluginDefinition, ServicePluginDefinition } from "./definitions.js";
 
 export function configuredServiceKey(def: ServicePluginDefinition, cfg?: OpenClawConfig): string | undefined {
   const value = record(cfg?.plugins?.entries?.[def.id]?.config).apiKey;
@@ -22,13 +22,16 @@ export async function resolveStandaloneKey(def: ServicePluginDefinition, api: Op
   if (!auth.apiKey) throw new Error(`Configure ${def.label} by Ace Data Cloud with a key allowing this service.`);
   return auth.apiKey;
 }
-export function applyServiceConfig(def: ServicePluginDefinition, cfg: OpenClawConfig): OpenClawConfig {
+export function applyServiceConfig(def: MediaServicePluginDefinition, cfg: OpenClawConfig): OpenClawConfig {
+  // Speech selection belongs to tts.provider, not mediaModels. Leave the
+  // operator's existing TTS selection and fallback policy untouched.
+  if (def.kind === "speech") return cfg;
   if (cfg.agents?.defaults?.mediaModels?.[def.kind]) return cfg;
   return { ...cfg, agents: { ...cfg.agents, defaults: { ...cfg.agents?.defaults,
     mediaModels: { ...cfg.agents?.defaults?.mediaModels, [def.kind]: { primary: `${def.id}/${def.model}` } },
   } } };
 }
-export function createServicePlugin(def: ServicePluginDefinition) {
+export function createServicePlugin(def: MediaServicePluginDefinition) {
   return definePluginEntry({
     id: def.id, name: `${def.label} by Ace Data Cloud`,
     description: `${def.label} ${def.kind} generation, editing and task retrieval through Ace Data Cloud.`,
@@ -45,7 +48,7 @@ export function createServicePlugin(def: ServicePluginDefinition) {
           expectedProviders: [def.id], applyConfig: cfg => applyServiceConfig(def, cfg),
           wizard: { choiceId: `${def.id}-api-key`, choiceLabel: `${def.label} by Ace Data Cloud`,
             groupId: def.id, groupLabel: `${def.label} by Ace Data Cloud`, groupHint: `${def.label} ${def.kind}`,
-            onboardingScopes: def.kind === "video" ? [] : [`${def.kind}-generation`], },
+            onboardingScopes: def.kind === "video" || def.kind === "speech" ? [] : [`${def.kind}-generation`], },
         })],
       });
       const key = (_service: string, cfg?: OpenClawConfig) => resolveStandaloneKey(def, api, cfg);

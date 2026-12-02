@@ -107,6 +107,7 @@ export function prepare(service: Service, tool: string, parameters: Values): Pre
   finalizePayload(service.id, body, endpoint);
   validate(body, endpoint.schema, tool);
   if ((endpoint.destructive || ["delete", "archive"].includes(String(body.action))) && params.confirm !== true) throw new Error("Set confirm=true only after approving this deletion/archive.");
+  if (service.id === "minimax" && body.action === "delete" && (typeof body.id !== "string" || !body.id.trim())) throw new Error("Provide the specific MiniMax task ID to delete.");
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("{") || new URL(path, BASE).origin !== BASE) throw new Error("Invalid service endpoint.");
   return { method: endpoint.method, path, body, query, headers, asynchronous: endpoint.asynchronous === true || body.async === true, readOnly: endpoint.method === "GET" || endpoint.read_only === true || !!queryAction, endpoint };
 }
@@ -157,13 +158,14 @@ function normalizeAceMusic(body: unknown, taskId: string, retrieved: boolean): S
     const track = record(item);
     return !partial || (track.state ?? track.status) === "succeeded";
   }) : [];
+  const reference = done && !partial && ["midi", "image", "video"].includes(String(record(payload.data).type)) && typeof record(payload.data).id === "string" ? record(payload.data) : undefined;
   const urls = delivered.map(item => record(item).audio_url).filter(
     (url): url is string => typeof url === "string" && url.startsWith("https://")
   );
   return {
     status: partial ? "partial" : done ? "succeeded" : "pending",
     success: done && !partial, task_id: id, trace_id: trace, media_urls: urls,
-    data: cleanResult(delivered), result: done ? cleanResult({ ...payload, state, data: delivered }) : { state },
+    data: cleanResult(reference ?? delivered), result: done ? cleanResult({ ...payload, state, data: reference ?? delivered }) : { state },
   };
 }
 
@@ -199,7 +201,7 @@ export class ServiceClient {
     const endpoint = service.endpoints[tool];
     if (!endpoint) throw new Error("Unknown service operation.");
     const settle = (body: unknown, id: string, retrieved: boolean, synchronous = false) =>
-      service.id === "acemusic" && endpoint.operation !== "task_list"
+      service.id === "acemusic" && !["task_list", "get_asset", "list_assets"].includes(endpoint.operation)
         ? normalizeAceMusic(body, id, retrieved)
         : normalize(body, id, retrieved, synchronous, service.id === "seedream");
     if (endpoint.operation === "task") {
@@ -234,7 +236,11 @@ export class ServiceClient {
     while (result.status === "pending") {
       if (!task || !result.task_id) throw new Error("Pending generation has no supported task retrieval contract.");
       try { await delay(3000, signal); result = await this.invoke(service, task, { task_id: result.task_id }, signal); }
-      catch (error) { if (signal.aborted) throw new Error(`Generation is still pending: ${service.id} task ${result.task_id}. Retrieve this task; do not submit again.`); throw error; }
+      catch (error) {
+        if (signal.aborted) throw new Error(`Generation is still pending: ${service.id} task ${result.task_id}. Retrieve this task; do not submit again.`);
+        const detail = error instanceof Error ? error.message : "Task lookup failed.";
+        throw new Error(`Could not check ${service.id} task ${result.task_id}: ${detail} Retrieve this task; do not submit again.`, { cause: error });
+      }
     }
     return result;
   }

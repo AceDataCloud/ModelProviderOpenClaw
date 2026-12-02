@@ -32,6 +32,7 @@ export type AcedataSearchResponse = {
 export type RunAcedataSearchArgs = {
   cfg?: OpenClawConfig;
   apiKey?: string;
+  connection?: { apiKey: string; baseUrl: string };
   signal?: AbortSignal;
   query: string;
   type?: AcedataSearchType;
@@ -83,13 +84,13 @@ export async function runAcedataSearch(args: RunAcedataSearchArgs): Promise<Aced
   if (!query.trim()) {
     throw new Error("Ace Data Cloud search query is required");
   }
-  const apiKey = resolveAcedataSearchApiKey(cfg) ?? args.apiKey;
+  const apiKey = args.connection?.apiKey ?? resolveAcedataSearchApiKey(cfg) ?? args.apiKey;
   if (!apiKey) {
     throw new Error(
       "Ace Data Cloud API key not configured. Set ACEDATA_API_KEY env var or configure plugins.entries.acedatacloud.config.webSearch.apiKey.",
     );
   }
-  const baseUrl = resolveAcedataSearchBaseUrl(cfg);
+  const baseUrl = args.connection?.baseUrl ?? resolveAcedataSearchBaseUrl(cfg);
   const timeoutSeconds = resolveAcedataSearchTimeoutSeconds(args.timeoutSeconds);
 
   const body: Record<string, unknown> = { query, type };

@@ -2,7 +2,7 @@
 
 [完整中文图文指南](#中文完整指南)
 
-Use ACE Music through Ace Data Cloud without installing the all-services provider. This vendor-maintained integration is not an official ACE Music endorsement. It registers only this service's native music provider, 9 optional tools, and a service usage skill. Your chat provider stays unchanged.
+Use ACE Music through Ace Data Cloud without installing the all-services provider. This vendor-maintained integration is not an official ACE Music endorsement. It registers only this service's native music provider, 12 optional tools, and a service usage skill. Your chat provider stays unchanged.
 
 **Independent service release. Before installing, check that the linked ClawHub listing shows this package and an approved published version; source code or CI alone does not prove publication. The package may be available on ClawHub before npm.**
 
@@ -14,7 +14,7 @@ From an OpenClawProvider checkout containing ACE Music:
 ```sh
 pnpm install --frozen-lockfile && pnpm build:services
 npm pack ./service-plugins/acemusic --ignore-scripts
-openclaw plugins install npm-pack:./acedatacloud-acemusic-openclaw-0.1.0.tgz
+openclaw plugins install npm-pack:./acedatacloud-acemusic-openclaw-0.2.1.tgz
 ```
 
 The local archive works before registry publication. Set `ACEDATA_ACEMUSIC_API_KEY` for the OpenClaw process. The native song command accepts an ordinary idea prompt. OpenClaw can ignore unsupported lyrics or instrumental overrides before calling a provider. For custom lyrics use the optional custom music tool and supply title, lyric and style.
@@ -87,7 +87,7 @@ Prompts/reference URLs go to https://api.acedata.cloud; billable operations cons
 
 # ACE Music by Ace Data Cloud：OpenClaw 完整接入指南
 
-这是 Ace Data Cloud 维护的 ACE Music 独立集成，不是 ACE Music 厂商官方背书。只安装本服务的原生音乐能力、9 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
+这是 Ace Data Cloud 维护的 ACE Music 独立集成，不是 ACE Music 厂商官方背书。只安装本服务的原生音乐能力、12 个可选工具和使用 Skill，不需要 Ace 合集，也不替换你的聊天模型。
 
 **先核实公开版本。** 源码或 CI 通过不等于已在商店发布；ClawHub 与 npm 是分别验证的渠道。本指南使用 ClawHub 安装，不要求独立 npm 包已发布。
 

@@ -2,7 +2,7 @@ import { readPositiveIntegerParam } from "openclaw/plugin-sdk/param-readers";
 import type { OpenClawConfig } from "openclaw/plugin-sdk/config-contracts";
 import { resolveAcedataSearchApiKey } from "./acedata-search-config.js";
 import type { WebSearchProviderPlugin } from "./acedata-search-shared.js";
-import { runAcedataSearch, type AcedataSearchType } from "./acedata-search-client.js";
+import { runAcedataSearch, type AcedataSearchType, type RunAcedataSearchArgs } from "./acedata-search-client.js";
 import { buildAcedataSearchProviderBase } from "./acedata-search-shared.js";
 
 const SUPPORTED_TYPES: AcedataSearchType[] = ["search", "images", "news", "videos", "maps", "places"];
@@ -50,9 +50,17 @@ function normalizeSearchType(value: unknown): AcedataSearchType | undefined {
   return (SUPPORTED_TYPES as string[]).includes(value) ? (value as AcedataSearchType) : undefined;
 }
 
-export function createAcedataWebSearchProvider(resolveSharedKey?: (cfg?: OpenClawConfig) => Promise<string>): WebSearchProviderPlugin {
+type StandaloneSearch = {
+  provider: Omit<WebSearchProviderPlugin, "createTool">;
+  resolveConnection: (cfg?: OpenClawConfig) => NonNullable<RunAcedataSearchArgs["connection"]>;
+};
+
+export function createAcedataWebSearchProvider(
+  resolveSharedKey?: (cfg?: OpenClawConfig) => Promise<string>,
+  standalone?: StandaloneSearch,
+): WebSearchProviderPlugin {
   return {
-    ...buildAcedataSearchProviderBase(),
+    ...(standalone?.provider ?? buildAcedataSearchProviderBase()),
     createTool: (ctx) => ({
       description:
         "Search the web using Ace Data Cloud's Google SERP API. Returns structured organic results plus optional knowledge graph and answer box. Supports image/news/video/maps verticals.",
@@ -66,9 +74,12 @@ export function createAcedataWebSearchProvider(resolveSharedKey?: (cfg?: OpenCla
         const page = readPositiveIntegerParam(args, "page", {
           message: "page must be a positive integer",
         });
+        const credentials = standalone
+          ? { connection: standalone.resolveConnection(ctx.config) }
+          : { apiKey: resolveAcedataSearchApiKey(ctx.config) ?? await resolveSharedKey?.(ctx.config) };
         return await runAcedataSearch({
           cfg: ctx.config,
-          apiKey: resolveAcedataSearchApiKey(ctx.config) ?? await resolveSharedKey?.(ctx.config),
+          ...credentials,
           signal: execution?.signal,
           query,
           type: normalizeSearchType(args.type) ?? "search",
