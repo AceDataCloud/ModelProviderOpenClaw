@@ -49,9 +49,9 @@ for (const def of SERVICE_PLUGINS) {
     for (const [field, contract] of [["toolNames", "tools"], ...nativeContracts.map(contract => [`${contract.slice(0, -1)}Ids`, contract])]) {
       if (JSON.stringify([...actual[field]].sort()) !== JSON.stringify([...manifest.contracts[contract]].sort())) throw new Error(`${def.id} runtime contract mismatch ${field}`);
     }
-    const expectedProviders = def.kind === "search" ? [] : [def.id];
+    const expectedProviders = def.kind === "search" || def.kind === "tools" ? [] : [def.id];
     if (JSON.stringify(actual.providerIds) !== JSON.stringify(expectedProviders)) throw new Error("Unexpected auth provider registered");
-    const models = def.kind === "search" ? { models: [] } : JSON.parse(run(["models", "list", "--provider", def.id, "--all", "--json"]));
+    const models = def.kind === "search" || def.kind === "tools" ? { models: [] } : JSON.parse(run(["models", "list", "--provider", def.id, "--all", "--json"]));
     // models list is the text-inference inventory; media discovery belongs to
     // the host native capability registration/manifest, not invented chat rows.
     if (models.models.some(x => !x.key.startsWith(def.id + "/"))) throw new Error("Unrelated chat models exposed by media-only package");
