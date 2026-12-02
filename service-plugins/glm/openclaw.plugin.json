@@ -1,0 +1,380 @@
+{
+  "id": "ace-glm",
+  "name": "GLM by Ace Data Cloud",
+  "description": "GLM by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-glm"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-glm",
+        "envVars": [
+          "ACEDATA_GLM_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-glm",
+      "method": "api-key",
+      "choiceId": "ace-glm-api-key",
+      "choiceLabel": "GLM by Ace Data Cloud",
+      "groupId": "ace-glm",
+      "groupLabel": "GLM by Ace Data Cloud",
+      "groupHint": "GLM text inference",
+      "onboardingScopes": [
+        "text-inference"
+      ],
+      "optionKey": "glmAceApiKey",
+      "cliFlag": "--glm-ace-api-key",
+      "cliOption": "--glm-ace-api-key <key>",
+      "cliDescription": "GLM Ace Data Cloud API key"
+    }
+  ],
+  "modelIdNormalization": {
+    "providers": {
+      "ace-glm": {
+        "stripPrefixes": [
+          "ace-glm/"
+        ]
+      }
+    }
+  },
+  "providerRequest": {
+    "providers": {
+      "ace-glm": {
+        "family": "openai-compatible"
+      }
+    }
+  },
+  "contracts": {
+    "tools": []
+  },
+  "modelCatalog": {
+    "providers": {
+      "ace-glm": {
+        "baseUrl": "https://api.acedata.cloud/glm",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "glm-3-turbo",
+            "name": "GLM-3 Turbo",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.429275,
+              "output": 0.1379,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true
+            }
+          },
+          {
+            "id": "glm-4.5",
+            "name": "GLM-4.5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 131072,
+            "maxTokens": 98304,
+            "cost": {
+              "input": 0.85855,
+              "output": 1.103725,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-4.5v",
+            "name": "GLM-4.5V",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 64000,
+            "maxTokens": 16384,
+            "cost": {
+              "input": 0.85855,
+              "output": 0.827925,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-4.6",
+            "name": "GLM-4.6",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 204800,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 0.643825,
+              "output": 0.965825,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-4.7",
+            "name": "GLM-4.7",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 204800,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 0.643825,
+              "output": 0.965825,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-5",
+            "name": "GLM-5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 204800,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 1.1037985,
+              "output": 3.53215555,
+              "cacheRead": 0.2207597,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-5-turbo",
+            "name": "GLM-5-Turbo",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 1.324558375,
+              "output": 4.41519435,
+              "cacheRead": 0.264911675,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-5.1",
+            "name": "GLM-5.1",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 1.545318075,
+              "output": 4.85671375,
+              "cacheRead": 0.286987575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "glm-5.2",
+            "name": "GLM-5.2",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 1.545318075,
+              "output": 4.85671375,
+              "cacheRead": 0.286987575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "supportedReasoningEfforts": [
+                "high",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "high": "high",
+              "max": "max",
+              "off": "high"
+            }
+          },
+          {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/glm",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 1.545318075,
+              "output": 4.85671375,
+              "cacheRead": 0.286987575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "high": "high",
+              "max": "max",
+              "off": "low"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "toolMetadata": {},
+  "skills": [
+    "./skills"
+  ]
+}

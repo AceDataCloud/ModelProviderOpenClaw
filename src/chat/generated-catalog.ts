@@ -1801,6 +1801,95 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
     }
   },
   {
+    "id": "glm-3-turbo",
+    "name": "GLM-3 Turbo",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/glm",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "contextWindow": 128000,
+    "maxTokens": 4096,
+    "cost": {
+      "input": 0.429275,
+      "output": 0.1379,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": false
+  },
+  {
+    "id": "glm-4.5",
+    "name": "GLM-4.5",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/glm",
+    "reasoning": true,
+    "input": [
+      "text"
+    ],
+    "contextWindow": 131072,
+    "maxTokens": 98304,
+    "cost": {
+      "input": 0.85855,
+      "output": 1.103725,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "requiresReasoningContentOnAssistantMessages": true,
+      "thinkingFormat": "deepseek"
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": true
+  },
+  {
+    "id": "glm-4.5v",
+    "name": "GLM-4.5V",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/glm",
+    "reasoning": true,
+    "input": [
+      "text",
+      "image"
+    ],
+    "contextWindow": 64000,
+    "maxTokens": 16384,
+    "cost": {
+      "input": 0.85855,
+      "output": 0.827925,
+      "cacheRead": 0,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": false,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "requiresReasoningContentOnAssistantMessages": true,
+      "thinkingFormat": "deepseek"
+    },
+    "reasoningEfforts": [],
+    "thinkingToggle": true
+  },
+  {
     "id": "glm-4.6",
     "name": "GLM-4.6",
     "api": "openai-completions",

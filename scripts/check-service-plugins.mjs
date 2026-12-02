@@ -1,5 +1,5 @@
 // Check exact independently packed service artifacts. No credentials or paid calls.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -18,7 +18,13 @@ for (const def of SERVICE_PLUGINS) {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   if (pkg.name !== def.packageName || manifest.id !== def.id) throw new Error("Service package identity drift");
   if (pkg.private === true && channel !== "local") continue;
-  if (JSON.stringify(readdirSync(join(root, "dist/src/services/contracts"))) !== JSON.stringify([`${def.service}.json`])) throw new Error("Unrelated API contracts shipped");
+  if (def.kind === "text") {
+    if (existsSync(join(root, "dist/src/services/contracts"))) throw new Error("Text provider ships unrelated service contracts");
+    const source = JSON.parse(readFileSync("src/chat/model-catalog.json", "utf8"));
+    const expected = source.models.filter(model => model.id.startsWith(`${def.service}-`)).map(model => model.id).sort();
+    const declared = manifest.modelCatalog.providers[def.id].models.map(model => model.id).sort();
+    if (JSON.stringify(declared) !== JSON.stringify(expected)) throw new Error("Text provider model catalog drift");
+  } else if (JSON.stringify(readdirSync(join(root, "dist/src/services/contracts"))) !== JSON.stringify([`${def.service}.json`])) throw new Error("Unrelated API contracts shipped");
   const entry = (await import(pathToFileURL(join(root, "index.js")).href)).default;
   if (entry.id !== def.id) throw new Error("Wrong service runtime entry");
   const icon = readFileSync(join(root, iconPath));
@@ -55,6 +61,10 @@ for (const def of SERVICE_PLUGINS) {
     // models list is the text-inference inventory; media discovery belongs to
     // the host native capability registration/manifest, not invented chat rows.
     if (models.models.some(x => !x.key.startsWith(def.id + "/"))) throw new Error("Unrelated chat models exposed by media-only package");
+    if (def.kind === "text") {
+      const expected = manifest.modelCatalog.providers[def.id].models.map(model => `${def.id}/${model.id}`).sort();
+      if (JSON.stringify(models.models.map(model => model.key).sort()) !== JSON.stringify(expected)) throw new Error("Installed text model inventory differs from manifest");
+    }
     writeFileSync(join(evidence, `${channel}-${def.service}.json`), JSON.stringify({ channel, package: pkg.name, version: installedPackage.version, candidateVersion: pkg.version, pluginId: def.id, status: actual.status, installedIconSha256, tools: actual.toolNames, textModels: models.models, nativeCapabilities: Object.fromEntries(nativeContracts.map(contract => [contract, manifest.contracts[contract]])), diagnostics: result.diagnostics, authenticatedApiCalls: 0, newGenerationCalls: 0 }, null, 2) + "\n");
   }
 }

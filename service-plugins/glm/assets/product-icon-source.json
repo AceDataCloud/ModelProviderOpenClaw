@@ -1,0 +1,7 @@
+{
+  "product": "GLM",
+  "source": "https://github.com/AceDataCloud/GLMFastGPT/blob/2685d8fbd82a2da69fef18e65ac53363772c65da/logo.png",
+  "catalog": "https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat",
+  "source_license": "Apache-2.0",
+  "sha256": "3b419ffe0717f028b0257a59bc9c058e6004531ea4d90dea11fdd46b97b80f0e"
+}

@@ -7,6 +7,10 @@ import type {
 } from "openclaw/plugin-sdk/plugin-entry";
 import { GENERATED_CHAT_MODELS } from "./generated-catalog.js";
 
+function catalogModelId(modelId: string): string {
+  return modelId.replace(/^(?:acedatacloud|ace-glm)\//, "");
+}
+
 export async function prepareAcedataRuntimeAuth(
   ctx: ProviderPrepareRuntimeAuthContext,
 ): Promise<ProviderPreparedRuntimeAuth | undefined> {
@@ -25,7 +29,7 @@ export function resolveAcedataThinkingProfile(
   ctx: ProviderDefaultThinkingPolicyContext,
 ): ProviderThinkingProfile | null {
   const model = GENERATED_CHAT_MODELS.find(
-    (row) => row.id === ctx.modelId.replace(/^acedatacloud\//, ""),
+    (row) => row.id === catalogModelId(ctx.modelId),
   );
   if (!model?.reasoning) return null;
   type Level = ProviderThinkingProfile["levels"][number]["id"];
@@ -68,7 +72,7 @@ export function wrapAcedataStream(
     options,
   ) => {
     const entry = GENERATED_CHAT_MODELS.find(
-      (row) => row.id === model.id.replace(/^acedatacloud\//, ""),
+      (row) => row.id === catalogModelId(model.id),
     );
     const headers =
       entry?.api === "anthropic-messages" &&
@@ -79,6 +83,8 @@ export function wrapAcedataStream(
     // Toggle-only hosts accept thinking.type, but do not accept an effort field.
     const toggleOnly =
       entry?.thinkingToggle && entry.reasoningEfforts.length === 0;
+    const glmThinkingOff =
+      ctx.provider === "ace-glm" && toggleOnly && ctx.thinkingLevel === "off";
     const onPayload = options?.onPayload;
     return stream(model, context, {
       ...options,
@@ -93,7 +99,9 @@ export function wrapAcedataStream(
                   string,
                   unknown
                 >;
-                return rest;
+                return glmThinkingOff
+                  ? { ...rest, thinking: { type: "disabled" } }
+                  : rest;
               }
               return next;
             },
