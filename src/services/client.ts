@@ -1,6 +1,6 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { Endpoint, Schema, Service } from "./catalog.js";
-import { adaptParameters, finalizePayload } from "./parameters.js";
+import { adaptParameters, finalizePayload, webUrl } from "./parameters.js";
 
 type Values = Record<string, unknown>;
 const BASE = "https://api.acedata.cloud";
@@ -74,6 +74,7 @@ export function prepare(service: Service, tool: string, parameters: Values): Pre
     endpoint = service.endpoints[selection];
   }
   const params = adaptParameters(service.id, Object.fromEntries(Object.entries(parameters).filter(([, v]) => v !== undefined && v !== null)), endpoint);
+  if (service.id === "shorturl" && params.confirm !== true) throw new Error("Set confirm=true only when the user requested creating this short link.");
   if (service.id === "acemusic") {
     for (const [key, fixed] of Object.entries(endpoint.fixed ?? {})) {
       if (key in params && params[key] !== fixed) throw new Error(`Unsupported ${key} for this ACE Music operation.`);
@@ -221,6 +222,17 @@ export class ServiceClient {
       }
     }
     const req = prepare(service, tool, params); const body = await this.request(req, signal);
+    if (service.id === "shorturl") {
+      const response = record(body);
+      let url: string;
+      try {
+        if (response.success !== true) throw new Error("Unsuccessful response");
+        url = webUrl(record(response.data).url);
+      } catch {
+        throw new Error("Ace Data Cloud did not return a valid short link. Check request history before retrying.");
+      }
+      return { status: "succeeded", success: true, task_id: "", trace_id: String(response.trace_id ?? ""), media_urls: [], data: { url }, result: { success: true, data: { url } } };
+    }
     if (endpoint.operation === "batch") {
       const obj = record(body); const items = Array.isArray(body) ? body : obj.items ?? obj.tasks ?? obj.data;
       if (!Array.isArray(items)) throw new Error("Invalid task batch response.");

@@ -13,6 +13,7 @@ import grok from "../src/service-plugins/grok.js";
 import minimax from "../src/service-plugins/minimax.js";
 import fishAudio from "../src/service-plugins/fish-audio.js";
 import tripo from "../src/service-plugins/tripo.js";
+import shorturl from "../src/service-plugins/shorturl.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -70,7 +71,7 @@ describe("independent service plugins", () => {
     const { rows, api } = registry(); aggregate.register!(api);
     expect(rows.music.map(provider => provider.id)).toEqual(["acedatacloud-suno", "acedatacloud-acemusic"]);
     for (const def of SERVICE_PLUGINS) {
-      (def.kind === "search" ? serp : def.kind === "tools" ? tripo : createServicePlugin(def)).register!(api);
+      (def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : createServicePlugin(def)).register!(api);
     }
     for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);

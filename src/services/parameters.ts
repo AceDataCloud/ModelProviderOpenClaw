@@ -1,6 +1,24 @@
 import type { Endpoint } from "./catalog.js";
 
 type Values = Record<string, unknown>;
+/** Match the public Short URL integration: absolute web URLs, no embedded credentials. */
+export function webUrl(value: unknown): string {
+  if (typeof value !== "string") throw new Error("Enter an absolute HTTP or HTTPS URL without embedded credentials.");
+  const url = value.trim();
+  const authority = /^https?:\/\/([^/?#]*)/i.exec(url)?.[1];
+  if (!authority || authority.includes("@") || /[\s\x00-\x1f\x7f\\]/.test(url)) {
+    throw new Error("Enter an absolute HTTP or HTTPS URL without embedded credentials.");
+  }
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password || parsed.port === "0") {
+      throw new Error("Invalid web URL");
+    }
+  } catch {
+    throw new Error("Enter an absolute HTTP or HTTPS URL without embedded credentials.");
+  }
+  return url;
+}
 function required(body: Values, fields: string[]): void {
   if (fields.some(k => body[k] === undefined || body[k] === "" || body[k] === null))
     throw new Error(`Required inputs: ${fields.join(", ")}`);
@@ -59,6 +77,7 @@ export function adaptParameters(service: string, params: Values, endpoint: Endpo
 }
 
 export function finalizePayload(service: string, body: Values, endpoint: Endpoint): Values {
+  if (service === "shorturl") body.content = webUrl(body.content);
   if (service === "fish-audio" && endpoint.path === "/fish/tts" && body.references !== undefined) {
     if (body.reference_id) throw new Error("Use either reference_id or one reference recording, not both.");
     const references = body.references;

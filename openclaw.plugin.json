@@ -1,7 +1,7 @@
 {
   "id": "acedatacloud",
   "name": "Ace Data Cloud",
-  "description": "Ace Data Cloud LLMs, Nano Banana, GPT Image, Seedream, Flux, Qwen Image, Midjourney, Seedance, Veo, Kling, Grok, Happy Horse, MiniMax, Wan, ACE Music, Suno, Fish Audio, Tripo 3D, Google Search and face tools.",
+  "description": "Ace Data Cloud LLMs, Nano Banana, GPT Image, Seedream, Flux, Qwen Image, Midjourney, Seedance, Veo, Kling, Grok, Happy Horse, MiniMax, Wan, ACE Music, Suno, Fish Audio, Tripo 3D, Google Search, Short URL and face tools.",
   "activation": {
     "onStartup": false
   },
@@ -257,6 +257,18 @@
               }
             }
           },
+          "shorturl": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "apiKey": {
+                "type": [
+                  "string",
+                  "object"
+                ]
+              }
+            }
+          },
           "suno": {
             "type": "object",
             "additionalProperties": false,
@@ -419,6 +431,7 @@
       "acedata_seedream_decompose_image",
       "acedata_seedream_task_retrieve",
       "acedata_seedream_tasks_retrieve_batch",
+      "acedata_shorturl_create",
       "acedata_suno_generate_audios",
       "acedata_suno_generate_lyrics",
       "acedata_suno_upload_reference_audio",
@@ -563,6 +576,11 @@
     },
     "serviceCredentials.tripo.apiKey": {
       "label": "Tripo 3D API key (optional override)",
+      "sensitive": true,
+      "help": "Uses your Ace Data Cloud provider credential when omitted. Use a scoped key to restrict this service."
+    },
+    "serviceCredentials.shorturl.apiKey": {
+      "label": "Short URL API key (optional override)",
       "sensitive": true,
       "help": "Uses your Ace Data Cloud provider credential when omitted. Use a scoped key to restrict this service."
     }
@@ -5328,6 +5346,22 @@
       ],
       "replaySafe": true,
       "sideEffecting": false
+    },
+    "acedata_shorturl_create": {
+      "optional": true,
+      "authProviders": [
+        "acedatacloud"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.acedatacloud.config.serviceCredentials.shorturl",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "replaySafe": false,
+      "sideEffecting": true
     },
     "acedata_suno_generate_audios": {
       "optional": true,

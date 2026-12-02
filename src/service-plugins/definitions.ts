@@ -17,6 +17,7 @@ export const SERVICE_PLUGINS = [
   { service: "kling", version: "0.1.0", label: "Kling", id: "ace-kling", packageName: "@acedatacloud/kling-openclaw", envVar: "ACEDATA_KLING_API_KEY", kind: "video", model: "kling-v3-turbo", action: "kling_generate_video", searchTerms: ["kling", "kling video", "image-to-video", "motion control"] },
   { service: "wan", version: "0.1.0", label: "Wan", id: "ace-wan", packageName: "@acedatacloud/wan-openclaw", envVar: "ACEDATA_WAN_API_KEY", kind: "video", model: "wan3.0-video", action: "wan_generate_video", searchTerms: ["wan video", "wan 3.0", "video"] },
   { service: "tripo", version: "0.1.1", label: "Tripo 3D", id: "ace-tripo", packageName: "@acedatacloud/tripo-openclaw", envVar: "ACEDATA_TRIPO_API_KEY", kind: "tools", model: "v3.1-20260211", action: "tripo_generate", searchTerms: ["tripo", "tripo 3d", "3d model", "3d generation"] },
+  { service: "shorturl", version: "0.1.0", label: "Short URL", id: "ace-shorturl", packageName: "@acedatacloud/shorturl-openclaw", envVar: "ACEDATA_SHORTURL_API_KEY", kind: "tools", action: "shorturl_create", searchTerms: ["short url", "short link", "url shortener"] },
 ] as const;
 export type ServicePluginDefinition = (typeof SERVICE_PLUGINS)[number];
 export type MediaServicePluginDefinition = Exclude<ServicePluginDefinition, { kind: "search" | "tools" }>;
