@@ -34,3 +34,18 @@ it.each([
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+it("accepts the exact Short URL tag in the existing-release recovery workflow", () => {
+  const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
+  const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
+  expect(choices).toContain("shorturl");
+  const check = workflow.match(/node -e '([\s\S]*?)'/)?.[1];
+  expect(check).toBeDefined();
+  const run = (tag: string) => execFileSync(process.execPath, ["-e", check!], {
+    env: { ...process.env, NPM_RELEASE_SCOPE: "shorturl", RELEASE_TAG: tag },
+    stdio: "pipe",
+  });
+  expect(() => run("shorturl-v0.1.0")).not.toThrow();
+  expect(() => run("v2026.12.3")).toThrow();
+  expect(() => run("tripo-v0.1.0")).toThrow();
+});
