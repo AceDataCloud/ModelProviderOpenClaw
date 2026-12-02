@@ -11,6 +11,7 @@ import flux from "../src/service-plugins/flux.js";
 import kling from "../src/service-plugins/kling.js";
 import grok from "../src/service-plugins/grok.js";
 import fishAudio from "../src/service-plugins/fish-audio.js";
+import tripo from "../src/service-plugins/tripo.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -29,7 +30,7 @@ function registry() {
 }
 describe("independent service plugins", () => {
   for (const def of SERVICE_PLUGINS) {
-    if (def.kind === "search") continue;
+    if (def.kind === "search" || def.kind === "tools") continue;
     it(`${def.label} registers exactly its native capability and owned optional tools`, () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
       const manifest = JSON.parse(readFileSync(new URL(`../service-plugins/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
@@ -68,7 +69,7 @@ describe("independent service plugins", () => {
     const { rows, api } = registry(); aggregate.register!(api);
     expect(rows.music.map(provider => provider.id)).toEqual(["acedatacloud-suno", "acedatacloud-acemusic"]);
     for (const def of SERVICE_PLUGINS) {
-      (def.kind === "search" ? serp : createServicePlugin(def)).register!(api);
+      (def.kind === "search" ? serp : def.kind === "tools" ? tripo : createServicePlugin(def)).register!(api);
     }
     for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);
@@ -86,6 +87,32 @@ describe("independent service plugins", () => {
       expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer test-scoped-key");
     } finally { vi.unstubAllGlobals(); }
   });
+});
+
+it("standalone Tripo exposes all nine optional tools with a scoped key and recovers the original task", async () => {
+  const { rows, api, resolve } = registry();
+  tripo.register!(api);
+  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/tripo/openclaw.plugin.json", import.meta.url), "utf8"));
+  expect(rows.provider).toHaveLength(0);
+  expect([...rows.image, ...rows.video, ...rows.music, ...rows.speech, ...rows.search]).toHaveLength(0);
+  expect(rows.tools.map(row => row.name)).toEqual(manifest.contracts.tools);
+  expect(rows.tools).toHaveLength(9);
+  expect(rows.tools.every(row => row.optional)).toBe(true);
+  const fetchMock = vi.fn().mockResolvedValue(Response.json({id:"40000000-0000-4000-8000-000000000001", finished_at:10, response:{success:true, data:[{model_url:"https://cdn.example.org/model.glb"}]}}));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    const tool = rows.tools.find(row => row.name === "ace_service_tripo_retrieve").factory({config:{plugins:{entries:{"ace-tripo":{config:{apiKey:"tripo-key"}}}}}});
+    const result = await tool.execute("call", {id:"40000000-0000-4000-8000-000000000001"});
+    expect(result.details.media_urls).toEqual(["https://cdn.example.org/model.glb"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0].pathname).toBe("/tripo/tasks");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({action:"retrieve", id:"40000000-0000-4000-8000-000000000001"});
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer tripo-key");
+    expect(resolve).not.toHaveBeenCalled();
+    const missing = rows.tools.find(row => row.name === "ace_service_tripo_retrieve").factory({config:{}});
+    await expect(missing.execute("call", {id:"40000000-0000-4000-8000-000000000001"})).rejects.toThrow("Configure ACEDATA_TRIPO_API_KEY");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  } finally { vi.unstubAllGlobals(); }
 });
 
 it("standalone Fish Audio uses its own TTS settings and retains the original task after lookup failure", async () => {

@@ -10,6 +10,7 @@ import { renderFluxDocs } from "./flux-plugin-readme.mjs";
 import { renderKlingDocs } from "./kling-plugin-readme.mjs";
 import { renderGrokDocs } from "./grok-plugin-readme.mjs";
 import { renderFishAudioDocs } from "./fish-audio-plugin-readme.mjs";
+import { renderTripoDocs } from "./tripo-plugin-readme.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -28,6 +29,8 @@ for (const def of SERVICE_PLUGINS) {
   const version = "version" in def ? def.version : versions[def.service];
   if (!version) throw new Error(`Missing package version for ${def.service}`);
   const isSearch = def.kind === "search";
+  const isTools = def.kind === "tools";
+  const hasAuthProvider = !isSearch && !isTools;
   const isPrivate = def.private === true;
   const requiresMidjourneyAccess = def.service === "midjourney";
   const accessRequirement = "Requires an Ace Data Cloud application with existing Midjourney API access.";
@@ -39,12 +42,12 @@ for (const def of SERVICE_PLUGINS) {
   const modelOptions = operation.properties.model?.enum ?? operation.parameters?.find(p => p.in === "header" && p.name === "model")?.schema?.enum;
   if (!isSearch && def.service !== "midjourney" && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
   const nativeContracts = servicePluginContracts(def);
-  const capability = isSearch ? "web search" : ["midjourney", "flux"].includes(def.service) ? "image and video generation" : `${def.kind} generation`;
+  const capability = isSearch ? "web search" : isTools ? "3D model operations" : ["midjourney", "flux"].includes(def.service) ? "image and video generation" : `${def.kind} generation`;
   const listing = `https://clawhub.ai/acedatacloud/plugins/${def.packageName.split("/")[1]}`;
   const optionKey = `${def.service.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}AceApiKey`;
   const auth = { provider: def.id, method: "api-key", choiceId: `${def.id}-api-key`, choiceLabel: `${def.label} by Ace Data Cloud`, groupId: def.id, groupLabel: `${def.label} by Ace Data Cloud`, groupHint: `${def.label} ${def.kind}`, onboardingScopes: def.kind === "video" || def.kind === "speech" ? [] : [`${def.kind}-generation`], optionKey, cliFlag: `--${def.service}-ace-api-key`, cliOption: `--${def.service}-ace-api-key <key>`, cliDescription: `${def.label} Ace Data Cloud API key` };
-  const metadata = { ...(!isSearch && { authProviders: [def.id] }), configSignals: [{ rootPath: `plugins.entries.${def.id}.config`, required: ["apiKey"] }] };
-  const pkg = { name: def.packageName, version, description: `${def.label} by Ace Data Cloud: native ${capability} and ${endpointNames.length} optional service tools for OpenClaw.${requiresMidjourneyAccess ? ` ${accessRequirement}` : ""}`, keywords: [...new Set(["openclaw-plugin", def.service, ...def.searchTerms, "acedatacloud"])], license: "MIT", author: "Ace Data Cloud <dev@acedata.cloud>", type: "module", files: ["dist", "index.js", "assets", "skills", "openclaw.plugin.json", "README.md", "README_zh-CN.md", "LICENSE"], homepage: listing, repository: { type: "git", url: "https://github.com/AceDataCloud/OpenClawProvider.git", directory: `service-plugins/${def.service}` }, bugs: base.bugs, engines: { node: ">=24.16.0 <25 || >=26.1.0" }, dependencies: base.dependencies, peerDependencies: base.peerDependencies, ...(isPrivate ? { private: true } : { publishConfig: { access: "public" } }), openclaw: { extensions: ["./index.js"], install: { clawhubSpec: def.packageName, npmSpec: def.packageName, defaultChoice: "clawhub", minHostVersion: ">=2026.6.8" }, compat: base.openclaw.compat, build: base.openclaw.build, release: { publishToClawHub: !isPrivate, publishToNpm: !isPrivate } } };
+  const metadata = { ...(hasAuthProvider && { authProviders: [def.id] }), configSignals: [{ rootPath: `plugins.entries.${def.id}.config`, required: ["apiKey"] }] };
+  const pkg = { name: def.packageName, version, description: isTools ? `${def.label} by Ace Data Cloud: ${endpointNames.length} optional 3D model tools for OpenClaw.` : `${def.label} by Ace Data Cloud: native ${capability} and ${endpointNames.length} optional service tools for OpenClaw.${requiresMidjourneyAccess ? ` ${accessRequirement}` : ""}`, keywords: [...new Set(["openclaw-plugin", def.service, ...def.searchTerms, "acedatacloud"])], license: "MIT", author: "Ace Data Cloud <dev@acedata.cloud>", type: "module", files: ["dist", "index.js", "assets", "skills", "openclaw.plugin.json", "README.md", "README_zh-CN.md", "LICENSE"], homepage: listing, repository: { type: "git", url: "https://github.com/AceDataCloud/OpenClawProvider.git", directory: `service-plugins/${def.service}` }, bugs: base.bugs, engines: { node: ">=24.16.0 <25 || >=26.1.0" }, dependencies: base.dependencies, peerDependencies: base.peerDependencies, ...(isPrivate ? { private: true } : { publishConfig: { access: "public" } }), openclaw: { extensions: ["./index.js"], install: { clawhubSpec: def.packageName, npmSpec: def.packageName, defaultChoice: "clawhub", minHostVersion: ">=2026.6.8" }, compat: base.openclaw.compat, build: base.openclaw.build, release: { publishToClawHub: !isPrivate, publishToNpm: !isPrivate } } };
   const fields = {
     id: def.id,
     name: `${def.label} by Ace Data Cloud`,
@@ -52,13 +55,13 @@ for (const def of SERVICE_PLUGINS) {
     categories: [isSearch ? "web" : def.kind === "speech" ? "voice" : "media"],
     activation: { onStartup: false },
     enabledByDefault: true,
-    ...(!isSearch && {
+    ...(hasAuthProvider && {
       providers: [def.id],
       setup: { providers: [{ id: def.id, envVars: [def.envVar] }] },
       providerAuthChoices: [auth],
     }),
     contracts: { ...Object.fromEntries(nativeContracts.map(contract => [contract, [def.id]])), tools: toolNames },
-    ...(!isSearch && def.kind !== "speech" && Object.fromEntries(nativeContracts.map(contract => [
+    ...(hasAuthProvider && def.kind !== "speech" && Object.fromEntries(nativeContracts.map(contract => [
       `${contract.slice(0, -1)}Metadata`,
       { [def.id]: { ...metadata, ...(def.service === "seedance" ? { referenceAudioInputs: true } : {}) } },
     ]))),
@@ -67,7 +70,7 @@ for (const def of SERVICE_PLUGINS) {
     uiHints: { apiKey: {
       label: `Ace Data Cloud API Token for ${def.label}`,
       sensitive: true,
-      help: isSearch ? `Optional service-specific credential; otherwise uses ${def.envVar}.` : `Optional service-specific credential; otherwise uses ${def.envVar} or the ${def.id} auth profile.`,
+      help: !hasAuthProvider ? `Optional service-specific credential; otherwise uses ${def.envVar}.` : `Optional service-specific credential; otherwise uses ${def.envVar} or the ${def.id} auth profile.`,
     } },
     toolMetadata: {},
     skills: ["./skills"],
@@ -134,6 +137,14 @@ for (const def of SERVICE_PLUGINS) {
   }
   if (def.service === "fish-audio") {
     const { english, chinese, skill } = renderFishAudioDocs({ def, app, pricing, listing });
+    write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
+    write(join(out, "README_zh-CN.md"), chinese);
+    write(join(out, `skills/${def.id}/SKILL.md`), skill);
+    console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} tools`);
+    continue;
+  }
+  if (def.service === "tripo") {
+    const { english, chinese, skill } = renderTripoDocs({ def, app, pricing, listing });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);
