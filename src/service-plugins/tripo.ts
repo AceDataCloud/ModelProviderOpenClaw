@@ -3,7 +3,7 @@ import { registerServiceTools } from "../services/tools.js";
 import { SERVICE_PLUGINS } from "./definitions.js";
 import { configuredServiceKey } from "./entry.js";
 
-const def = SERVICE_PLUGINS.find(plugin => plugin.kind === "tools")!;
+const def = SERVICE_PLUGINS.find(plugin => plugin.service === "tripo")!;
 
 export default definePluginEntry({
   id: def.id,

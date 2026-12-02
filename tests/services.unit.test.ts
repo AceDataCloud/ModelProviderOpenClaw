@@ -20,11 +20,11 @@ describe("service contracts and documented safety corrections", () => {
     if (example.read_only !== undefined) expect(req.readOnly).toBe(example.read_only);
     for (const key of example.body_absent ?? []) expect(req.body).not.toHaveProperty(key);
   });
-  it("keeps 19 services, 118 named optional tools and native capability ownership discoverable", () => {
+  it("keeps 20 services, 119 named optional tools and native capability ownership discoverable", () => {
     const manifest = JSON.parse(readFileSync(new URL("../openclaw.plugin.json", import.meta.url), "utf8"));
-    expect(SERVICES).toHaveLength(19);
+    expect(SERVICES).toHaveLength(20);
     const names = SERVICES.flatMap(s => Object.keys(s.endpoints).filter(k => !k.includes(":"))).map(n => `acedata_${n}`);
-    expect(names).toHaveLength(118); expect(new Set(names).size).toBe(118);
+    expect(names).toHaveLength(119); expect(new Set(names).size).toBe(119);
     expect(manifest.contracts.tools).toEqual(names);
     for (const name of names) expect(manifest.toolMetadata[name].optional).toBe(true);
     expect(manifest.contracts.imageGenerationProviders).toHaveLength(6);

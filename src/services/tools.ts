@@ -46,7 +46,9 @@ export function registerServiceTools(api: OpenClawPluginApi, options: ServiceToo
       const nameInHost = options.prefix ? `${options.prefix}${name}` : operationName(name);
       return {
         name: nameInHost, label: endpoint.tool?.label ?? `${service.label}: ${name}`,
-        description: endpoint.operation === "search"
+        description: service.id === "shorturl"
+          ? "Create one short URL for a public HTTP or HTTPS destination supplied by the user. Send the destination to api.acedata.cloud. Set confirm=true only for the user's request; do not retry an uncertain creation automatically."
+          : endpoint.operation === "search"
           ? "Get structured Google SERP results. Sends the query to api.acedata.cloud and may consume Ace Credits."
           : `${endpoint.tool?.description ?? name} Uses Ace Data Cloud credits for billable operations. Prompts and reference URLs are sent to api.acedata.cloud. Preserve pending task IDs; do not repeat creation requests.`,
         parameters: toolSchema(endpoint) as AnyAgentTool["parameters"],

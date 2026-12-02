@@ -54,8 +54,8 @@ fallback changes the chosen model.
 
 Native media providers cover Nano Banana, GPT Image, Seedream, Flux, Qwen Image,
 Midjourney, Seedance, Veo, Kling, Grok Video, Happy Horse, MiniMax H3, Wan, ACE Music, Suno
-and Fish Audio. 118 optional tools across 19 services expose advanced editing,
-voice/persona management, face transformation, search and task retrieval.
+and Fish Audio. 119 optional tools across 20 services expose advanced editing,
+voice/persona management, face transformation, search, short links and task retrieval.
 See [capability and tool reference](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.11.27/docs/capabilities.md) and the
 [official-contract architecture decision](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.11.27/docs/architecture.md).
 
@@ -117,3 +117,4 @@ The [standalone packages](service-plugins) share the collection's API adapters a
 - GPT Image, Nano Banana, Seedream, and Midjourney for images
 - Seedance, HappyHorse, Veo, Wan, Kling, Grok, FLUX, and Midjourney for video
 - Google Search (SERP) for web search
+- Short URL for short links
