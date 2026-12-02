@@ -15,7 +15,7 @@ export const SERVICE_PLUGINS = [
   { service: "fish-audio", version: "0.1.0", label: "Fish Audio", id: "ace-fish-audio", packageName: "@acedatacloud/fish-audio-openclaw", envVar: "ACEDATA_FISH_AUDIO_API_KEY", kind: "speech", model: "s2-pro", action: "fish_generate_audio", searchTerms: ["fish audio", "fish tts", "text to speech", "voice"] },
   { service: "kling", version: "0.1.0", label: "Kling", id: "ace-kling", packageName: "@acedatacloud/kling-openclaw", envVar: "ACEDATA_KLING_API_KEY", kind: "video", model: "kling-v3-turbo", action: "kling_generate_video", searchTerms: ["kling", "kling video", "image-to-video", "motion control"] },
   { service: "wan", version: "0.1.0", label: "Wan", id: "ace-wan", packageName: "@acedatacloud/wan-openclaw", envVar: "ACEDATA_WAN_API_KEY", kind: "video", model: "wan3.0-video", action: "wan_generate_video", searchTerms: ["wan video", "wan 3.0", "video"] },
-  { service: "tripo", version: "0.1.0", label: "Tripo 3D", id: "ace-tripo", packageName: "@acedatacloud/tripo-openclaw", envVar: "ACEDATA_TRIPO_API_KEY", kind: "tools", model: "v3.1-20260211", action: "tripo_generate", searchTerms: ["tripo", "tripo 3d", "3d model", "3d generation"] },
+  { service: "tripo", version: "0.1.1", label: "Tripo 3D", id: "ace-tripo", packageName: "@acedatacloud/tripo-openclaw", envVar: "ACEDATA_TRIPO_API_KEY", kind: "tools", model: "v3.1-20260211", action: "tripo_generate", searchTerms: ["tripo", "tripo 3d", "3d model", "3d generation"] },
 ] as const;
 export type ServicePluginDefinition = (typeof SERVICE_PLUGINS)[number];
 export type MediaServicePluginDefinition = Exclude<ServicePluginDefinition, { kind: "search" | "tools" }>;

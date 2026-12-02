@@ -98,7 +98,8 @@ it("standalone Tripo exposes all nine optional tools with a scoped key and recov
   expect(rows.tools.map(row => row.name)).toEqual(manifest.contracts.tools);
   expect(rows.tools).toHaveLength(9);
   expect(rows.tools.every(row => row.optional)).toBe(true);
-  const fetchMock = vi.fn().mockResolvedValue(Response.json({id:"40000000-0000-4000-8000-000000000001", finished_at:10, response:{success:true, data:[{model_url:"https://cdn.example.org/model.glb"}]}}));
+  expect(Object.values(manifest.toolMetadata).every((metadata: any) => !metadata.configSignals && !metadata.authProviders)).toBe(true);
+  const fetchMock = vi.fn().mockImplementation(async () => Response.json({id:"40000000-0000-4000-8000-000000000001", finished_at:10, response:{success:true, data:[{model_url:"https://cdn.example.org/model.glb"}]}}));
   vi.stubGlobal("fetch", fetchMock);
   try {
     const tool = rows.tools.find(row => row.name === "ace_service_tripo_retrieve").factory({config:{plugins:{entries:{"ace-tripo":{config:{apiKey:"tripo-key"}}}}}});
@@ -109,10 +110,15 @@ it("standalone Tripo exposes all nine optional tools with a scoped key and recov
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({action:"retrieve", id:"40000000-0000-4000-8000-000000000001"});
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer tripo-key");
     expect(resolve).not.toHaveBeenCalled();
+    vi.stubEnv("ACEDATA_TRIPO_API_KEY", "env-tripo-key");
+    const envTool = rows.tools.find(row => row.name === "ace_service_tripo_retrieve").factory({config:{}});
+    await envTool.execute("call", {id:"40000000-0000-4000-8000-000000000001"});
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer env-tripo-key");
+    vi.stubEnv("ACEDATA_TRIPO_API_KEY", "");
     const missing = rows.tools.find(row => row.name === "ace_service_tripo_retrieve").factory({config:{}});
     await expect(missing.execute("call", {id:"40000000-0000-4000-8000-000000000001"})).rejects.toThrow("Configure ACEDATA_TRIPO_API_KEY");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  } finally { vi.unstubAllGlobals(); }
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });
 
 it("standalone Fish Audio uses its own TTS settings and retains the original task after lookup failure", async () => {

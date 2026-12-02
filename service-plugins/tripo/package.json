@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/tripo-openclaw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tripo 3D by Ace Data Cloud: 9 optional 3D model tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",
