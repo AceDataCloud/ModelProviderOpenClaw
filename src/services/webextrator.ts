@@ -12,7 +12,7 @@ export type WebResult = {
 };
 const REFERENCE = /^[A-Za-z0-9._:-]{1,256}$/;
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-const RESTRICTED = new Set(["localhost", "local", "internal", "test", "onion"]);
+const RESTRICTED = new Set(["localhost", "local", "localdomain", "lan", "internal", "test", "invalid", "example", "onion"]);
 const ERRORS = new Set(["antibot_blocked", "api_error", "bad_request", "blocked_url", "browser_unavailable", "dns_error", "invalid_url", "invalid_token", "rate_limited", "ssrf_blocked", "timeout", "too_many_requests", "unauthorized", "unsupported_url"]);
 const record = (value: unknown): Values => value && typeof value === "object" && !Array.isArray(value) ? value as Values : {};
 

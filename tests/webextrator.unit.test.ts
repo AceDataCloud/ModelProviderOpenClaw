@@ -17,7 +17,7 @@ describe("public URL policy", () => {
     expect(publicWebUrl(`  ${value}  `)).toBe(value);
   });
   it.each([
-    "http://127.0.0.1", "http://2130706433", "http://0x7f000001", "http://[::1]", "http://localhost", "http://host.local", "http://host.internal", "http://example.test", "http://hidden.onion", "http://foo.home.arpa", "http://host.123", "https://user:pass@example.com", "https://@example.com", "https://example.com:0", "https://example.com\\@other.com", "https://example.com/bad path", "file:///etc/passwd", "javascript:alert(1)",
+    "http://127.0.0.1", "http://2130706433", "http://0x7f000001", "http://[::1]", "http://localhost", "http://host.local", "http://host.localdomain", "http://host.lan", "http://host.internal", "http://example.test", "http://host.invalid", "http://host.example", "http://hidden.onion", "http://foo.home.arpa", "http://host.123", "https://user:pass@example.com", "https://@example.com", "https://example.com:0", "https://example.com\\@other.com", "https://example.com/bad path", "file:///etc/passwd", "javascript:alert(1)",
   ])("rejects IPs, local names, credentials and malformed URLs", value => {
     expect(() => publicWebUrl(value)).toThrow(/public HTTP or HTTPS/);
   });
