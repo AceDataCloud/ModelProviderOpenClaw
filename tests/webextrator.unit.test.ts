@@ -43,6 +43,48 @@ describe("WebExtrator submission and original-task recovery", () => {
     expect(JSON.parse(fetchFn.mock.calls[0][1].body)).toEqual({ url: "https://example.com/", async: false, wait_until: "domcontentloaded", timeout: 15 });
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
+  it("keeps usable content when the service resolved a challenge that retained HTTP 403", async () => {
+    const render = { kind: "render", url: "https://example.com/", status: 403, challengeResolved: true, text: "Visible text" };
+    const extract = { ...page, challengeResolved: true, rawSignals: { pageStatus: 403, quality: "low" } };
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(Response.json({ success: true, task_id: "task-2", trace_id: "trace-2", data: render }))
+      .mockResolvedValueOnce(Response.json({ ...complete, data: extract }));
+    const client = new ServiceClient("key", fetchFn);
+    expect(await client.invoke(service, "webextrator_render", { url: "https://example.com/", confirm: true })).toMatchObject({
+      status: "succeeded", task_id: "task-2", data: { page_http_status: 403, challenge_resolved: true, rendered_text: "Visible text" },
+    });
+    expect(await client.invoke(service, "webextrator_extract", start)).toMatchObject({
+      status: "succeeded", task_id: "task-1", data: { page_http_status: 403, challenge_resolved: true, extraction_quality: "low", markdown: "# Page" },
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+  it("reports an extracted page's HTTP error from rawSignals without claiming success", async () => {
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ ...complete, data: { ...page, rawSignals: { pageStatus: 404 } } }));
+    const result = await new ServiceClient("key", fetchFn).invoke(service, "webextrator_extract", start);
+    expect(result).toMatchObject({ status: "failed", success: false, task_id: "task-1", trace_id: "trace-1", data: { page_http_status: 404, error_code: "page_http_error" } });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+  it("marks a partially loaded render as partial while retaining its useful content", async () => {
+    const data = { kind: "render", url: "https://example.com/", status: 200, partial: true, text: "Partial text" };
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ success: true, task_id: "task-2", trace_id: "trace-2", data }));
+    expect(await new ServiceClient("key", fetchFn).invoke(service, "webextrator_render", { url: "https://example.com/", confirm: true })).toMatchObject({
+      status: "partial", success: false, task_id: "task-2", data: { rendered_text: "Partial text", page_http_status: 200 },
+    });
+  });
+  it("returns useful extracted text when markdown and structured data are empty", async () => {
+    const data = { ...page, markdown: "", structured: {}, text: "Readable page content", rawSignals: { quality: "low" } };
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ ...complete, data }));
+    expect(await new ServiceClient("key", fetchFn).invoke(service, "webextrator_extract", start)).toMatchObject({
+      status: "succeeded", data: { extracted_text: "Readable page content", extraction_quality: "low" },
+    });
+  });
+  it.each(["empty", "unsupported"])("does not label %s extraction quality as successful content", async quality => {
+    const data = { ...page, markdown: "", structured: { extraction: { quality } }, rawSignals: { quality } };
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ ...complete, data }));
+    expect(await new ServiceClient("key", fetchFn).invoke(service, "webextrator_extract", start)).toMatchObject({
+      status: "failed", success: false, task_id: "task-1", data: { extraction_quality: quality, error_code: quality === "empty" ? "empty_page" : "unsupported_content" },
+    });
+  });
   it("keeps pending and retrieves the same original task without a second submission", async () => {
     const fetchFn = vi.fn().mockResolvedValueOnce(Response.json({ success: true, task_id: "task-1", trace_id: "trace-1" }))
       .mockResolvedValueOnce(Response.json({ id: "task-1", trace_id: "trace-1", type: "extract", finished_at: 1, response: complete }));
@@ -65,6 +107,19 @@ describe("WebExtrator submission and original-task recovery", () => {
     await expect(client.invoke(service, "webextrator_retrieve", { lookup: "id", reference: "task-1" })).rejects.toThrow(/original task/);
     expect(fetchFn).toHaveBeenCalledTimes(3);
     expect(JSON.parse(fetchFn.mock.calls[0][1].body)).toEqual({ action: "retrieve", trace_id: "trace-1" });
+  });
+  it("applies the same page status and challenge handling to the stored task result", async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(Response.json({ id: "task-1", trace_id: "trace-1", type: "extract", finished_at: 1, response: { ...page, challengeResolved: true, rawSignals: { pageStatus: 403, quality: "ok" } } }))
+      .mockResolvedValueOnce(Response.json({ id: "task-2", trace_id: "trace-2", type: "extract", finished_at: 1, response: { ...page, rawSignals: { pageStatus: 404 } } }));
+    const client = new ServiceClient("key", fetchFn);
+    expect(await client.invoke(service, "webextrator_retrieve", { lookup: "trace_id", reference: "trace-1" })).toMatchObject({
+      status: "succeeded", task_id: "task-1", data: { page_http_status: 403, challenge_resolved: true, extraction_quality: "ok" },
+    });
+    expect(await client.invoke(service, "webextrator_retrieve", { lookup: "id", reference: "task-2" })).toMatchObject({
+      status: "failed", task_id: "task-2", data: { page_http_status: 404, error_code: "page_http_error" },
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
   it.each([
     { ...start, confirm: false }, { ...start, url: "http://127.0.0.1" }, { ...start, content_type: "unsupported" },
@@ -96,6 +151,14 @@ describe("WebExtrator submission and original-task recovery", () => {
     await expect(client.invoke(service, "webextrator_extract", start)).rejects.toThrow("WebExtrator HTTP 500 (http_500).");
     await expect(client.invoke(service, "webextrator_extract", start)).rejects.toThrow("Inspect task/request history");
     expect(fetchFn).toHaveBeenCalledTimes(3);
+  });
+  it.each(["upstream_blocked", "upstream_error", "no_content"])("keeps the documented safe %s error code", async code => {
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ error: { code, message: "secret detail" }, trace_id: "trace-1" }, { status: 422 }));
+    const error = await new ServiceClient("key", fetchFn).invoke(service, "webextrator_extract", start).then(() => { throw new Error("Expected failure"); }, value => value as Error);
+    expect(error.message).toContain(`(${code})`);
+    expect(error.message).toContain("Original trace ID: trace-1");
+    expect(error.message).not.toContain("secret detail");
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
   it("preserves only a safe trace and code from an unsuccessful 200 response", async () => {
     const fetchFn = vi.fn().mockResolvedValue(Response.json({ success: false, trace_id: "trace-1", error: { code: "timeout", message: "secret detail" } }));

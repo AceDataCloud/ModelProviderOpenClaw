@@ -2,18 +2,19 @@ import { isIP } from "node:net";
 
 type Values = Record<string, unknown>;
 type Kind = "extract" | "render";
-type Status = "pending" | "succeeded" | "failed" | "unresolved";
+type Status = "pending" | "succeeded" | "failed" | "partial" | "unresolved";
 export type WebRequest = { body: Values; kind?: Kind; lookup?: "id" | "trace_id"; reference?: string };
 export type WebResult = {
   status: Status; task_id: string; trace_id: string; kind: string;
   source_url: string; final_url: string; title: string; description: string;
-  content_type: string; markdown: string; rendered_text: string; rendered_html: string;
-  page_http_status: number; structured: Values; truncated: boolean; error_code: string;
+  content_type: string; markdown: string; extracted_text: string; rendered_text: string; rendered_html: string;
+  page_http_status: number; challenge_resolved: boolean; extraction_quality: string;
+  structured: Values; truncated: boolean; error_code: string;
 };
 const REFERENCE = /^[A-Za-z0-9._:-]{1,256}$/;
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const RESTRICTED = new Set(["localhost", "local", "localdomain", "lan", "internal", "test", "invalid", "example", "onion"]);
-const ERRORS = new Set(["antibot_blocked", "api_error", "bad_request", "blocked_url", "browser_unavailable", "dns_error", "invalid_url", "invalid_token", "rate_limited", "ssrf_blocked", "timeout", "too_many_requests", "unauthorized", "unsupported_url"]);
+const ERRORS = new Set(["antibot_blocked", "api_error", "bad_request", "blocked_url", "browser_unavailable", "dns_error", "invalid_url", "invalid_token", "no_content", "rate_limited", "ssrf_blocked", "timeout", "too_many_requests", "unauthorized", "unsupported_url", "upstream_blocked", "upstream_error"]);
 const record = (value: unknown): Values => value && typeof value === "object" && !Array.isArray(value) ? value as Values : {};
 
 export function publicWebUrl(value: unknown): string {
@@ -57,7 +58,7 @@ export function prepareWebExtrator(operation: string, params: Values): WebReques
   return { body: { url, expected_type: type }, kind: "extract" };
 }
 function blank(status: Status, task = "", trace = "", kind = ""): WebResult {
-  return { status, task_id: task, trace_id: trace, kind, source_url: "", final_url: "", title: "", description: "", content_type: "", markdown: "", rendered_text: "", rendered_html: "", page_http_status: 0, structured: {}, truncated: false, error_code: "" };
+  return { status, task_id: task, trace_id: trace, kind, source_url: "", final_url: "", title: "", description: "", content_type: "", markdown: "", extracted_text: "", rendered_text: "", rendered_html: "", page_http_status: 0, challenge_resolved: false, extraction_quality: "", structured: {}, truncated: false, error_code: "" };
 }
 function page(result: WebResult, value: unknown): WebResult {
   const data = record(value);
@@ -65,20 +66,26 @@ function page(result: WebResult, value: unknown): WebResult {
   result.source_url = publicWebUrl(data.url);
   result.final_url = publicWebUrl(data.finalUrl || data.url);
   if (data.blocked === true) return { ...result, status: "failed", error_code: "antibot_blocked" };
-  if (typeof data.status === "number" && Number.isInteger(data.status) && data.status >= 100 && data.status <= 599) {
-    result.page_http_status = data.status;
-    if (data.status >= 400) return { ...result, status: "failed", error_code: "page_http_error" };
+  const signals = record(data.rawSignals);
+  const pageStatus = typeof data.status === "number" ? data.status : signals.pageStatus;
+  result.challenge_resolved = data.challengeResolved === true;
+  if (typeof pageStatus === "number" && Number.isInteger(pageStatus) && pageStatus >= 100 && pageStatus <= 599) {
+    result.page_http_status = pageStatus;
+    if (pageStatus >= 400 && !result.challenge_resolved) return { ...result, status: "failed", error_code: "page_http_error" };
   }
   const fields: Array<[keyof WebResult, string, number]> = [["title", "title", 512], ["description", "description", 2048]];
   if (result.kind === "extract") {
-    fields.push(["content_type", "contentType", 32], ["markdown", "markdown", 20000]);
+    if (typeof signals.quality === "string" && ["ok", "low", "empty", "unsupported"].includes(signals.quality)) result.extraction_quality = signals.quality;
+    if (result.extraction_quality === "empty" || result.extraction_quality === "unsupported") return { ...result, status: "failed", error_code: result.extraction_quality === "empty" ? "empty_page" : "unsupported_content" };
+    fields.push(["content_type", "contentType", 32], ["markdown", "markdown", 20000], ["extracted_text", "text", 20000]);
     const structured = record(data.structured);
     const encoded = JSON.stringify(structured);
     if (encoded.length <= 20000) result.structured = structured; else result.truncated = true;
-    if (!Object.keys(result.structured).length && !(typeof data.markdown === "string" && data.markdown.trim())) return { ...result, status: "failed", error_code: "empty_page" };
+    if (!Object.keys(result.structured).length && ![data.markdown, data.text].some(field => typeof field === "string" && field.trim())) return { ...result, status: "failed", error_code: result.truncated ? "content_too_large" : "empty_page" };
   } else {
     fields.push(["rendered_text", "text", 20000], ["rendered_html", "html", 20000]);
     if (![data.text, data.html].some(field => typeof field === "string" && field.trim())) return { ...result, status: "failed", error_code: "empty_page" };
+    if (data.partial === true) result.status = "partial";
   }
   for (const [key, source, maximum] of fields) {
     const value = data[source];
