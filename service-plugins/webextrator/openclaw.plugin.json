@@ -1,0 +1,69 @@
+{
+  "id": "ace-webextrator",
+  "name": "WebExtrator by Ace Data Cloud",
+  "description": "WebExtrator by Ace Data Cloud: 3 optional webpage tools for OpenClaw.",
+  "categories": [
+    "web"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "tools": [
+      "ace_service_webextrator_extract",
+      "ace_service_webextrator_render",
+      "ace_service_webextrator_retrieve"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for WebExtrator",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_WEBEXTRATOR_API_KEY."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_webextrator_extract": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_webextrator_render": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_webextrator_retrieve": {
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

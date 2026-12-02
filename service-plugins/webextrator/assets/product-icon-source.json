@@ -1,0 +1,7 @@
+{
+  "product": "WebExtrator",
+  "source": "WebExtrator artwork used by the Ace Data Cloud WebExtrator Dify integration",
+  "reference": "https://raw.githubusercontent.com/AceDataCloud/WebExtratorDify/fca7d26413fdfdfe0e3538cf28e3c69427555d6f/_assets/icon.png",
+  "license": "Apache-2.0; see WEBEXTRATORDIFY-LICENSE.txt",
+  "sha256": "f6fc17a2e2995768d6daff5bba1c21461cb42a27c28a00fb9f0942cf1e55abaa"
+}

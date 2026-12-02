@@ -2,6 +2,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import type { Endpoint, Schema, Service } from "./catalog.js";
 import { adaptParameters, finalizePayload, webUrl } from "./parameters.js";
 import { prepareLocalization, restoreLocalization } from "./localization.js";
+import { originalReference, prepareWebExtrator, safeWebError, settleWebExtrator } from "./webextrator.js";
 
 type Values = Record<string, unknown>;
 const BASE = "https://api.acedata.cloud";
@@ -90,7 +91,7 @@ export function prepare(service: Service, tool: string, parameters: Values): Pre
     if (values[key] !== undefined && (values[key] !== "" || endpoint.allow_empty?.includes(key))) body[key] = coerce(values[key], schema);
   }
   const queryAction = endpoint.query_actions?.includes(String(values.action));
-  if (!queryAction && permits(endpoint.schema, "async", values)) body.async = true;
+  if (!queryAction && endpoint.fixed?.async !== false && permits(endpoint.schema, "async", values)) body.async = true;
   if (permits(endpoint.schema, "stream", values)) body.stream = false;
   if (endpoint.properties.response_format && endpoint.media_response) body.response_format = "url";
   let path = endpoint.path;
@@ -113,7 +114,7 @@ export function prepare(service: Service, tool: string, parameters: Values): Pre
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("{") || new URL(path, BASE).origin !== BASE) throw new Error("Invalid service endpoint.");
   return { method: endpoint.method, path, body, query, headers, asynchronous: endpoint.asynchronous === true || body.async === true, readOnly: endpoint.method === "GET" || endpoint.read_only === true || !!queryAction, endpoint };
 }
-export type ServiceResult = { status: "pending" | "succeeded" | "failed" | "partial"; success: boolean; task_id: string; trace_id: string; media_urls: string[]; data: unknown; result: unknown };
+export type ServiceResult = { status: "pending" | "succeeded" | "failed" | "partial" | "unresolved"; success: boolean; task_id: string; trace_id: string; media_urls: string[]; data: unknown; result: unknown };
 export function normalize(body: unknown, taskId = "", retrieved = false, synchronous = false, allowPartial = false): ServiceResult {
   const envelope = record(body);
   let result = retrieved && "response" in envelope ? envelope.response : body;
@@ -195,13 +196,28 @@ export class ServiceClient {
       signal?.throwIfAborted();
       throw new Error("Ace Data Cloud request did not return a response. Inspect task/request history before retrying a creation request.");
     }
-    if (!response.ok) { await response.body?.cancel(); throw new Error(`Ace Data Cloud HTTP ${response.status}.`); }
+    if (!response.ok) {
+      if (request.path.startsWith("/webextrator/")) {
+        let payload: unknown;
+        try { payload = JSON.parse((await readLimited(response, 64 * 1024)).toString("utf8")); } catch { payload = {}; }
+        let trace = "";
+        try { trace = originalReference(record(payload).trace_id); } catch { /* Do not expose an invalid trace. */ }
+        throw new Error(`WebExtrator HTTP ${response.status} (${safeWebError(payload, `http_${response.status}`)}).${trace ? ` Original trace ID: ${trace}.` : ""} Check the original request before retrying.`);
+      }
+      await response.body?.cancel(); throw new Error(`Ace Data Cloud HTTP ${response.status}.`);
+    }
     const bytes = await readLimited(response, 8 * 1024 * 1024);
     try { return JSON.parse(bytes.toString("utf8")); } catch { throw new Error("Ace Data Cloud returned invalid JSON."); }
   }
   async invoke(service: Service, tool: string, params: Values, signal?: AbortSignal): Promise<ServiceResult> {
     const endpoint = service.endpoints[tool];
     if (!endpoint) throw new Error("Unknown service operation.");
+    if (service.id === "webextrator") {
+      const request = prepareWebExtrator(endpoint.operation, params);
+      const body = await this.request(prepare(service, tool, request.body), signal);
+      const result = settleWebExtrator(body, request);
+      return { status: result.status, success: result.status === "succeeded", task_id: result.task_id, trace_id: result.trace_id, media_urls: [], data: result, result };
+    }
     if (service.id === "localization" && endpoint.operation === "localize") {
       const request = prepareLocalization(params);
       const body = await this.request(prepare(service, tool, request.body), signal);
