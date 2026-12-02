@@ -1,0 +1,57 @@
+{
+  "id": "ace-localization",
+  "name": "Localization by Ace Data Cloud",
+  "description": "Localization by Ace Data Cloud: one optional localization tool for OpenClaw.",
+  "categories": [
+    "documents-files"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "tools": [
+      "ace_service_localization_translate"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Localization",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_LOCALIZATION_API_KEY."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_localization_translate": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

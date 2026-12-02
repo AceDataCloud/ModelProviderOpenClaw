@@ -22,8 +22,8 @@ describe("service contracts and documented safety corrections", () => {
   });
   it("keeps 20 services, 119 named optional tools and native capability ownership discoverable", () => {
     const manifest = JSON.parse(readFileSync(new URL("../openclaw.plugin.json", import.meta.url), "utf8"));
-    expect(SERVICES).toHaveLength(20);
-    const names = SERVICES.flatMap(s => Object.keys(s.endpoints).filter(k => !k.includes(":"))).map(n => `acedata_${n}`);
+    expect(SERVICES.filter(s => !s.standaloneOnly)).toHaveLength(20);
+    const names = SERVICES.filter(s => !s.standaloneOnly).flatMap(s => Object.keys(s.endpoints).filter(k => !k.includes(":"))).map(n => `acedata_${n}`);
     expect(names).toHaveLength(119); expect(new Set(names).size).toBe(119);
     expect(manifest.contracts.tools).toEqual(names);
     for (const name of names) expect(manifest.toolMetadata[name].optional).toBe(true);

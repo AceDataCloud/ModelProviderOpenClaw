@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const services = readdirSync(`${root}src/services/contracts`).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(readFileSync(`${root}src/services/contracts/${f}`, "utf8")));
+// Some services are released independently before they are added to the collection.
+const services = readdirSync(`${root}src/services/contracts`).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(readFileSync(`${root}src/services/contracts/${f}`, "utf8"))).filter(service => !service.standaloneOnly);
 const manifestPath = `${root}openclaw.plugin.json`;
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const image = ["nano-banana", "gpt-image", "seedream", "flux", "qwen-image", "midjourney"];
