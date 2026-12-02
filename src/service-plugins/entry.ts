@@ -23,6 +23,9 @@ export async function resolveStandaloneKey(def: ServicePluginDefinition, api: Op
   return auth.apiKey;
 }
 export function applyServiceConfig(def: MediaServicePluginDefinition, cfg: OpenClawConfig): OpenClawConfig {
+  // Speech selection belongs to tts.provider, not mediaModels. Leave the
+  // operator's existing TTS selection and fallback policy untouched.
+  if (def.kind === "speech") return cfg;
   if (cfg.agents?.defaults?.mediaModels?.[def.kind]) return cfg;
   return { ...cfg, agents: { ...cfg.agents, defaults: { ...cfg.agents?.defaults,
     mediaModels: { ...cfg.agents?.defaults?.mediaModels, [def.kind]: { primary: `${def.id}/${def.model}` } },
@@ -45,7 +48,7 @@ export function createServicePlugin(def: MediaServicePluginDefinition) {
           expectedProviders: [def.id], applyConfig: cfg => applyServiceConfig(def, cfg),
           wizard: { choiceId: `${def.id}-api-key`, choiceLabel: `${def.label} by Ace Data Cloud`,
             groupId: def.id, groupLabel: `${def.label} by Ace Data Cloud`, groupHint: `${def.label} ${def.kind}`,
-            onboardingScopes: def.kind === "video" ? [] : [`${def.kind}-generation`], },
+            onboardingScopes: def.kind === "video" || def.kind === "speech" ? [] : [`${def.kind}-generation`], },
         })],
       });
       const key = (_service: string, cfg?: OpenClawConfig) => resolveStandaloneKey(def, api, cfg);

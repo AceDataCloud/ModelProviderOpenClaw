@@ -12,7 +12,7 @@ on:
       packages:
         description: 'Package set for this release'
         type: choice
-        options: [all, acemusic, provider, qwen-image, midjourney, flux, kling, grok]
+        options: [all, acemusic, provider, qwen-image, midjourney, flux, kling, grok, fish-audio]
         default: all
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             case "$RELEASE_SCOPE" in
-              qwen-image|midjourney|flux|kling|grok) [[ "$RELEASE_TAG" =~ ^${RELEASE_SCOPE}-v0\.[0-9]+\.[0-9]+$ ]] ;;
+              qwen-image|midjourney|flux|kling|grok|fish-audio) [[ "$RELEASE_TAG" =~ ^${RELEASE_SCOPE}-v0\.[0-9]+\.[0-9]+$ ]] ;;
               all|acemusic|provider) [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ;;
               *) exit 1 ;;
             esac
@@ -63,7 +63,7 @@ jobs:
           fi
 
       - name: Verify the exact standalone service release tag
-        if: inputs.packages == 'qwen-image' || inputs.packages == 'midjourney' || inputs.packages == 'flux' || inputs.packages == 'kling' || inputs.packages == 'grok'
+        if: inputs.packages == 'qwen-image' || inputs.packages == 'midjourney' || inputs.packages == 'flux' || inputs.packages == 'kling' || inputs.packages == 'grok' || inputs.packages == 'fish-audio'
         working-directory: OpenClawProvider
         env:
           RELEASE_TAG: ${{ steps.ref.outputs.ref }}
