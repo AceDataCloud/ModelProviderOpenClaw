@@ -491,6 +491,13 @@ it("standalone MiniMax uses its scoped key, preserves task IDs and guards deleti
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("ACEDATA_MINIMAX_API_KEY", "scoped-minimax-key");
   try {
+    await expect(tool("minimax_generate_video").execute("no-text", {
+      content: [{ type: "image_url", image_url: { url: "https://example.test/image.png" }, role: "reference_image" }]
+    })).rejects.toThrow(/constraint/);
+    await expect(tool("minimax_generate_video").execute("blank-text", {
+      content: [{ type: "text", text: "   " }]
+    })).rejects.toThrow(/constraint/);
+    expect(fetchMock).not.toHaveBeenCalled();
     const native = await rows.video[0].generateVideo({ model: "MiniMax-H3", prompt: "A paper boat", cfg: {} });
     expect(native.videos).toEqual([{ url: "https://example.test/video.mp4", mimeType: "video/mp4" }]);
     const submitted = await tool("minimax_generate_video").execute("generate", { content: [{ type: "text", text: "A paper boat" }] });
