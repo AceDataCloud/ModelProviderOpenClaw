@@ -482,6 +482,9 @@ it("standalone MiniMax uses its scoped key, preserves task IDs and guards deleti
   expect(rows.tools).toHaveLength(5);
   expect(rows.tools.every(x => x.optional)).toBe(true);
   const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_${name}`).factory({ config: {} });
+  const contentSchema = tool("minimax_generate_video").parameters.properties.content;
+  expect(contentSchema).not.toHaveProperty("contains");
+  expect(contentSchema.description).toContain("non-empty text");
   const fetchMock = vi.fn()
     .mockResolvedValueOnce(Response.json({ task_id: "task-1", status: "succeeded", data: [{ url: "https://example.test/video.mp4" }] }))
     .mockResolvedValueOnce(Response.json({ task_id: "task-2", status: "pending" }))
