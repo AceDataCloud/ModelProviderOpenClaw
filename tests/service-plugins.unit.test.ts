@@ -16,6 +16,7 @@ import tripo from "../src/service-plugins/tripo.js";
 import shorturl from "../src/service-plugins/shorturl.js";
 import localization from "../src/service-plugins/localization.js";
 import webextrator from "../src/service-plugins/webextrator.js";
+import glm from "../src/service-plugins/glm.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -34,7 +35,7 @@ function registry() {
 }
 describe("independent service plugins", () => {
   for (const def of SERVICE_PLUGINS) {
-    if (def.kind === "search" || def.kind === "tools") continue;
+    if (def.kind === "search" || def.kind === "tools" || def.kind === "text") continue;
     it(`${def.label} registers exactly its native capability and owned optional tools`, () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
       const manifest = JSON.parse(readFileSync(new URL(`../service-plugins/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
@@ -73,7 +74,7 @@ describe("independent service plugins", () => {
     const { rows, api } = registry(); aggregate.register!(api);
     expect(rows.music.map(provider => provider.id)).toEqual(["acedatacloud-suno", "acedatacloud-acemusic"]);
     for (const def of SERVICE_PLUGINS) {
-      (def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
+      (def.kind === "text" ? glm : def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
     }
     for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);
