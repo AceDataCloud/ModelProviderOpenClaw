@@ -1,5 +1,5 @@
 // One canonical implementation, independently installable service packages.
-import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, unlinkSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, unlinkSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { SERVICE_PLUGINS, servicePluginContracts } from "../src/service-plugins/definitions.ts";
@@ -18,6 +18,8 @@ import { renderWebExtratorDocs } from "./webextrator-plugin-readme.mjs";
 import { renderGlmDocs } from "./glm-plugin-readme.mjs";
 import { renderKimiDocs } from "./kimi-plugin-readme.mjs";
 import { renderDeepseekDocs } from "./deepseek-plugin-readme.mjs";
+import { renderClaudeDocs } from "./claude-plugin-readme.mjs";
+import { projectClaudeModel } from "../src/chat/claude-catalog.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -50,6 +52,7 @@ for (const def of SERVICE_PLUGINS) {
   const modelOptions = operation?.properties?.model?.enum ?? operation?.parameters?.find(p => p.in === "header" && p.name === "model")?.schema?.enum;
   if (!isText && !isSearch && (!isTools || def.model !== undefined) && def.service !== "midjourney" && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
   const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => {
+    if (def.service === "claude") return projectClaudeModel(model);
     if (!def.modelOverrides) return model;
     const { thinkingLevelMap, ...base } = model;
     return { ...base, ...def.modelOverrides, compat: { ...def.modelOverrides.compat, supportsTools: def.toolModelIds.includes(model.id) } };
@@ -102,6 +105,11 @@ for (const def of SERVICE_PLUGINS) {
   if (!process.argv.includes("--docs-only")) {
   if (isText) {
     cpSync(join(root, "dist/src/chat"), join(out, "dist/src/chat"), { recursive: true });
+    // Keep an unrelated Claude-only projection out of immutable sibling packages.
+    if (def.service !== "claude") for (const file of ["claude-catalog.js", "claude-catalog.d.ts"]) {
+      const path = join(out, "dist/src/chat", file);
+      if (existsSync(path)) unlinkSync(path);
+    }
     cpSync(join(root, "dist/src/constants.js"), join(out, "dist/src/constants.js"));
     mkdirSync(join(out, "dist/src/service-plugins"), { recursive: true });
     cpSync(join(root, `dist/src/service-plugins/${def.service}.js`), join(out, `dist/src/service-plugins/${def.service}.js`));
@@ -213,8 +221,8 @@ for (const def of SERVICE_PLUGINS) {
     continue;
   }
   if (isText) {
-    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : renderGlmDocs;
-    const { english, chinese, skill } = renderDocs({ def, app, pricing, listing });
+    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : def.service === "claude" ? renderClaudeDocs : renderGlmDocs;
+    const { english, chinese, skill } = renderDocs({ def, app, pricing, listing, models: textModels });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);

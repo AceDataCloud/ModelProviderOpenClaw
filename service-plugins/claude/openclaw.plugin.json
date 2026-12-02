@@ -1,0 +1,883 @@
+{
+  "id": "ace-claude",
+  "name": "Claude by Ace Data Cloud",
+  "description": "Claude by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-claude"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-claude",
+        "envVars": [
+          "ACEDATA_CLAUDE_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-claude",
+      "method": "api-key",
+      "choiceId": "ace-claude-api-key",
+      "choiceLabel": "Claude by Ace Data Cloud",
+      "groupId": "ace-claude",
+      "groupLabel": "Claude by Ace Data Cloud",
+      "groupHint": "Claude text inference",
+      "onboardingScopes": [
+        "text-inference"
+      ],
+      "optionKey": "claudeAceApiKey",
+      "cliFlag": "--claude-ace-api-key",
+      "cliOption": "--claude-ace-api-key <key>",
+      "cliDescription": "Claude Ace Data Cloud API key"
+    }
+  ],
+  "modelIdNormalization": {
+    "providers": {
+      "ace-claude": {
+        "stripPrefixes": [
+          "ace-claude/"
+        ]
+      }
+    }
+  },
+  "providerRequest": {
+    "providers": {
+      "ace-claude": {
+        "family": "openai-compatible"
+      }
+    }
+  },
+  "contracts": {
+    "tools": []
+  },
+  "modelCatalog": {
+    "providers": {
+      "ace-claude": {
+        "baseUrl": "https://api.acedata.cloud/claude",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "claude-3-5-haiku-20241022",
+            "name": "Claude Haiku 3.5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 0.294346325,
+              "output": 1.47173145,
+              "cacheRead": 0.02943465,
+              "cacheWrite": 0.367932775
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "claude-3-5-sonnet-20240620",
+            "name": "Claude 3.5 Sonnet (June 2024)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "claude-3-5-sonnet-20241022",
+            "name": "Claude Sonnet 3.5 v2",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "claude-3-7-sonnet-20250219",
+            "name": "Claude Sonnet 3.7",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 64000,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-3-haiku-20240307",
+            "name": "Claude Haiku 3",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0.09198315,
+              "output": 0.4599161,
+              "cacheRead": 0.00919835,
+              "cacheWrite": 0.114979025
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "claude-3-sonnet-20240229",
+            "name": "Claude 3 Sonnet",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "claude-fable-5",
+            "name": "Claude Fable 5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 3.679328625,
+              "output": 18.396643125,
+              "cacheRead": 0.367932775,
+              "cacheWrite": 4.599160825
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-fable-5-1",
+            "name": "Claude Fable 5.1",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 3.679328625,
+              "output": 18.396643125,
+              "cacheRead": 0.09198315,
+              "cacheWrite": 4.599160825
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-fable-5-2",
+            "name": "Claude Fable 5.2",
+            "api": "anthropic-messages",
+            "baseUrl": "https://api.acedata.cloud",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 5.886925799999999,
+              "output": 29.434628999999997,
+              "cacheRead": 0.147173075,
+              "cacheWrite": 7.358657249999999
+            },
+            "compat": {
+              "supportsEagerToolInputStreaming": false,
+              "supportsLongCacheRetention": false
+            },
+            "thinkingLevelMap": {
+              "low": "high",
+              "medium": "high",
+              "high": "high",
+              "xhigh": "high",
+              "max": "high",
+              "off": "high"
+            }
+          },
+          {
+            "id": "claude-haiku-4-5-20251001",
+            "name": "Claude Haiku 4.5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 64000,
+            "cost": {
+              "input": 0.367932775,
+              "output": 1.839664225,
+              "cacheRead": 0.036793225,
+              "cacheWrite": 0.4599161
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-4-1-20250805",
+            "name": "Claude Opus 4.1",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 32000,
+            "cost": {
+              "input": 5.51899285,
+              "output": 27.5949646,
+              "cacheRead": 0.55189925,
+              "cacheWrite": 6.89874115
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-4-20250514",
+            "name": "Claude Opus 4",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 32000,
+            "cost": {
+              "input": 5.51899285,
+              "output": 27.5949646,
+              "cacheRead": 0.55189925,
+              "cacheWrite": 6.89874115
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-4-5-20251101",
+            "name": "Claude Opus 4.5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 64000,
+            "cost": {
+              "input": 1.839664225,
+              "output": 9.198321475,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 2.299580325
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-4-6",
+            "name": "Claude Opus 4.6",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.839664225,
+              "output": 9.198321475,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 2.299580325
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-4-7",
+            "name": "Claude Opus 4.7",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.839664225,
+              "output": 9.198321475,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 2.299580325
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-4-8",
+            "name": "Claude Opus 4.8",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.839664225,
+              "output": 9.198321475,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 2.299580325
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-5",
+            "name": "Claude Opus 5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.839664225,
+              "output": 9.198321475,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 2.299580325
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-opus-5-5",
+            "name": "Claude Opus 5.5",
+            "api": "anthropic-messages",
+            "baseUrl": "https://api.acedata.cloud",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.47173145,
+              "output": 7.35865725,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 1.839664225
+            },
+            "compat": {
+              "supportsEagerToolInputStreaming": false,
+              "supportsLongCacheRetention": false
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "claude-sonnet-4-20250514",
+            "name": "Claude Sonnet 4",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 64000,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-sonnet-4-5-20250929",
+            "name": "Claude Sonnet 4.5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 64000,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-sonnet-4-6",
+            "name": "Claude Sonnet 4.6",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 64000,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.11037985,
+              "cacheWrite": 1.3797483
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-sonnet-5",
+            "name": "Claude Sonnet 5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/v1",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 3.679328625,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0.9198322
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "claude-sonnet-5-5",
+            "name": "Claude Sonnet 5.5",
+            "api": "anthropic-messages",
+            "baseUrl": "https://api.acedata.cloud",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 3.679328625,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0.9198322
+            },
+            "compat": {
+              "supportsEagerToolInputStreaming": false,
+              "supportsLongCacheRetention": false
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "low"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "toolMetadata": {},
+  "skills": [
+    "./skills"
+  ]
+}
