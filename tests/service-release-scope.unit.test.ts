@@ -8,6 +8,7 @@ it.each([
   { scope: "google-search", name: "@acedatacloud/serp-openclaw", version: "0.1.1" },
   { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
   { scope: "shorturl", name: "@acedatacloud/shorturl-openclaw", version: "0.1.0" },
+  { scope: "localization", name: "@acedatacloud/localization-openclaw", version: "0.1.0" },
 ])("stages only the $scope archive for a scoped release", ({ scope, name, version }) => {
   const root = mkdtempSync(join(tmpdir(), "serp-release-scope-"));
   try {
@@ -35,17 +36,17 @@ it.each([
   }
 });
 
-it("accepts the exact Short URL tag in the existing-release recovery workflow", () => {
+it.each(["shorturl", "localization"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
   const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
   const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
-  expect(choices).toContain("shorturl");
+  expect(choices).toContain(scope);
   const check = workflow.match(/node -e '([\s\S]*?)'/)?.[1];
   expect(check).toBeDefined();
   const run = (tag: string) => execFileSync(process.execPath, ["-e", check!], {
-    env: { ...process.env, NPM_RELEASE_SCOPE: "shorturl", RELEASE_TAG: tag },
+    env: { ...process.env, NPM_RELEASE_SCOPE: scope, RELEASE_TAG: tag },
     stdio: "pipe",
   });
-  expect(() => run("shorturl-v0.1.0")).not.toThrow();
+  expect(() => run(`${scope}-v0.1.0`)).not.toThrow();
   expect(() => run("v2026.12.3")).toThrow();
   expect(() => run("tripo-v0.1.0")).toThrow();
 });

@@ -16,6 +16,17 @@ export async function resolveServiceKey(api: OpenClawPluginApi, service: string,
   return auth.apiKey;
 }
 export function toolSchema(endpoint: Endpoint): Schema {
+  if (endpoint.operation === "localize") return {
+    type: "object",
+    properties: {
+      content: { anyOf: [{ type: "string" }, { type: "object", additionalProperties: true }, { type: "array", items: {} }], description: "Text, or a native JSON object or array." },
+      format: { type: "string", enum: ["text", "json"] },
+      locale: endpoint.properties.locale,
+      model: endpoint.properties.model,
+      confirm: { type: "boolean", description: "Set true only when the user requested this billable translation." },
+    },
+    required: ["content", "format", "locale", "confirm"], additionalProperties: false,
+  };
   const properties: Record<string, Schema> = {};
   const required: string[] = [];
   for (const input of endpoint.tool?.input ?? []) {
@@ -40,13 +51,15 @@ export type ServiceToolOptions = {
   resolveKey?: (service: string, config?: OpenClawConfig) => Promise<string>;
 };
 export function registerServiceTools(api: OpenClawPluginApi, options: ServiceToolOptions = {}): void {
-  const entries: Array<{service: Service; name: string; endpoint: Endpoint}> = SERVICES.filter(service => !options.services || options.services.includes(service.id)).flatMap(service => Object.entries(service.endpoints).filter(([name]) => !name.includes(":" )).map(([name, endpoint]) => ({ service, name, endpoint })));
+  const entries: Array<{service: Service; name: string; endpoint: Endpoint}> = SERVICES.filter(service => options.services ? options.services.includes(service.id) : !service.standaloneOnly).flatMap(service => Object.entries(service.endpoints).filter(([name]) => !name.includes(":" )).map(([name, endpoint]) => ({ service, name, endpoint })));
   for (const { service, name, endpoint } of entries) {
     api.registerTool(ctx => {
       const nameInHost = options.prefix ? `${options.prefix}${name}` : operationName(name);
       return {
         name: nameInHost, label: endpoint.tool?.label ?? `${service.label}: ${name}`,
-        description: service.id === "shorturl"
+        description: service.id === "localization"
+          ? "Translate user-provided text or JSON with one billable Ace Data Cloud request. Set confirm=true only for the user's request; supported placeholders and JSON structure are checked. Do not retry an uncertain request automatically."
+          : service.id === "shorturl"
           ? "Create one short URL for a public HTTP or HTTPS destination supplied by the user. Send the destination to api.acedata.cloud. Set confirm=true only for the user's request; do not retry an uncertain creation automatically."
           : endpoint.operation === "search"
           ? "Get structured Google SERP results. Sends the query to api.acedata.cloud and may consume Ace Credits."

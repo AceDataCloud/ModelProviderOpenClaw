@@ -1,6 +1,7 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { Endpoint, Schema, Service } from "./catalog.js";
 import { adaptParameters, finalizePayload, webUrl } from "./parameters.js";
+import { prepareLocalization, restoreLocalization } from "./localization.js";
 
 type Values = Record<string, unknown>;
 const BASE = "https://api.acedata.cloud";
@@ -201,6 +202,13 @@ export class ServiceClient {
   async invoke(service: Service, tool: string, params: Values, signal?: AbortSignal): Promise<ServiceResult> {
     const endpoint = service.endpoints[tool];
     if (!endpoint) throw new Error("Unknown service operation.");
+    if (service.id === "localization" && endpoint.operation === "localize") {
+      const request = prepareLocalization(params);
+      const body = await this.request(prepare(service, tool, request.body), signal);
+      const localized = restoreLocalization(body, request);
+      const data = { locale: request.locale, localized_content: localized };
+      return { status: "succeeded", success: true, task_id: "", trace_id: String(record(body).trace_id ?? ""), media_urls: [], data, result: data };
+    }
     const settle = (body: unknown, id: string, retrieved: boolean, synchronous = false) =>
       service.id === "acemusic" && !["task_list", "get_asset", "list_assets"].includes(endpoint.operation)
         ? normalizeAceMusic(body, id, retrieved)

@@ -1,0 +1,8 @@
+{
+  "product": "Localization",
+  "source": "Localization artwork used by the Ace Data Cloud Localization Dify integration, converted from SVG to 256x256 PNG",
+  "reference": "https://raw.githubusercontent.com/AceDataCloud/LocalizationDify/aaa6d96bb2c5a895019657f0f08d53f7243badb0/_assets/icon.svg",
+  "license": "Apache-2.0; see LOCALIZATIONDIFY-LICENSE.txt",
+  "sourceSha256": "c7c1fbfa73b1cfd8bc07391bcb304cdf9168e4dbb348c7912b2270a2b747f469",
+  "sha256": "84011cc80ea2a9381561c5fe74075d636af4e3a1d5350bf3654443d465014eb6"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "localization",
+  "label": "Localization",
+  "standaloneOnly": true,
+  "source": {
+    "repository": "https://github.com/AceDataCloud/LocalizationDify",
+    "commit": "aaa6d96bb2c5a895019657f0f08d53f7243badb0",
+    "path": "tools/client.py"
+  },
+  "taskPath": null,
+  "endpoints": {
+    "localization_translate": {
+      "method": "POST",
+      "path": "/localization/translate",
+      "operation": "localize",
+      "schema": {
+        "type": "object",
+        "required": ["input", "locale", "extension", "model"],
+        "properties": {
+          "input": { "type": "object", "additionalProperties": { "type": "string" } },
+          "locale": { "type": "string", "enum": ["en", "de", "pt", "es", "fr", "zh-CN", "zh-TW", "it", "ko", "ja", "ru", "pl", "fi", "sv", "el", "uk", "ar", "sr"] },
+          "extension": { "type": "string", "enum": ["json"] },
+          "model": { "type": "string", "enum": ["gpt-3.5", "gpt-4"] }
+        },
+        "additionalProperties": false
+      },
+      "properties": {
+        "input": { "type": "object", "additionalProperties": { "type": "string" } },
+        "locale": { "type": "string", "enum": ["en", "de", "pt", "es", "fr", "zh-CN", "zh-TW", "it", "ko", "ja", "ru", "pl", "fi", "sv", "el", "uk", "ar", "sr"] },
+        "extension": { "type": "string", "enum": ["json"] },
+        "model": { "type": "string", "enum": ["gpt-3.5", "gpt-4"] }
+      },
+      "tool": { "label": "Localize text or JSON", "description": "Translate one text or JSON value into a supported locale.", "input": [] }
+    }
+  }
+}
