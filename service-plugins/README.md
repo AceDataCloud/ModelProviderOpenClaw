@@ -7,6 +7,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 | Veo | `clawhub:@acedatacloud/veo-openclaw` | — |
 | FLUX | `clawhub:@acedatacloud/flux-openclaw` | [@acedatacloud/flux](https://clawhub.ai/acedatacloud/flux) |
 | Grok | `clawhub:@acedatacloud/grok-openclaw` | — |
+| MiniMax H3 | `clawhub:@acedatacloud/minimax-openclaw` | — |
 | Fish Audio | `clawhub:@acedatacloud/fish-audio-openclaw` | [@acedatacloud/fish-audio](https://clawhub.ai/acedatacloud/fish-audio) |
 | Tripo 3D | `clawhub:@acedatacloud/tripo-openclaw` | [@acedatacloud/tripo-3d](https://clawhub.ai/acedatacloud/tripo-3d) |
 | Kling | `clawhub:@acedatacloud/kling-openclaw` | [@acedatacloud/kling](https://clawhub.ai/acedatacloud/kling) |
@@ -19,6 +20,7 @@ Each package uses its service icon from the corresponding Ace Data Cloud integra
 
 - [Veo](https://github.com/AceDataCloud/VeoN8N/blob/ab5650893bf9c942a43933b259e261eef748bf03/nodes/VeoVideo/icon.svg)
 - [FLUX](https://raw.githubusercontent.com/AceDataCloud/FluxDify/dfa8c79456c325f9486d88a0831b41cc40fe92e2/_assets/icon.png)
+- [MiniMax H3](https://raw.githubusercontent.com/AceDataCloud/MiniMaxDify/fa92b45bf143126efea1ed50f3746ecf342a96c2/_assets/icon.png)
 - [Fish Audio](https://raw.githubusercontent.com/AceDataCloud/FishAudioDify/16178c4f9fa04d6250a1d45c6af9dd11ddd912c7/_assets/icon.png)
 - [Tripo 3D](https://raw.githubusercontent.com/AceDataCloud/TripoDify/e1659376510531c8003f85e16512f786ec6fab82/_assets/icon.png)
 - [Kling](https://raw.githubusercontent.com/AceDataCloud/KlingDify/b651ddaba92bbe36d69c4159e117844e02ddad20/_assets/icon.jpg)

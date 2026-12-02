@@ -10,6 +10,7 @@ import qwenImage from "../src/service-plugins/qwen-image.js";
 import flux from "../src/service-plugins/flux.js";
 import kling from "../src/service-plugins/kling.js";
 import grok from "../src/service-plugins/grok.js";
+import minimax from "../src/service-plugins/minimax.js";
 import fishAudio from "../src/service-plugins/fish-audio.js";
 import tripo from "../src/service-plugins/tripo.js";
 import { serviceById } from "../src/services/catalog.js";
@@ -467,6 +468,52 @@ it("standalone SERP uses its own key and fixed origin for both search entry poin
     await rows.tools[0].factory({ config: cfg }).execute("call", { query: "Configured key wins" });
     expect(new Headers((fetchMock.mock.calls as unknown as [string | URL, RequestInit][])[4][1].headers).get("authorization"))
       .toBe("Bearer scoped-search-key");
+    expect(resolve).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});
+
+it("standalone MiniMax uses its scoped key, preserves task IDs and guards deletion", async () => {
+  const { rows, api, resolve } = registry();
+  minimax.register!(api);
+  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/minimax/openclaw.plugin.json", import.meta.url), "utf8"));
+  expect(rows.video.map(x => x.id)).toEqual(["ace-minimax"]);
+  expect(rows.video[0].models).toEqual(["MiniMax-H3"]);
+  expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
+  expect(rows.tools).toHaveLength(5);
+  expect(rows.tools.every(x => x.optional)).toBe(true);
+  const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_${name}`).factory({ config: {} });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: "task-1", status: "succeeded", data: [{ url: "https://example.test/video.mp4" }] }))
+    .mockResolvedValueOnce(Response.json({ task_id: "task-2", status: "pending" }))
+    .mockResolvedValueOnce(Response.json({ id: "task-2", finished_at: 1, response: { status: "succeeded", data: [{ url: "https://example.test/video.mp4" }] } }))
+    .mockResolvedValueOnce(Response.json({ items: [], total: 0 }))
+    .mockResolvedValueOnce(Response.json({ id: "task-2", deleted: true }));
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("ACEDATA_MINIMAX_API_KEY", "scoped-minimax-key");
+  try {
+    const native = await rows.video[0].generateVideo({ model: "MiniMax-H3", prompt: "A paper boat", cfg: {} });
+    expect(native.videos).toEqual([{ url: "https://example.test/video.mp4", mimeType: "video/mp4" }]);
+    const submitted = await tool("minimax_generate_video").execute("generate", { content: [{ type: "text", text: "A paper boat" }] });
+    expect(submitted.details).toMatchObject({ task_id: "task-2", status: "pending" });
+    const retrieved = await tool("minimax_task_retrieve").execute("retrieve", { task_id: "task-2", wait_seconds: 0 });
+    expect(retrieved.details).toMatchObject({ task_id: "task-2", status: "succeeded" });
+    await tool("minimax_list_tasks").execute("list", { action: "delete", confirm: true, limit: 3 });
+    await expect(tool("minimax_delete_task").execute("delete", { id: "task-2" })).rejects.toThrow(/confirm/i);
+    await expect(tool("minimax_delete_task").execute("delete", { id: " ", confirm: true })).rejects.toThrow(/specific MiniMax task ID/);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    await tool("minimax_delete_task").execute("delete", { id: "task-2", confirm: true });
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([url]) => url.pathname)).toEqual(["/minimax/videos", "/minimax/videos", "/minimax/tasks", "/minimax/tasks", "/minimax/tasks"]);
+    expect(JSON.parse(calls[0][1].body as string)).toMatchObject({ model: "MiniMax-H3", resolution: "768P", duration: 4, content: [{ type: "text", text: "A paper boat" }], async: true });
+    expect(JSON.parse(calls[2][1].body as string)).toEqual({ action: "retrieve", id: "task-2" });
+    expect(JSON.parse(calls[3][1].body as string)).toEqual({ action: "retrieve_batch", limit: 3 });
+    expect(JSON.parse(calls[4][1].body as string)).toEqual({ action: "delete", id: "task-2" });
+    for (const [url, options] of calls) {
+      expect(url.origin).toBe("https://api.acedata.cloud");
+      expect(new Headers(options.headers).get("authorization")).toBe("Bearer scoped-minimax-key");
+      expect(options.redirect).toBe("error");
+    }
     expect(resolve).not.toHaveBeenCalled();
   } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });

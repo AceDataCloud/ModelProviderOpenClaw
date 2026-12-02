@@ -107,6 +107,7 @@ export function prepare(service: Service, tool: string, parameters: Values): Pre
   finalizePayload(service.id, body, endpoint);
   validate(body, endpoint.schema, tool);
   if ((endpoint.destructive || ["delete", "archive"].includes(String(body.action))) && params.confirm !== true) throw new Error("Set confirm=true only after approving this deletion/archive.");
+  if (service.id === "minimax" && body.action === "delete" && (typeof body.id !== "string" || !body.id.trim())) throw new Error("Provide the specific MiniMax task ID to delete.");
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("{") || new URL(path, BASE).origin !== BASE) throw new Error("Invalid service endpoint.");
   return { method: endpoint.method, path, body, query, headers, asynchronous: endpoint.asynchronous === true || body.async === true, readOnly: endpoint.method === "GET" || endpoint.read_only === true || !!queryAction, endpoint };
 }

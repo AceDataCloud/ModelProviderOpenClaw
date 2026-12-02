@@ -7,7 +7,7 @@ import { toolSchema } from "../src/services/tools.js";
 
 type Example = { service: string; name: string; tool: string; inputs: Record<string, unknown>; method?: string; path?: string; body?: Record<string, unknown>; query?: Record<string, unknown>; headers?: Record<string, string>; read_only?: boolean; error?: string; body_absent?: string[] };
 const examples: Example[] = JSON.parse(readFileSync(new URL("./service-contract-examples.json", import.meta.url), "utf8"));
-describe("independent Dify contract parity", () => {
+describe("service contracts and documented safety corrections", () => {
   for (const example of examples) it(`${example.service}: ${example.name}`, () => {
     const run = () => prepare(serviceById(example.service), example.tool, example.inputs);
     if (example.error) { expect(run).toThrow(); return; }
