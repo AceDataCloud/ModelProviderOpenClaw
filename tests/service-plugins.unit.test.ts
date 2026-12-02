@@ -77,8 +77,9 @@ describe("independent service plugins", () => {
     const { rows, api } = registry(); aggregate.register!(api);
     expect(rows.music.map(provider => provider.id)).toEqual(["acedatacloud-suno", "acedatacloud-acemusic"]);
     for (const def of SERVICE_PLUGINS) {
-      (def.service === "glm" ? glm : def.service === "kimi" ? kimi : def.service === "deepseek" ? deepseek : def.service === "claude" ? claude : def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
+      (def.service === "glm" ? glm : def.service === "kimi" ? kimi : def.service === "deepseek" ? deepseek : def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
     }
+    claude.register!(api);
     for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);
     }

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { SERVICE_PLUGINS, servicePluginContracts } from "../src/service-plugins/definitions.ts";
+import { PACKAGE_SERVICE_PLUGINS, servicePluginContracts } from "./package-definitions.mjs";
 const host = process.env.SERVICE_PLUGIN_HOST;
 const channel = process.env.SERVICE_PLUGIN_CHANNEL ?? "local";
 if (!["local", "clawhub", "npm"].includes(channel)) throw new Error("Unsupported service install channel");
@@ -12,7 +12,7 @@ const evidence = "service-plugin-proof"; mkdirSync(evidence, { recursive: true }
 const iconPath = "assets/icon.png";
 const iconHash = bytes => createHash("sha256").update(bytes).digest("hex");
 const iconHashes = new Set([iconHash(readFileSync(iconPath))]);
-for (const def of SERVICE_PLUGINS) {
+for (const def of PACKAGE_SERVICE_PLUGINS) {
   const root = join(process.cwd(), "service-plugins", def.service);
   const manifest = JSON.parse(readFileSync(join(root, "openclaw.plugin.json"), "utf8"));
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

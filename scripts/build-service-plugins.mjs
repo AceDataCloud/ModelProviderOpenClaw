@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, unlinkSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
-import { SERVICE_PLUGINS, servicePluginContracts } from "../src/service-plugins/definitions.ts";
+import { PACKAGE_SERVICE_PLUGINS, servicePluginContracts } from "./package-definitions.mjs";
 import { renderChineseReadme } from "./service-plugin-readme-zh.mjs";
 import { renderSerpReadmes, renderSerpSkill } from "./serp-plugin-readme.mjs";
 import { renderQwenImageDocs } from "./qwen-image-plugin-readme.mjs";
@@ -34,7 +34,7 @@ const versions = {
 };
 const publicStatus = "Independent service release. Before installing, check that the linked ClawHub listing shows this package and an approved published version; source code or CI alone does not prove publication. The package may be available on ClawHub before npm.";
 function write(path, value) { mkdirSync(join(path, ".."), { recursive: true }); writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n"); }
-for (const def of SERVICE_PLUGINS) {
+for (const def of PACKAGE_SERVICE_PLUGINS) {
   const version = "version" in def ? def.version : versions[def.service];
   if (!version) throw new Error(`Missing package version for ${def.service}`);
   const isSearch = def.kind === "search";
