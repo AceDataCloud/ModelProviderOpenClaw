@@ -104,6 +104,14 @@ export function finalizePayload(service: string, body: Values, endpoint: Endpoin
     if (body.action === "extend") required(body, ["video_id"]);
   }
   if (service === "minimax" && body.resolution === "480P") throw new Error("MiniMax H3 supports 768P and 2K.");
+  if (service === "minimax" && endpoint.path === "/minimax/videos" && Array.isArray(body.content)) {
+    const items = body.content.filter((item): item is Values => !!item && typeof item === "object" && !Array.isArray(item));
+    const hasFrame = items.some(item => item.type === "image_url" && ["first_frame", "last_frame"].includes(String(item.role ?? "")));
+    const hasReference = items.some(item => ["reference_image", "reference_video", "reference_audio"].includes(String(item.role ?? "")));
+    if (hasFrame && hasReference) throw new Error("MiniMax frame images cannot be mixed with reference media.");
+    const hasMedia = items.some(item => ["image_url", "video_url", "audio_url"].includes(String(item.type ?? "")));
+    if (!hasMedia && body.ratio === "adaptive") throw new Error("MiniMax text-to-video cannot use an adaptive ratio.");
+  }
   if (service === "suno" && endpoint.path === "/suno/audios") {
     const action = String(body.action ?? "generate");
     if (action === "generate") {

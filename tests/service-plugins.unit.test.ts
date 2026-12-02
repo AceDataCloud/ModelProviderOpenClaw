@@ -482,6 +482,9 @@ it("standalone MiniMax uses its scoped key, preserves task IDs and guards deleti
   expect(rows.tools).toHaveLength(5);
   expect(rows.tools.every(x => x.optional)).toBe(true);
   const tool = (name: string) => rows.tools.find(row => row.name === `ace_service_${name}`).factory({ config: {} });
+  const contentSchema = tool("minimax_generate_video").parameters.properties.content;
+  expect(contentSchema).not.toHaveProperty("contains");
+  expect(contentSchema.description).toContain("non-empty text");
   const fetchMock = vi.fn()
     .mockResolvedValueOnce(Response.json({ task_id: "task-1", status: "succeeded", data: [{ url: "https://example.test/video.mp4" }] }))
     .mockResolvedValueOnce(Response.json({ task_id: "task-2", status: "pending" }))
@@ -522,6 +525,43 @@ it("standalone MiniMax uses its scoped key, preserves task IDs and guards deleti
       expect(options.redirect).toBe("error");
     }
     expect(resolve).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});
+
+it.each(["native", "standalone", "collection"])("MiniMax %s validates public content modes before a request", async (entry) => {
+  const { rows, api } = registry();
+  if (entry === "collection") aggregate.register!(api); else minimax.register!(api);
+  const fetchMock = vi.fn().mockImplementation(async () => Response.json({
+    task_id: "fixture-task", status: "succeeded", data: [{ url: "https://example.test/video.mp4" }]
+  }));
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("ACEDATA_MINIMAX_API_KEY", "scoped-minimax-key");
+  const text = { type: "text", text: "A paper boat" };
+  const frame = { type: "image_url", role: "first_frame", image_url: { url: "https://example.test/frame.png" } };
+  const last = { type: "image_url", role: "last_frame", image_url: { url: "https://example.test/last.png" } };
+  const reference = { type: "audio_url", role: "reference_audio", audio_url: { url: "https://example.test/audio.mp3" } };
+  const invoke = async (content: any[], ratio: string) => {
+    if (entry === "native") {
+      const request: any = { model: "MiniMax-H3", prompt: content.find(x => x.type === "text")?.text ?? "", aspectRatio: ratio, cfg: {} };
+      request.inputImages = content.filter(x => x.type === "image_url").map(x => ({ url: x.image_url.url, role: x.role }));
+      request.inputAudios = content.filter(x => x.type === "audio_url").map(x => ({ url: x.audio_url.url, role: x.role }));
+      return rows.video[0].generateVideo(request);
+    }
+    const name = entry === "collection" ? "acedata_minimax_generate_video" : "ace_service_minimax_generate_video";
+    return rows.tools.find(row => row.name === name).factory({ config: {} }).execute("fixture", { content, ratio });
+  };
+  try {
+    await expect(invoke([frame], "16:9")).rejects.toThrow();
+    await expect(invoke([{ type: "text", text: "   " }], "16:9")).rejects.toThrow();
+    await expect(invoke([text, frame, reference], "16:9")).rejects.toThrow(/cannot be mixed/);
+    await expect(invoke([text], "adaptive")).rejects.toThrow(/text-to-video/);
+    expect(fetchMock).not.toHaveBeenCalled();
+    await invoke([text, frame, last], "adaptive");
+    await invoke([text, reference], "adaptive");
+    await invoke([text], "4:3");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const calls = fetchMock.mock.calls as [URL, RequestInit][];
+    expect(calls.map(([, options]) => JSON.parse(options.body as string).ratio)).toEqual(["adaptive", "adaptive", "4:3"]);
   } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });
 
