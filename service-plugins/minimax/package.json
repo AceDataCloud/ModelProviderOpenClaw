@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/minimax-openclaw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MiniMax H3 by Ace Data Cloud: native video generation and 5 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",

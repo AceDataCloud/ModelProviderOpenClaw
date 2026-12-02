@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 
 it.each([
   { scope: "google-search", name: "@acedatacloud/serp-openclaw", version: "0.1.1" },
-  { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.0" },
+  { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
 ])("stages only the $scope archive for a scoped release", ({ scope, name, version }) => {
   const root = mkdtempSync(join(tmpdir(), "serp-release-scope-"));
   try {
