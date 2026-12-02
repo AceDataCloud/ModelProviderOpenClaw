@@ -10,6 +10,7 @@ export const SERVICE_PLUGINS = [
   { service: "google-search", version: "0.1.0", label: "Google Search (SERP)", id: "ace-serp", packageName: "@acedatacloud/serp-openclaw", envVar: "ACEDATA_SERP_API_KEY", kind: "search", action: "serp_google", searchTerms: ["google search", "serp", "web search"] },
   { service: "seedream", version: "0.1.0", label: "Seedream", id: "ace-seedream", packageName: "@acedatacloud/seedream-openclaw", envVar: "ACEDATA_SEEDREAM_API_KEY", kind: "image", model: "doubao-seedream-5-0-lite-260128", action: "seedream_generate_image", searchTerms: ["seedream", "image", "image editing"] },
   { service: "qwen-image", version: "0.1.0", label: "Qwen Image", id: "ace-qwen-image", packageName: "@acedatacloud/qwen-image-openclaw", envVar: "ACEDATA_QWEN_IMAGE_API_KEY", kind: "image", model: "qwen-image-3.0", action: "qwen_image", searchTerms: ["qwen image", "qwen image 3", "image", "image editing"] },
+  { service: "flux", version: "0.1.0", label: "FLUX", id: "ace-flux", packageName: "@acedatacloud/flux-openclaw", envVar: "ACEDATA_FLUX_API_KEY", kind: "image", model: "flux-dev", action: "flux_generate_image", searchTerms: ["flux", "flux image", "flux 3 video", "image editing"] },
   { service: "wan", version: "0.1.0", label: "Wan", id: "ace-wan", packageName: "@acedatacloud/wan-openclaw", envVar: "ACEDATA_WAN_API_KEY", kind: "video", model: "wan3.0-video", action: "wan_generate_video", searchTerms: ["wan video", "wan 3.0", "video"] },
 ] as const;
 export type ServicePluginDefinition = (typeof SERVICE_PLUGINS)[number];
@@ -17,6 +18,6 @@ export type MediaServicePluginDefinition = Exclude<ServicePluginDefinition, { ki
 
 export function servicePluginContracts(def: ServicePluginDefinition): string[] {
   if (def.kind === "search") return ["webSearchProviders"];
-  if (def.service === "midjourney") return ["imageGenerationProviders", "videoGenerationProviders"];
+  if (def.service === "midjourney" || def.service === "flux") return ["imageGenerationProviders", "videoGenerationProviders"];
   return [`${def.kind}GenerationProviders`];
 }
