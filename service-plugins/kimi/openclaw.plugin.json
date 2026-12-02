@@ -1,0 +1,222 @@
+{
+  "id": "ace-kimi",
+  "name": "Kimi by Ace Data Cloud",
+  "description": "Kimi by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-kimi"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-kimi",
+        "envVars": [
+          "ACEDATA_KIMI_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-kimi",
+      "method": "api-key",
+      "choiceId": "ace-kimi-api-key",
+      "choiceLabel": "Kimi by Ace Data Cloud",
+      "groupId": "ace-kimi",
+      "groupLabel": "Kimi by Ace Data Cloud",
+      "groupHint": "Kimi text inference",
+      "onboardingScopes": [
+        "text-inference"
+      ],
+      "optionKey": "kimiAceApiKey",
+      "cliFlag": "--kimi-ace-api-key",
+      "cliOption": "--kimi-ace-api-key <key>",
+      "cliDescription": "Kimi Ace Data Cloud API key"
+    }
+  ],
+  "modelIdNormalization": {
+    "providers": {
+      "ace-kimi": {
+        "stripPrefixes": [
+          "ace-kimi/"
+        ]
+      }
+    }
+  },
+  "providerRequest": {
+    "providers": {
+      "ace-kimi": {
+        "family": "openai-compatible"
+      }
+    }
+  },
+  "contracts": {
+    "tools": []
+  },
+  "modelCatalog": {
+    "providers": {
+      "ace-kimi": {
+        "baseUrl": "https://api.acedata.cloud/kimi",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "kimi-k2.6",
+            "name": "Kimi K2.6",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/kimi",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 262144,
+            "cost": {
+              "input": 0.5460875,
+              "output": 2.2685425,
+              "cacheRead": 0.0924175,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            }
+          },
+          {
+            "id": "kimi-k2.7-code",
+            "name": "Kimi K2.7 Code",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/kimi",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 262144,
+            "cost": {
+              "input": 0.5460875,
+              "output": 2.2685425,
+              "cacheRead": 0.0924175,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "off": null
+            }
+          },
+          {
+            "id": "kimi-k3",
+            "name": "Kimi K3",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/kimi",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 2.1,
+              "output": 10.5,
+              "cacheRead": 0.21,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "high": "high",
+              "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "kimi-k3.1-pro",
+            "name": "Kimi K3.1 Pro",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/kimi",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 131072,
+            "cost": {
+              "input": 3.675,
+              "output": 18.375,
+              "cacheRead": 0.3675,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "requiresReasoningContentOnAssistantMessages": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "high": "high",
+              "max": "max",
+              "off": "low"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "toolMetadata": {},
+  "skills": [
+    "./skills"
+  ]
+}
