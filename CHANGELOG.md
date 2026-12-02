@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.4
+
+- Add the optional Short URL tool to the Ace Data Cloud collection, with a service-scoped key, confirmation, and at most one creation request per invocation.
+- Preserve the separately published Short URL plugin and existing provider choices.
+
 ## 2026.11.30
 
 - Use product icons for the independent Suno 0.1.4, ACE Music 0.2.1, and GPT Image, HappyHorse, Nano Banana and Seedance 0.1.3 packages.

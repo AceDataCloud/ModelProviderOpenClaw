@@ -12,7 +12,7 @@ The command installs the version currently listed on ClawHub. For Gemini 4 Neon,
 the npm release can be installed and selected explicitly:
 
 ```sh
-openclaw plugins install npm:@acedatacloud/openclaw-provider@2026.11.27
+openclaw plugins install npm:@acedatacloud/openclaw-provider@2026.12.4
 openclaw models set acedatacloud/gemini-4-neon
 ```
 
@@ -105,6 +105,17 @@ After approval, verify `openclaw plugins search "Ace Data Cloud"`, install using
 the exact ClawHub package/version, onboard in isolated state, and run a model turn.
 Only then record a successful market-discovery milestone. Official publisher
 status and default bundling require separate OpenClaw decisions.
+
+## Short URL
+
+Allow `acedata_shorturl_create` in the agent tool policy. When a user requests a
+shareable short link, pass `{"content":"https://example.org/article","confirm":true}`
+and return `data.url`. A service-scoped key can be configured at
+`plugins.entries.acedatacloud.config.serviceCredentials.shorturl.apiKey`.
+Only send destinations suitable for sharing; do not send credentials, private
+links or confidential query parameters. The tool makes at most one creation
+request and does not retry automatically. If the result is uncertain, check
+request history before deciding whether to submit again.
 
 ## Tripo 3D
 
