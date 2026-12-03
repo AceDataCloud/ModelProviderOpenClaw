@@ -1412,7 +1412,7 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
   },
   {
     "id": "gemini-2.5-flash-lite",
-    "name": "gemini-2.5-flash-lite (API alias)",
+    "name": "Gemini 2.5 Flash Lite",
     "api": "openai-completions",
     "baseUrl": "https://api.acedata.cloud/gemini",
     "reasoning": false,
@@ -1676,7 +1676,7 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
   },
   {
     "id": "gemini-3.5-flash-lite",
-    "name": "gemini-3.5-flash-lite (API alias)",
+    "name": "Gemini 3.5 Flash Lite",
     "api": "openai-completions",
     "baseUrl": "https://api.acedata.cloud/gemini",
     "reasoning": false,
@@ -1858,6 +1858,141 @@ export const GENERATED_CHAT_MODELS: readonly GeneratedCatalogEntry[] = [
       "input": 1.1037985,
       "output": 5.51899285,
       "cacheRead": 0.055189925,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": true,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "thinkingToggle": false,
+    "thinkingLevelMap": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "off": "low"
+    }
+  },
+  {
+    "id": "gemini-4-carbon",
+    "name": "Gemini 4 Carbon",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/gemini",
+    "reasoning": true,
+    "input": [
+      "text",
+      "image"
+    ],
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "cost": {
+      "input": 1.47173145,
+      "output": 7.35865725,
+      "cacheRead": 0.073586625,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": true,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "thinkingToggle": false,
+    "thinkingLevelMap": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "off": "low"
+    }
+  },
+  {
+    "id": "gemini-4-hydrogen",
+    "name": "Gemini 4 Hydrogen",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/gemini",
+    "reasoning": true,
+    "input": [
+      "text",
+      "image"
+    ],
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "cost": {
+      "input": 0.55189925,
+      "output": 2.759496425,
+      "cacheRead": 0.02759505,
+      "cacheWrite": 0
+    },
+    "compat": {
+      "supportsStore": false,
+      "supportsDeveloperRole": false,
+      "supportsReasoningEffort": true,
+      "supportsUsageInStreaming": true,
+      "maxTokensField": "max_tokens",
+      "supportsTools": true,
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "thinkingFormat": "openai"
+    },
+    "reasoningEfforts": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "thinkingToggle": false,
+    "thinkingLevelMap": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "off": "low"
+    }
+  },
+  {
+    "id": "gemini-4-argon",
+    "name": "Gemini 4 Argon",
+    "api": "openai-completions",
+    "baseUrl": "https://api.acedata.cloud/gemini",
+    "reasoning": true,
+    "input": [
+      "text",
+      "image"
+    ],
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "cost": {
+      "input": 1.47173145,
+      "output": 7.35865725,
+      "cacheRead": 0.073586625,
       "cacheWrite": 0
     },
     "compat": {

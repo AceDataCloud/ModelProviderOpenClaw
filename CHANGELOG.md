@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.6
+
+- Add Gemini 4 Carbon, Hydrogen and Argon to the collection with Chat Completions pricing and route-specific reasoning controls.
+- Add a separately installable Gemini chat provider with its own API-key identity and product icon.
+
 ## 2026.12.4
 
 - Add the optional Short URL tool to the Ace Data Cloud collection, with a service-scoped key, confirmation, and at most one creation request per invocation.

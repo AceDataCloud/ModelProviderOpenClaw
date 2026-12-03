@@ -1,0 +1,7 @@
+{
+  "product": "Gemini",
+  "source": "https://github.com/AceDataCloud/GeminiFastGPT/blob/1fcb0178af6c64f4147fb9b1d26b536d302e9086/logo.png",
+  "catalog": "https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat",
+  "source_license": "Apache-2.0",
+  "sha256": "9107f85cccf567e4289978eced825fa2a9b934cff9568b8830b5eb11583e67df"
+}
