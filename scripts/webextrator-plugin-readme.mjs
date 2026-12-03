@@ -1,6 +1,8 @@
 export function renderWebExtratorDocs({ def, app, pricing, listing }) {
   const english = `# WebExtrator by Ace Data Cloud for OpenClaw
 
+**Publication is on hold pending task-safety validation. Do not manually publish this package while the hold applies.**
+
 Render or extract content from an authorized public webpage. The WebExtrator API is Beta. This independent code plugin registers three optional tools and can coexist with the Ace collection; it does not register a chat provider.
 
 Before installing, verify that [ClawHub](${listing}) shows publisher **acedatacloud** and a published version:
@@ -34,6 +36,8 @@ Do not send credentials, private URLs or confidential query parameters. This plu
 [ClawHub listing](${listing}) · [WebExtrator API](https://platform.acedata.cloud/api/v1/services/webextrator/?lang=en) · [Source](https://github.com/AceDataCloud/OpenClawProvider)
 `;
   const chinese = `# WebExtrator by Ace Data Cloud · OpenClaw
+
+**任务安全验证完成前暂停发布；暂停期间不要手动发布此包。**
 
 渲染或提取用户授权的公开网页。WebExtrator API 处于 Beta。独立代码插件提供三个可选工具，可与 Ace 合集共存，不注册聊天 Provider。
 

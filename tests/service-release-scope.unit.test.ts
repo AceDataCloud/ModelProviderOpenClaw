@@ -9,7 +9,6 @@ it.each([
   { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
   { scope: "shorturl", name: "@acedatacloud/shorturl-openclaw", version: "0.1.0" },
   { scope: "localization", name: "@acedatacloud/localization-openclaw", version: "0.1.0" },
-  { scope: "webextrator", name: "@acedatacloud/webextrator-openclaw", version: "0.1.0" },
   { scope: "glm", name: "@acedatacloud/glm-openclaw", version: "0.1.0" },
   { scope: "kimi", name: "@acedatacloud/kimi-openclaw", version: "0.1.0" },
   { scope: "deepseek", name: "@acedatacloud/deepseek-openclaw", version: "0.1.0" },
@@ -42,7 +41,7 @@ it.each([
   }
 });
 
-it.each(["shorturl", "localization", "webextrator", "glm", "kimi", "deepseek", "claude"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
+it.each(["shorturl", "localization", "glm", "kimi", "deepseek", "claude"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
   const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
   const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
   expect(choices).toContain(scope);

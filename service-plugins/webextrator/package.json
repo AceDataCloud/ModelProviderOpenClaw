@@ -39,9 +39,7 @@
   "peerDependencies": {
     "openclaw": ">=2026.6.8"
   },
-  "publishConfig": {
-    "access": "public"
-  },
+  "private": true,
   "openclaw": {
     "extensions": [
       "./index.js"
@@ -61,8 +59,8 @@
       "bundledDist": false
     },
     "release": {
-      "publishToClawHub": true,
-      "publishToNpm": true
+      "publishToClawHub": false,
+      "publishToNpm": false
     }
   }
 }
