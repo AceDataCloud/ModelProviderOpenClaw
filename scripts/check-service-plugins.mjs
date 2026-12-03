@@ -11,7 +11,7 @@ if (!["local", "clawhub", "npm"].includes(channel)) throw new Error("Unsupported
 const evidence = "service-plugin-proof"; mkdirSync(evidence, { recursive: true });
 const iconPath = "assets/icon.png";
 const iconHash = bytes => createHash("sha256").update(bytes).digest("hex");
-const iconHashes = new Set([iconHash(readFileSync(iconPath))]);
+const iconOwners = new Map([[iconHash(readFileSync(iconPath)), "acedatacloud"]]);
 for (const def of PACKAGE_SERVICE_PLUGINS) {
   const root = join(process.cwd(), "service-plugins", def.service);
   const manifest = JSON.parse(readFileSync(join(root, "openclaw.plugin.json"), "utf8"));
@@ -29,8 +29,11 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
   if (entry.id !== def.id) throw new Error("Wrong service runtime entry");
   const icon = readFileSync(join(root, iconPath));
   const iconSha256 = iconHash(icon);
-  if (iconHashes.has(iconSha256)) throw new Error(`${def.id} reuses another plugin's icon`);
-  iconHashes.add(iconSha256);
+  const previous = iconOwners.get(iconSha256);
+  // Both products use the OpenAI service's canonical platform artwork.
+  const sharedOpenAIBrand = previous && [previous, def.id].sort().join("|") === "ace-gpt-image|ace-openai";
+  if (previous && !sharedOpenAIBrand) throw new Error(`${def.id} reuses another plugin's icon`);
+  if (!previous) iconOwners.set(iconSha256, def.id);
   execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", process.cwd()], { cwd: root, stdio: "inherit" });
   const tar = join(process.cwd(), `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`);
   const packedIcon = execFileSync("tar", ["-xOf", tar, `package/${iconPath}`]);

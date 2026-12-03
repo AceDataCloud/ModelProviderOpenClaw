@@ -30,7 +30,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   // whose package metadata still describes WebExtrator as public.
   const heldPackages = new Set(["@acedatacloud/webextrator-openclaw"]);
   if (scope === "webextrator") throw new Error("WebExtrator release is on hold pending task-safety validation");
-  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude"];
+  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai"];
   if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
   const standaloneOnly = standaloneScopes.includes(scope);

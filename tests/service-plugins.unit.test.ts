@@ -20,6 +20,7 @@ import glm from "../src/service-plugins/glm.js";
 import kimi from "../src/service-plugins/kimi.js";
 import deepseek from "../src/service-plugins/deepseek.js";
 import claude from "../src/service-plugins/claude.js";
+import openai from "../src/service-plugins/openai.js";
 import { serviceById } from "../src/services/catalog.js";
 import { mapImageRequest, mapVideoRequest, operationModels } from "../src/services/media.js";
 
@@ -80,6 +81,7 @@ describe("independent service plugins", () => {
       (def.service === "glm" ? glm : def.service === "kimi" ? kimi : def.service === "deepseek" ? deepseek : def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
     }
     claude.register!(api);
+    openai.register!(api);
     for (const list of [rows.provider, rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools.map(x => ({id:x.name}))]) {
       expect(new Set(list.map(x => x.id)).size).toBe(list.length);
     }

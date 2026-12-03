@@ -119,4 +119,4 @@ The [standalone packages](service-plugins) share the collection's API adapters a
 - Seedance, HappyHorse, Veo, Wan, Kling, Grok, FLUX, and Midjourney for video
 - Google Search (SERP) for web search
 - Short URL for short links
-- Claude, DeepSeek, GLM, and Kimi for text inference
+- OpenAI, Claude, DeepSeek, GLM, and Kimi for text inference
