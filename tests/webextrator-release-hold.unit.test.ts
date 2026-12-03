@@ -32,6 +32,11 @@ it("keeps WebExtrator out of all releases and rejects its explicit scope even fo
       cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "all" },
     });
     expect(readdirSync(output).sort()).toEqual([provider, claude].sort());
+    const claudeOutput = join(root, "claude-only");
+    execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", claudeOutput], {
+      cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "claude" },
+    });
+    expect(readdirSync(claudeOutput)).toEqual([claude]);
     let failure = "";
     try {
       execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", join(root, "blocked")], {
