@@ -3,6 +3,7 @@ import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import { isProviderApiKeyConfigured } from "openclaw/plugin-sdk/provider-auth";
 import { serviceById, type Endpoint } from "./catalog.js";
 import { ServiceClient, readLimited, record } from "./client.js";
+import { gptImageNanoEditFetch } from "./gpt-image-transport.js";
 import { resolveServiceKey } from "./tools.js";
 
 type ImageProvider = Parameters<OpenClawPluginApi["registerImageGenerationProvider"]>[0];
@@ -11,6 +12,24 @@ type MusicProvider = Parameters<OpenClawPluginApi["registerMusicGenerationProvid
 type ImageRequest = Parameters<ImageProvider["generateImage"]>[0];
 type VideoRequest = Parameters<VideoProvider["generateVideo"]>[0];
 type Values = Record<string, unknown>;
+
+export function configureGptImageCapabilities(provider: ImageProvider): void {
+  const models = provider.models ?? [];
+  const nonGptModels = models.filter(model => !model.startsWith("gpt-image-"));
+  provider.capabilities.edit = { ...provider.capabilities.edit, supportsSize: true, maxCount: 10, maxInputImages: 16 };
+  provider.capabilities.output = {
+    qualities: ["auto", "low", "medium", "high"],
+    qualitiesByModel: Object.fromEntries([
+      ...models.filter(model => /^gpt-image-2\.[56]-(flare|sunburst)(:(official|reverse))?$/.test(model))
+        .map(model => [model, ["auto", "low", "medium", "high", "xhigh", "max"]]),
+      ...nonGptModels.map(model => [model, []]),
+    ]),
+    formats: ["png", "jpeg", "webp"],
+    formatsByModel: Object.fromEntries(nonGptModels.map(model => [model, []])),
+    backgrounds: ["transparent", "opaque", "auto"],
+    backgroundsByModel: Object.fromEntries(nonGptModels.map(model => [model, []])),
+  };
+}
 function configured(service: string, cfg?: ImageRequest["cfg"], agentDir?: string): boolean {
   return !!record(record(record(cfg?.plugins?.entries?.acedatacloud?.config).serviceCredentials)[service]).apiKey || !!cfg?.models?.providers?.acedatacloud?.apiKey || !!(process.env.ACEDATA_API_KEY || process.env.ACEDATACLOUD_API_KEY) || isProviderApiKeyConfigured({ provider: "acedatacloud", agentDir });
 }
@@ -170,7 +189,9 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
       capabilities: { generate: { maxCount: id === "nano-banana" ? 4 : id === "gpt-image" ? 10 : id === "qwen-image" ? 6 : 1, supportsSize: !!endpoint.properties.size, supportsAspectRatio: !!endpoint.properties.aspect_ratio || id === "flux", supportsResolution: !!endpoint.properties.resolution || id === "seedream" }, edit: { enabled: !!edit, maxInputImages, ...(id === "gpt-image" ? {maxInputImagesByModel: { "dall-e-2": 0, "dall-e-3": 0 }} : {}), ...(id === "seedream" ? {maxInputImagesByModel: { "doubao-seedream-5-0-lite-260128": 14, "doubao-seedream-5-0-pro-260628": 10 }} : {}) }, ...(id === "nano-banana" ? { geometry: { aspectRatios: endpoint.properties.aspect_ratio.enum as string[], resolutions: ["1K", "2K", "4K"] } } : {}) },
       async generateImage(req) {
         const mapped = mapImageRequest(id, req);
-        const result = await new ServiceClient(await resolveKey(id, req.cfg)).complete(service, mapped.tool, mapped.params, req.timeoutMs ?? 600_000);
+        const fetchFn = id === "gpt-image" && req.model.startsWith("nano-banana") && req.inputImages?.length
+          ? gptImageNanoEditFetch : fetch;
+        const result = await new ServiceClient(await resolveKey(id, req.cfg), fetchFn).complete(service, mapped.tool, mapped.params, req.timeoutMs ?? 600_000);
         if (!result.media_urls.length) throw new Error(`No image output in completed task ${result.task_id}.`);
         let images: Array<{buffer: Buffer; mimeType: string}>;
         try { images = await Promise.all(result.media_urls.map(url => downloadAsset(url, "image"))); }
@@ -178,6 +199,7 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
         return { images, model: req.model, metadata: { status: result.status, taskId: result.task_id, traceId: result.trace_id } };
       },
     };
+    if (id === "gpt-image") configureGptImageCapabilities(provider);
     api.registerImageGenerationProvider(provider);
     catalog(api, provider.id, "image_generation", models, service.label, provider.capabilities, options.authEnvVars);
   }
