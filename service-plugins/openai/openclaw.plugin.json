@@ -1,0 +1,1790 @@
+{
+  "id": "ace-openai",
+  "name": "OpenAI by Ace Data Cloud",
+  "description": "OpenAI by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-openai"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-openai",
+        "envVars": [
+          "ACEDATA_OPENAI_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-openai",
+      "method": "api-key",
+      "choiceId": "ace-openai-api-key",
+      "choiceLabel": "OpenAI by Ace Data Cloud",
+      "groupId": "ace-openai",
+      "groupLabel": "OpenAI by Ace Data Cloud",
+      "groupHint": "OpenAI text inference",
+      "onboardingScopes": [
+        "text-inference"
+      ],
+      "optionKey": "openaiAceApiKey",
+      "cliFlag": "--openai-ace-api-key",
+      "cliOption": "--openai-ace-api-key <key>",
+      "cliDescription": "OpenAI Ace Data Cloud API key"
+    }
+  ],
+  "modelIdNormalization": {
+    "providers": {
+      "ace-openai": {
+        "stripPrefixes": [
+          "ace-openai/"
+        ]
+      }
+    }
+  },
+  "providerRequest": {
+    "providers": {
+      "ace-openai": {
+        "family": "openai-compatible"
+      }
+    }
+  },
+  "contracts": {
+    "tools": []
+  },
+  "modelCatalog": {
+    "providers": {
+      "ace-openai": {
+        "baseUrl": "https://api.acedata.cloud/openai",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gpt-4",
+            "name": "gpt-4 (API alias)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 8192,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 11.037985875,
+              "output": 22.07597175,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4.1",
+            "name": "GPT-4.1",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1047576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.735865725,
+              "output": 2.9434629,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4.1-mini",
+            "name": "GPT-4.1 mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1047576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.147173075,
+              "output": 0.58869265,
+              "cacheRead": 0.036793225,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4.1-nano",
+            "name": "GPT-4.1 nano",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1047576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.036793225,
+              "output": 0.147173075,
+              "cacheRead": 0.00919835,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4o",
+            "name": "gpt-4o (API alias)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 0.9198322,
+              "output": 3.679328625,
+              "cacheRead": 0.4599161,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4o-mini",
+            "name": "GPT-4o mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 16384,
+            "cost": {
+              "input": 0.055189925,
+              "output": 0.2207597,
+              "cacheRead": 0.02759505,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-5",
+            "name": "GPT-5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.4599161,
+              "output": 3.679328625,
+              "cacheRead": 0.045991575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "minimal": "minimal",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "minimal"
+            }
+          },
+          {
+            "id": "gpt-5-mini",
+            "name": "GPT-5 Mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.09198315,
+              "output": 0.735865725,
+              "cacheRead": 0.00919835,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gpt-5-nano",
+            "name": "GPT-5 Nano",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.0183967,
+              "output": 0.147173075,
+              "cacheRead": 0.0018396,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "minimal": "minimal",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "minimal"
+            }
+          },
+          {
+            "id": "gpt-5-pro",
+            "name": "GPT-5 Pro",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 272000,
+            "cost": {
+              "input": 5.51899285,
+              "output": 44.1519435,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "high"
+              ]
+            },
+            "thinkingLevelMap": {
+              "high": "high",
+              "off": "high"
+            }
+          },
+          {
+            "id": "gpt-5.1",
+            "name": "GPT-5.1",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.4599161,
+              "output": 3.679328625,
+              "cacheRead": 0.045991575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            }
+          },
+          {
+            "id": "gpt-5.2",
+            "name": "GPT-5.2",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.643882575,
+              "output": 5.151060075,
+              "cacheRead": 0.064388275,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh"
+            }
+          },
+          {
+            "id": "gpt-5.4",
+            "name": "GPT-5.4",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.9198322,
+              "output": 5.51899285,
+              "cacheRead": 0.09198315,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh"
+            }
+          },
+          {
+            "id": "gpt-5.4-mini",
+            "name": "GPT-5.4 mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.275949625,
+              "output": 1.655697925,
+              "cacheRead": 0.02759505,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh"
+            }
+          },
+          {
+            "id": "gpt-5.4-nano",
+            "name": "GPT-5.4 nano",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 400000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.073586625,
+              "output": 0.4599161,
+              "cacheRead": 0.007358575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh"
+            }
+          },
+          {
+            "id": "gpt-5.4-pro",
+            "name": "GPT-5.4 Pro",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 11.037985875,
+              "output": 66.22791525,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "medium",
+                "high",
+                "xhigh"
+              ]
+            },
+            "thinkingLevelMap": {
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "off": "medium"
+            }
+          },
+          {
+            "id": "gpt-5.5",
+            "name": "GPT-5.5",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.839664225,
+              "output": 11.037985875,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh"
+            }
+          },
+          {
+            "id": "gpt-5.5-pro",
+            "name": "GPT-5.5 Pro",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 11.037985875,
+              "output": 66.22791525,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "medium",
+                "high",
+                "xhigh"
+              ]
+            },
+            "thinkingLevelMap": {
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "off": "medium"
+            }
+          },
+          {
+            "id": "gpt-5.6-luna",
+            "name": "GPT-5.6 Luna",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.073586625,
+              "output": 0.4415194,
+              "cacheRead": 0.007358575,
+              "cacheWrite": 0.09198315
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          {
+            "id": "gpt-5.6-sol",
+            "name": "GPT-5.6 Sol",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 1.47173145,
+              "output": 7.35865725,
+              "cacheRead": 0.147173075,
+              "cacheWrite": 1.839664225,
+              "tieredPricing": [
+                {
+                  "input": 1.47173145,
+                  "output": 7.35865725,
+                  "cacheRead": 0.147173075,
+                  "cacheWrite": 1.839664225,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 2.9434629,
+                  "output": 11.037985875,
+                  "cacheRead": 0.294346325,
+                  "cacheWrite": 3.679328625,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          {
+            "id": "gpt-5.6-sol-fast",
+            "name": "GPT-5.6 Sol Fast",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 2.9434629,
+              "output": 14.7173145,
+              "cacheRead": 0.294346325,
+              "cacheWrite": 3.679328625,
+              "tieredPricing": [
+                {
+                  "input": 2.9434629,
+                  "output": 14.7173145,
+                  "cacheRead": 0.294346325,
+                  "cacheWrite": 3.679328625,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 5.8869258,
+                  "output": 22.07597175,
+                  "cacheRead": 0.58869265,
+                  "cacheWrite": 7.35865725,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          {
+            "id": "gpt-5.6-terra",
+            "name": "GPT-5.6 Terra",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 4.41519435,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0.9198322
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          {
+            "id": "gpt-6-astra",
+            "name": "GPT-6 Astra",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 3.679328625,
+              "output": 18.396643125,
+              "cacheRead": 0.367932775,
+              "cacheWrite": 4.599160825,
+              "tieredPricing": [
+                {
+                  "input": 3.679328625,
+                  "output": 18.396643125,
+                  "cacheRead": 0.367932775,
+                  "cacheWrite": 4.599160825,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 7.35865725,
+                  "output": 27.5949646,
+                  "cacheRead": 0.735865725,
+                  "cacheWrite": 9.198321475,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gpt-6-luna",
+            "name": "GPT-6 Luna",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.036793225,
+              "output": 0.183966475,
+              "cacheRead": 0.003679375,
+              "cacheWrite": 0.045991575,
+              "tieredPricing": [
+                {
+                  "input": 0.036793225,
+                  "output": 0.183966475,
+                  "cacheRead": 0.003679375,
+                  "cacheWrite": 0.045991575,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 0.073586625,
+                  "output": 0.275949625,
+                  "cacheRead": 0.007358575,
+                  "cacheWrite": 0.09198315,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          {
+            "id": "gpt-6-sol",
+            "name": "GPT-6 Sol",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 3.679328625,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0.9198322,
+              "tieredPricing": [
+                {
+                  "input": 0.735865725,
+                  "output": 3.679328625,
+                  "cacheRead": 0.073586625,
+                  "cacheWrite": 0.9198322,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 1.47173145,
+                  "output": 5.51899285,
+                  "cacheRead": 0.147173075,
+                  "cacheWrite": 1.839664225,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max"
+            }
+          },
+          {
+            "id": "gpt-6.1-sol",
+            "name": "GPT-6.1 Sol",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 3.679328625,
+              "cacheRead": 0.036793225,
+              "cacheWrite": 0.9198322,
+              "tieredPricing": [
+                {
+                  "input": 0.735865725,
+                  "output": 3.679328625,
+                  "cacheRead": 0.036793225,
+                  "cacheWrite": 0.9198322,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 1.47173145,
+                  "output": 5.51899285,
+                  "cacheRead": 0.073586625,
+                  "cacheWrite": 1.839664225,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gpt-6.2-astra",
+            "name": "GPT-6.2 Astra",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 2.9434629,
+              "output": 14.7173145,
+              "cacheRead": 0.147173075,
+              "cacheWrite": 3.679328625,
+              "tieredPricing": [
+                {
+                  "input": 2.9434629,
+                  "output": 14.7173145,
+                  "cacheRead": 0.147173075,
+                  "cacheWrite": 3.679328625,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 5.8869258,
+                  "output": 22.07597175,
+                  "cacheRead": 0.294346325,
+                  "cacheWrite": 7.35865725,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gpt-6.2-sol",
+            "name": "GPT-6.2 Sol",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 3.679328625,
+              "cacheRead": 0.036793225,
+              "cacheWrite": 0.9198322,
+              "tieredPricing": [
+                {
+                  "input": 0.735865725,
+                  "output": 3.679328625,
+                  "cacheRead": 0.036793225,
+                  "cacheWrite": 0.9198322,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 1.47173145,
+                  "output": 5.51899285,
+                  "cacheRead": 0.073586625,
+                  "cacheWrite": 1.839664225,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gpt-6.1-terra",
+            "name": "GPT-6.1 Terra",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1050000,
+            "maxTokens": 128000,
+            "cost": {
+              "input": 0.367932775,
+              "output": 1.839664225,
+              "cacheRead": 0.0183967,
+              "cacheWrite": 0.4599161,
+              "tieredPricing": [
+                {
+                  "input": 0.367932775,
+                  "output": 1.839664225,
+                  "cacheRead": 0.0183967,
+                  "cacheWrite": 0.4599161,
+                  "range": [
+                    0,
+                    272001
+                  ]
+                },
+                {
+                  "input": 0.735865725,
+                  "output": 2.759496425,
+                  "cacheRead": 0.036793225,
+                  "cacheWrite": 0.9198322,
+                  "range": [
+                    272001
+                  ]
+                }
+              ]
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": "xhigh",
+              "max": "max",
+              "off": "none"
+            }
+          },
+          {
+            "id": "gpt-5.5:free",
+            "name": "gpt-5.5:free (free API tier)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-5:free",
+            "name": "gpt-5:free (free API tier)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4.1:free",
+            "name": "gpt-4.1:free (free API tier)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4o:free",
+            "name": "gpt-4o:free (free API tier)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-4o-mini:free",
+            "name": "gpt-4o-mini:free (free API tier)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gpt-oss:free",
+            "name": "gpt-oss:free (free API tier)",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "o1",
+            "name": "o1",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 100000,
+            "cost": {
+              "input": 5.51899285,
+              "output": 22.07597175,
+              "cacheRead": 2.759496425,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "o1-mini",
+            "name": "o1-mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 1.1037985,
+              "output": 4.41519435,
+              "cacheRead": 0.55189925,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": false,
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {}
+          },
+          {
+            "id": "o1-pro",
+            "name": "o1-pro",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 100000,
+            "cost": {
+              "input": 55.189929375,
+              "output": 220.759717325,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "o3",
+            "name": "o3",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 100000,
+            "cost": {
+              "input": 0.735865725,
+              "output": 2.9434629,
+              "cacheRead": 0.183966475,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "o3-mini",
+            "name": "o3-mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 100000,
+            "cost": {
+              "input": 0.404726175,
+              "output": 1.618904525,
+              "cacheRead": 0.202363,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "o3-pro",
+            "name": "o3-pro",
+            "api": "openai-responses",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 100000,
+            "cost": {
+              "input": 7.35865725,
+              "output": 29.434629,
+              "cacheRead": 1.839664225,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "o4-mini",
+            "name": "o4-mini",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/openai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 100000,
+            "cost": {
+              "input": 0.404726175,
+              "output": 1.618904525,
+              "cacheRead": 0.1011815,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "toolMetadata": {},
+  "skills": [
+    "./skills"
+  ]
+}

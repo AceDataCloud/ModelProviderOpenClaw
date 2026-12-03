@@ -19,7 +19,9 @@ import { renderGlmDocs } from "./glm-plugin-readme.mjs";
 import { renderKimiDocs } from "./kimi-plugin-readme.mjs";
 import { renderDeepseekDocs } from "./deepseek-plugin-readme.mjs";
 import { renderClaudeDocs } from "./claude-plugin-readme.mjs";
+import { renderOpenAIDocs } from "./openai-plugin-readme.mjs";
 import { projectClaudeModel } from "../src/chat/claude-catalog.ts";
+import { projectOpenAIModel } from "../src/chat/openai-catalog.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "service-plugins");
 const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
@@ -53,6 +55,7 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
   if (!isText && !isSearch && (!isTools || def.model !== undefined) && def.service !== "midjourney" && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
   const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => {
     if (def.service === "claude") return projectClaudeModel(model);
+    if (def.service === "openai") return projectOpenAIModel(model);
     if (!def.modelOverrides) return model;
     const { thinkingLevelMap, ...base } = model;
     return { ...base, ...def.modelOverrides, compat: { ...def.modelOverrides.compat, supportsTools: def.toolModelIds.includes(model.id) } };
@@ -105,10 +108,12 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
   if (!process.argv.includes("--docs-only")) {
   if (isText) {
     cpSync(join(root, "dist/src/chat"), join(out, "dist/src/chat"), { recursive: true });
-    // Keep an unrelated Claude-only projection out of immutable sibling packages.
-    if (def.service !== "claude") for (const file of ["claude-catalog.js", "claude-catalog.d.ts"]) {
-      const path = join(out, "dist/src/chat", file);
-      if (existsSync(path)) unlinkSync(path);
+    // Keep service-only projections out of immutable sibling packages.
+    for (const [owner, module] of [["claude", "claude-catalog"], ["openai", "openai-catalog"]]) {
+      if (def.service !== owner) for (const suffix of [".js", ".d.ts"]) {
+        const path = join(out, "dist/src/chat", module + suffix);
+        if (existsSync(path)) unlinkSync(path);
+      }
     }
     cpSync(join(root, "dist/src/constants.js"), join(out, "dist/src/constants.js"));
     mkdirSync(join(out, "dist/src/service-plugins"), { recursive: true });
@@ -221,7 +226,7 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
     continue;
   }
   if (isText) {
-    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : def.service === "claude" ? renderClaudeDocs : renderGlmDocs;
+    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : def.service === "claude" ? renderClaudeDocs : def.service === "openai" ? renderOpenAIDocs : renderGlmDocs;
     const { english, chinese, skill } = renderDocs({ def, app, pricing, listing, models: textModels });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);
