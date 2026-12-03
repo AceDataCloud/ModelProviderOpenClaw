@@ -21,6 +21,7 @@ import { renderDeepseekDocs } from "./deepseek-plugin-readme.mjs";
 import { renderClaudeDocs } from "./claude-plugin-readme.mjs";
 import { renderOpenAIDocs } from "./openai-plugin-readme.mjs";
 import { renderGeminiDocs } from "./gemini-plugin-readme.mjs";
+import { renderMaestroDocs } from "./maestro-plugin-readme.mjs";
 import { projectClaudeModel } from "../src/chat/claude-catalog.ts";
 import { projectOpenAIModel } from "../src/chat/openai-catalog.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -53,7 +54,7 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
   const toolNames = endpointNames.map(name => `ace_service_${name}`);
   const operation = contract.endpoints[def.action];
   const modelOptions = operation?.properties?.model?.enum ?? operation?.parameters?.find(p => p.in === "header" && p.name === "model")?.schema?.enum;
-  if (!isText && !isSearch && (!isTools || def.model !== undefined) && def.service !== "midjourney" && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
+  if (!isText && !isSearch && (!isTools || def.model !== undefined) && !["midjourney", "maestro"].includes(def.service) && !modelOptions?.includes(def.model)) throw new Error(`Invalid default model ${def.model}`);
   const textModels = isText ? JSON.parse(readFileSync(join(root, "src/chat/model-catalog.json"), "utf8")).models.filter(model => def.modelIds ? def.modelIds.includes(model.id) : model.id.startsWith(`${def.service}-`)).map(({ source, ...model }) => {
     if (def.service === "claude") return projectClaudeModel(model);
     if (def.service === "openai") return projectOpenAIModel(model);
@@ -88,7 +89,7 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
     ...(isText && { modelCatalog: { providers: { [def.id]: { baseUrl: `https://api.acedata.cloud/${def.service}`, api: "openai-completions", models: textModels.map(({ reasoningEfforts, thinkingToggle, ...model }) => model) } } } }),
     ...(hasAuthProvider && def.kind !== "speech" && Object.fromEntries(nativeContracts.map(contract => [
       `${contract.slice(0, -1)}Metadata`,
-      { [def.id]: { ...metadata, ...(def.service === "seedance" ? { referenceAudioInputs: true } : {}) } },
+      { [def.id]: { ...metadata, ...(["seedance", "maestro"].includes(def.service) ? { referenceAudioInputs: true } : {}) } },
     ]))),
     configSchema: { type: "object", additionalProperties: false, properties: isText ? {} : { apiKey: { type: ["string", "object"] } } },
     ...(!isText && { configContracts: { secretInputs: { paths: [{ path: "apiKey", expected: "string", ownerKind: "capability" }] } },
@@ -224,6 +225,14 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
     write(join(out, "README_zh-CN.md"), chinese);
     write(join(out, `skills/${def.id}/SKILL.md`), skill);
     console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} tools`);
+    continue;
+  }
+  if (def.service === "maestro") {
+    const { english, chinese, skill } = renderMaestroDocs({ def, app, pricing, listing });
+    write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
+    write(join(out, "README_zh-CN.md"), chinese);
+    write(join(out, `skills/${def.id}/SKILL.md`), skill);
+    console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} optional tools`);
     continue;
   }
   if (isText) {

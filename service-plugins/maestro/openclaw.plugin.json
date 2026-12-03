@@ -1,0 +1,150 @@
+{
+  "id": "ace-maestro",
+  "name": "Maestro by Ace Data Cloud",
+  "description": "Maestro by Ace Data Cloud: native video generation and 3 optional service tools for OpenClaw.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-maestro"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-maestro",
+        "envVars": [
+          "ACEDATA_MAESTRO_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-maestro",
+      "method": "api-key",
+      "choiceId": "ace-maestro-api-key",
+      "choiceLabel": "Maestro by Ace Data Cloud",
+      "groupId": "ace-maestro",
+      "groupLabel": "Maestro by Ace Data Cloud",
+      "groupHint": "Maestro video",
+      "onboardingScopes": [],
+      "optionKey": "maestroAceApiKey",
+      "cliFlag": "--maestro-ace-api-key",
+      "cliOption": "--maestro-ace-api-key <key>",
+      "cliDescription": "Maestro Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "videoGenerationProviders": [
+      "ace-maestro"
+    ],
+    "tools": [
+      "ace_service_maestro_video",
+      "ace_service_maestro_task_retrieve",
+      "ace_service_maestro_task_list"
+    ]
+  },
+  "videoGenerationProviderMetadata": {
+    "ace-maestro": {
+      "authProviders": [
+        "ace-maestro"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-maestro.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "referenceAudioInputs": true
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Maestro",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_MAESTRO_API_KEY or the ace-maestro auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_maestro_video": {
+      "authProviders": [
+        "ace-maestro"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-maestro.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_maestro_task_retrieve": {
+      "authProviders": [
+        "ace-maestro"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-maestro.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_maestro_task_list": {
+      "authProviders": [
+        "ace-maestro"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-maestro.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

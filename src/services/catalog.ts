@@ -20,6 +20,7 @@ import shorturl from "./contracts/shorturl.json" with { type: "json" };
 import localization from "./contracts/localization.json" with { type: "json" };
 import webextrator from "./contracts/webextrator.json" with { type: "json" };
 import c16 from "./contracts/wan.json" with { type: "json" };
+import maestro from "./contracts/maestro.json" with { type: "json" };
 
 export type Schema = Record<string, unknown>;
 export type Endpoint = {
@@ -36,7 +37,7 @@ export type Service = {
   source: {repository: string; commit: string; path: string};
   endpoints: Record<string, Endpoint>;
 };
-export const SERVICES: readonly Service[] = [aceMusic, c0, c1, c2, c3, c4, c5, c6, localization, c7, c8, c9, c10, c11, c12, c13, shorturl, c14, tripo, c15, c16, webextrator] as unknown as Service[];
+export const SERVICES: readonly Service[] = [aceMusic, c0, c1, c2, c3, c4, c5, c6, localization, c7, c8, c9, c10, c11, c12, c13, shorturl, c14, tripo, c15, c16, webextrator, maestro] as unknown as Service[];
 export function serviceById(id: string): Service {
   const service = SERVICES.find(s => s.id === id);
   if (!service) throw new Error(`Unknown Ace Data Cloud service: ${id}`);
