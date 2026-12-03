@@ -1,5 +1,7 @@
 # WebExtrator by Ace Data Cloud · OpenClaw
 
+**任务安全验证完成前暂停发布；暂停期间不要手动发布此包。**
+
 渲染或提取用户授权的公开网页。WebExtrator API 处于 Beta。独立代码插件提供三个可选工具，可与 Ace 合集共存，不注册聊天 Provider。
 
 安装前在 [ClawHub](https://clawhub.ai/acedatacloud/plugins/webextrator-openclaw) 确认发布者为 **acedatacloud** 且已有公开版本：

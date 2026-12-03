@@ -26,7 +26,11 @@ export function inspectArtifact(path) {
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const directory = resolve(process.argv[2] ?? ".");
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
-  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "webextrator", "glm", "kimi", "deepseek", "claude"];
+  // Apply the current hold even when recovering artifacts from an older tag
+  // whose package metadata still describes WebExtrator as public.
+  const heldPackages = new Set(["@acedatacloud/webextrator-openclaw"]);
+  if (scope === "webextrator") throw new Error("WebExtrator release is on hold pending task-safety validation");
+  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude"];
   if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
   const standaloneOnly = standaloneScopes.includes(scope);
@@ -36,6 +40,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
     if (scope === "provider" || !entry.isDirectory() || (scope === "acemusic" && entry.name !== "acemusic")) continue;
     if (standaloneOnly && entry.name !== scope) continue;
     const metadata = JSON.parse(readFileSync(join(serviceRoot, entry.name, "package.json"), "utf8"));
+    if (heldPackages.has(metadata.name)) continue;
     if (metadata.private === true) privatePackages.add(metadata.name);
     else expected.add(metadata.name);
   }
@@ -48,6 +53,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*-([\d.]+)\.tgz$/.test(name)).sort()) {
     const artifact = inspectArtifact(join(directory, file));
     const { name } = artifact;
+    if (heldPackages.has(name)) continue;
     if (privatePackages.has(name)) {
       if (!artifact.private) throw new Error("Private release declaration differs from archive: " + name);
       continue;
