@@ -1,0 +1,652 @@
+{
+  "id": "ace-gemini",
+  "name": "Gemini by Ace Data Cloud",
+  "description": "Gemini by Ace Data Cloud: native text inference provider for OpenClaw.",
+  "categories": [
+    "models"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-gemini"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-gemini",
+        "envVars": [
+          "ACEDATA_GEMINI_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-gemini",
+      "method": "api-key",
+      "choiceId": "ace-gemini-api-key",
+      "choiceLabel": "Gemini by Ace Data Cloud",
+      "groupId": "ace-gemini",
+      "groupLabel": "Gemini by Ace Data Cloud",
+      "groupHint": "Gemini text inference",
+      "onboardingScopes": [
+        "text-inference"
+      ],
+      "optionKey": "geminiAceApiKey",
+      "cliFlag": "--gemini-ace-api-key",
+      "cliOption": "--gemini-ace-api-key <key>",
+      "cliDescription": "Gemini Ace Data Cloud API key"
+    }
+  ],
+  "modelIdNormalization": {
+    "providers": {
+      "ace-gemini": {
+        "stripPrefixes": [
+          "ace-gemini/"
+        ]
+      }
+    }
+  },
+  "providerRequest": {
+    "providers": {
+      "ace-gemini": {
+        "family": "openai-compatible"
+      }
+    }
+  },
+  "contracts": {
+    "tools": []
+  },
+  "modelCatalog": {
+    "providers": {
+      "ace-gemini": {
+        "baseUrl": "https://api.acedata.cloud/gemini",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gemini-2.5-flash",
+            "name": "Gemini 2.5 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.11037985,
+              "output": 0.9198322,
+              "cacheRead": 0.01103795,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-2.5-flash-lite",
+            "name": "Gemini 2.5 Flash Lite",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 0.036793225,
+              "output": 0.147173075,
+              "cacheRead": 0.003679375,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gemini-2.5-pro",
+            "name": "Gemini 2.5 Pro",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.4599161,
+              "output": 3.679328625,
+              "cacheRead": 0.045991575,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-3-flash-preview",
+            "name": "Gemini 3 Flash Preview",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.183966475,
+              "output": 1.1037985,
+              "cacheRead": 0.0183967,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "minimal": "minimal",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "minimal"
+            }
+          },
+          {
+            "id": "gemini-3.1-flash-lite",
+            "name": "Gemini 3.1 Flash Lite",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.09198315,
+              "output": 0.55189925,
+              "cacheRead": 0.00919835,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "minimal": "minimal",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "minimal"
+            }
+          },
+          {
+            "id": "gemini-3.1-pro-preview",
+            "name": "Gemini 3.1 Pro Preview",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.735865725,
+              "output": 4.41519435,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-3.5-flash",
+            "name": "Gemini 3.5 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.55189925,
+              "output": 3.311395675,
+              "cacheRead": 0.055189925,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "minimal": "minimal",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "minimal"
+            }
+          },
+          {
+            "id": "gemini-3.5-flash-lite",
+            "name": "Gemini 3.5 Flash Lite",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 0.11037985,
+              "output": 0.9198322,
+              "cacheRead": 0.01103795,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "thinkingFormat": "openai"
+            }
+          },
+          {
+            "id": "gemini-3.6-flash",
+            "name": "Gemini 3.6 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.275949625,
+              "output": 1.3797483,
+              "cacheRead": 0.02759505,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "minimal": "minimal",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "minimal"
+            }
+          },
+          {
+            "id": "gemini-3.7-flash",
+            "name": "Gemini 3.7 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.275949625,
+              "output": 1.3797483,
+              "cacheRead": 0.02759505,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-3.8-flash",
+            "name": "Gemini 3.8 Flash",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.275949625,
+              "output": 1.3797483,
+              "cacheRead": 0.02759505,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-4-neon",
+            "name": "Gemini 4 Neon",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 1.1037985,
+              "output": 5.51899285,
+              "cacheRead": 0.055189925,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-4-carbon",
+            "name": "Gemini 4 Carbon",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 1.47173145,
+              "output": 7.35865725,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-4-hydrogen",
+            "name": "Gemini 4 Hydrogen",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0.55189925,
+              "output": 2.759496425,
+              "cacheRead": 0.02759505,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
+            "id": "gemini-4-argon",
+            "name": "Gemini 4 Argon",
+            "api": "openai-completions",
+            "baseUrl": "https://api.acedata.cloud/gemini",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 1.47173145,
+              "output": 7.35865725,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportsUsageInStreaming": true,
+              "maxTokensField": "max_tokens",
+              "supportsTools": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "thinkingFormat": "openai"
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "toolMetadata": {},
+  "skills": [
+    "./skills"
+  ]
+}

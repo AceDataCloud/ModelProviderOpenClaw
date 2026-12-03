@@ -20,6 +20,7 @@ import { renderKimiDocs } from "./kimi-plugin-readme.mjs";
 import { renderDeepseekDocs } from "./deepseek-plugin-readme.mjs";
 import { renderClaudeDocs } from "./claude-plugin-readme.mjs";
 import { renderOpenAIDocs } from "./openai-plugin-readme.mjs";
+import { renderGeminiDocs } from "./gemini-plugin-readme.mjs";
 import { projectClaudeModel } from "../src/chat/claude-catalog.ts";
 import { projectOpenAIModel } from "../src/chat/openai-catalog.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -226,7 +227,7 @@ for (const def of PACKAGE_SERVICE_PLUGINS) {
     continue;
   }
   if (isText) {
-    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : def.service === "claude" ? renderClaudeDocs : def.service === "openai" ? renderOpenAIDocs : renderGlmDocs;
+    const renderDocs = def.service === "kimi" ? renderKimiDocs : def.service === "deepseek" ? renderDeepseekDocs : def.service === "claude" ? renderClaudeDocs : def.service === "openai" ? renderOpenAIDocs : def.service === "gemini" ? renderGeminiDocs : renderGlmDocs;
     const { english, chinese, skill } = renderDocs({ def, app, pricing, listing, models: textModels });
     write(join(out, "README.md"), english + "\n## 中文指南\n\n" + chinese);
     write(join(out, "README_zh-CN.md"), chinese);

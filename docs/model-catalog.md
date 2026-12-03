@@ -1,6 +1,6 @@
 # Supported model catalog
 
-The current source catalog contains **109 model entries** across seven families, including six documented free-tier aliases and retained legacy entries. The published collection version may contain an earlier catalog. Membership is derived from the [Ace Data Cloud directory](https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat) and bound API contracts; models are not restricted to the subset used for smoke tests.
+The current source catalog contains **112 model entries** across seven families, including six documented free-tier aliases and retained legacy entries. The published collection version may contain an earlier catalog. Membership is derived from the [Ace Data Cloud directory](https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat) and bound API contracts; models are not restricted to the subset used for smoke tests.
 
 Each request preserves the selected public model ID. The plugin does not add fallback or substitute models. Unknown IDs are not assigned invented capabilities. Four excluded chat-classified products (`gpt-4o-all`, `gpt-4o-image`, `gpt-5-all`, `gpt-5.1-all`) have image-generation or mixed-product behavior and per-request pricing, not this token-priced text-inference contract. Runtime discovery also contains embeddings, image models and retired entries; those do not become chat models.
 
@@ -8,13 +8,13 @@ Each request preserves the selected public model ID. The plugin does not add fal
 
 | Protocol         | Models | Routing                                                            |
 | ---------------- | -----: | ------------------------------------------------------------------ |
-| Chat Completions |     98 | `/openai`, `/v1`, `/gemini`, `/grok`, `/deepseek`, `/kimi`, `/glm` |
+| Chat Completions |    101 | `/openai`, `/v1`, `/gemini`, `/grok`, `/deepseek`, `/kimi`, `/glm` |
 | Responses        |      8 | `/openai/responses`                                                |
 | Messages         |      3 | `/v1/messages`, with explicit Bearer authentication                |
 
 Input and reasoning metadata are model-specific. Image input is advertised only when both the model definition and the current public Ace Data Cloud catalog support it. Native PDF/audio/video input is not copied onto Chat Completions models. Reasoning levels and toggles use the selected host protocol; toggle-only hosts do not receive an unsupported `reasoning_effort`.
 
-Context/output limits use the reviewed public model definitions from [Models.dev](https://github.com/anomalyco/models.dev/tree/dev/models). The four public API aliases `gpt-4`, `gpt-4o`, `gemini-2.5-flash-lite`, and `gemini-3.5-flash-lite` use conservative plugin budgets, and do not claim a specific canonical checkpoint. Account access, service limits, and upstream availability may impose additional limits.
+Context/output limits use the reviewed public model definitions from [Models.dev](https://github.com/anomalyco/models.dev/tree/dev/models). The entries `gpt-4`, `gpt-4o`, `gemini-2.5-flash-lite`, and `gemini-3.5-flash-lite` use conservative plugin budgets. Native model capacities do not by themselves establish the limits of this host and route. Account access, service limits, and upstream availability may impose additional limits.
 
 ## Model list
 
@@ -66,6 +66,9 @@ Context/output limits use the reviewed public model definitions from [Models.dev
 | `gemini-3.7-flash` | openai-completions | yes | low, medium, high |
 | `gemini-3.8-flash` | openai-completions | yes | low, medium, high |
 | `gemini-4-neon` | openai-completions | yes | low, medium, high |
+| `gemini-4-carbon` | openai-completions | yes | low, medium, high |
+| `gemini-4-hydrogen` | openai-completions | yes | low, medium, high |
+| `gemini-4-argon` | openai-completions | yes | low, medium, high |
 | `glm-3-turbo` | openai-completions | no | — |
 | `glm-4.5` | openai-completions | no | on/off |
 | `glm-4.5v` | openai-completions | yes | on/off |
