@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } fro
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { basename, join, resolve } from "node:path";
-import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.ts";
+import { PACKAGE_SERVICE_PLUGINS } from "./package-definitions.mjs";
 
 export function registryDecision(result, integrity, spec = "artifact") {
   let value;
@@ -18,7 +18,7 @@ export function registryDecision(result, integrity, spec = "artifact") {
 }
 export function inspectArtifact(path) {
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" }));
-  const allowed = new Set(["@acedatacloud/openclaw-provider", ...SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
+  const allowed = new Set(["@acedatacloud/openclaw-provider", ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
   if (!allowed.has(pkg.name) || !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version)) throw new Error("Unexpected release artifact identity");
   if (basename(path) !== `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`) throw new Error("Artifact filename differs from packed metadata");
   return { name: pkg.name, version: pkg.version, ...(pkg.private === true && { private: true }), integrity: `sha512-${createHash("sha512").update(readFileSync(path)).digest("base64")}` };
@@ -26,7 +26,7 @@ export function inspectArtifact(path) {
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const directory = resolve(process.argv[2] ?? ".");
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
-  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "webextrator", "glm", "kimi", "deepseek"];
+  const standaloneScopes = ["qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "webextrator", "glm", "kimi", "deepseek", "claude"];
   if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
   const standaloneOnly = standaloneScopes.includes(scope);
@@ -40,7 +40,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
     else expected.add(metadata.name);
   }
   if (scope === "acemusic" && !expected.has("@acedatacloud/acemusic-openclaw")) throw new Error("This release has no ACE Music package");
-  if (standaloneOnly && !expected.has(SERVICE_PLUGINS.find(plugin => plugin.service === scope)?.packageName)) {
+  if (standaloneOnly && !expected.has(PACKAGE_SERVICE_PLUGINS.find(plugin => plugin.service === scope)?.packageName)) {
     throw new Error(`This release has no public ${scope} package`);
   }
   const files = [];
