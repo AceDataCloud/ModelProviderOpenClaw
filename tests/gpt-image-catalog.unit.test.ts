@@ -5,6 +5,7 @@ import { mapImageRequest, operationModels } from "../src/services/media.js";
 import { prepare } from "../src/services/client.js";
 import { toolSchema } from "../src/services/tools.js";
 import plugin from "../src/service-plugins/gpt-image.js";
+import collection from "../index.js";
 
 const observed = JSON.parse(readFileSync(new URL("./fixtures/gpt-image-public-models.json", import.meta.url), "utf8"));
 const added = [
@@ -56,6 +57,24 @@ describe("GPT Image public model coverage", () => {
     expect(capabilities.output.qualitiesByModel["nano-banana-2.1"]).toEqual([]);
   });
 
+  it("declares the same GPT Image capabilities for the all-services provider", () => {
+    const providers: any[] = [];
+    const catalogs: any[] = [];
+    const api = new Proxy({
+      registerImageGenerationProvider: (provider: any) => providers.push(provider),
+      registerModelCatalogProvider: (catalog: any) => catalogs.push(catalog),
+    }, { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
+    collection.register!(api);
+    const provider = providers.find(p => p.id === "acedatacloud-gpt-image");
+    expect(provider.models).toEqual(observed.generate);
+    expect(provider.capabilities.edit).toMatchObject({ enabled: true, supportsSize: true, maxCount: 10, maxInputImages: 16 });
+    expect(provider.capabilities.output.qualitiesByModel["gpt-image-2.6-flare:reverse"]).toContain("xhigh");
+    expect(provider.capabilities.output.formatsByModel["nano-banana-2.1"]).toEqual([]);
+    expect(provider.capabilities.output.backgroundsByModel["nano-banana-2.1"]).toEqual([]);
+    const nativeCatalog = catalogs.find(c => c.provider === provider.id).staticCatalog();
+    expect(nativeCatalog.find((item: any) => item.model === "gpt-image-2.6-flare").capabilities).toEqual(provider.capabilities);
+  });
+
   it.each(["gpt_image_generate_image", "gpt_image_edit_image"])("keeps current 2.6 controls on %s and rejects invalid combinations", operation => {
     const service = serviceById("gpt-image");
     const edit = operation === "gpt_image_edit_image";
@@ -98,5 +117,42 @@ describe("GPT Image public model coverage", () => {
       expect(uploaded.type).toBe("image/png");
       expect(Buffer.from(await uploaded.arrayBuffer())).toEqual(image.buffer);
     } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("uploads collection Nano Banana edit bytes as files without dropping request options", async () => {
+    const image = { buffer: Buffer.from("fixture image"), mimeType: "image/png" };
+    const providers: any[] = [];
+    const api = new Proxy({ registerImageGenerationProvider: (provider: any) => providers.push(provider) },
+      { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
+    collection.register!(api);
+    const provider = providers.find(p => p.id === "acedatacloud-gpt-image");
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ error: "fixture" }, { status: 400 }));
+    vi.stubGlobal("fetch", fetchFn);
+    try {
+      await expect(provider.generateImage({ provider: "acedatacloud-gpt-image", model: "nano-banana-2.1", prompt: "fixture", count: 2, size: "1536x1024", inputImages: [image], cfg: { plugins: { entries: { acedatacloud: { config: { serviceCredentials: { "gpt-image": { apiKey: "fixture-key" } } } } } } } })).rejects.toThrow("HTTP 400");
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+      const [, init] = fetchFn.mock.calls[0];
+      expect(init.redirect).toBe("error");
+      expect(init.headers.get("content-type")).toBeNull();
+      expect(init.headers.get("authorization")).toBe("Bearer fixture-key");
+      expect(init.body).toBeInstanceOf(FormData);
+      expect(Object.fromEntries([...init.body.entries()].filter(([name]) => name !== "image"))).toMatchObject({ model: "nano-banana-2.1", prompt: "fixture", n: "2", size: "1536x1024", async: "true" });
+      expect(Buffer.from(await (init.body.get("image") as File).arrayBuffer())).toEqual(image.buffer);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("keeps explicit collection credentials ahead of environment keys", async () => {
+    const providers: any[] = [];
+    const api = new Proxy({ registerImageGenerationProvider: (provider: any) => providers.push(provider) },
+      { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
+    collection.register!(api);
+    const provider = providers.find(p => p.id === "acedatacloud-gpt-image");
+    const fetchFn = vi.fn().mockResolvedValue(Response.json({ error: "fixture" }, { status: 400 }));
+    vi.stubGlobal("fetch", fetchFn);
+    vi.stubEnv("ACEDATA_API_KEY", "different-environment-key");
+    try {
+      await expect(provider.generateImage({ provider: "acedatacloud-gpt-image", model: "nano-banana-2.1", prompt: "fixture", inputImages: [{ buffer: Buffer.from("image"), mimeType: "image/png" }], cfg: { plugins: { entries: { acedatacloud: { config: { serviceCredentials: { "gpt-image": { apiKey: "fixture-key" } } } } } } } })).rejects.toThrow("HTTP 400");
+      expect(fetchFn.mock.calls[0][1].headers.get("authorization")).toBe("Bearer fixture-key");
+    } finally { vi.unstubAllEnvs(); vi.unstubAllGlobals(); }
   });
 });
