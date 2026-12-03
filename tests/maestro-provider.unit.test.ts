@@ -93,4 +93,22 @@ describe("Maestro standalone contract", () => {
     expect(result.metadata.taskId).toBe(id);
     expect(mocked).toHaveBeenCalledTimes(2);
   });
+
+  it("lists only sanitized task results with the documented history action", async () => {
+    const tools: any[] = [];
+    const api = { registerProvider: vi.fn(), registerVideoGenerationProvider: vi.fn(), registerModelCatalogProvider: vi.fn(), registerTool: (factory: any, meta: any) => tools.push({ factory, meta }), runtime: { modelAuth: { resolveApiKeyForProvider: vi.fn() } } } as unknown as OpenClawPluginApi;
+    maestro.register!(api);
+    vi.stubEnv("ACEDATA_MAESTRO_API_KEY", "fixture-key");
+    const mocked = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toEqual({ action: "retrieve_batch", limit: 2 });
+      return json({ count: 1, items: [{ ...success, request: { prompt: "private prompt" }, user_id: "private user", agent: { details: "private" } }] });
+    });
+    vi.stubGlobal("fetch", mocked);
+    const list = tools.find((x) => x.meta.name === "ace_service_maestro_task_list").factory({ config: {} });
+    const result = await list.execute("fixture", { limit: 2 });
+    expect(result.details).toMatchObject({ count: 1, items: [{ task_id: id, status: "succeeded", media_urls: [output] }] });
+    expect(JSON.stringify(result)).not.toContain("private prompt");
+    expect(JSON.stringify(result)).not.toContain("private user");
+    expect(mocked).toHaveBeenCalledTimes(1);
+  });
 });
