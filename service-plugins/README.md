@@ -13,6 +13,7 @@ The code plugins below use separate install IDs from the instruction-only Skills
 | Short URL | Check [listing](https://clawhub.ai/acedatacloud/plugins/shorturl-openclaw) for published versions | — |
 | Localization | Check [listing](https://clawhub.ai/acedatacloud/plugins/localization-openclaw) for published versions | — |
 | WebExtrator | Check [listing](https://clawhub.ai/acedatacloud/plugins/webextrator-openclaw) for published versions | — |
+| Maestro | Check [listing](https://clawhub.ai/acedatacloud/plugins/maestro-openclaw) for published versions | — |
 | Gemini | Check [listing](https://clawhub.ai/acedatacloud/plugins/gemini-openclaw) for published versions | — |
 | GLM | Check [listing](https://clawhub.ai/acedatacloud/plugins/glm-openclaw) for published versions | — |
 | Kimi | Check [listing](https://clawhub.ai/acedatacloud/plugins/kimi-openclaw) for published versions | — |
@@ -33,6 +34,7 @@ Each package uses its service icon from the corresponding Ace Data Cloud integra
 - [Short URL](https://raw.githubusercontent.com/AceDataCloud/ShortURLDify/0af450d940a98fcc0d839d28dd885b8c89229b4e/_assets/icon.svg) (converted to PNG)
 - [Localization](https://raw.githubusercontent.com/AceDataCloud/LocalizationDify/aaa6d96bb2c5a895019657f0f08d53f7243badb0/_assets/icon.svg) (converted to PNG)
 - [WebExtrator](https://raw.githubusercontent.com/AceDataCloud/WebExtratorDify/fca7d26413fdfdfe0e3538cf28e3c69427555d6f/_assets/icon.png)
+- [Maestro](https://raw.githubusercontent.com/AceDataCloud/MaestroFastGPT/e22eff42d4913efcced45bdfb7c4046e680a400c/logo.png)
 - [Gemini](https://raw.githubusercontent.com/AceDataCloud/GeminiFastGPT/1fcb0178af6c64f4147fb9b1d26b536d302e9086/logo.png)
 - [GLM](https://raw.githubusercontent.com/AceDataCloud/GLMFastGPT/2685d8fbd82a2da69fef18e65ac53363772c65da/logo.png)
 - [Kimi](https://raw.githubusercontent.com/AceDataCloud/KimiFastGPT/becfe4efdb996eaea0ad61747dbce5150549988c/logo.png)

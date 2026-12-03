@@ -1,0 +1,7 @@
+{
+  "product": "Maestro",
+  "source": "https://github.com/AceDataCloud/MaestroFastGPT/blob/e22eff42d4913efcced45bdfb7c4046e680a400c/logo.png",
+  "catalog": "https://platform.acedata.cloud/api/v1/services/maestro/?lang=en",
+  "source_license": "Apache-2.0",
+  "sha256": "945bdb75f7c0f0aa9ef5f5d7b98378f7fbf8d01ea59b68221f8d7b486c332830"
+}

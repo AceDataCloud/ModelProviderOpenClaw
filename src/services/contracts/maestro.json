@@ -1,0 +1,578 @@
+{
+  "id": "maestro",
+  "label": "Maestro",
+  "standaloneOnly": true,
+  "source": {
+    "repository": "https://github.com/AceDataCloud/PlatformBackend",
+    "commit": "df8201be0917b7988dd7c39e25d6f7fa7169bb1e",
+    "path": "docs/development_maestro_videos.md"
+  },
+  "taskPath": "/maestro/tasks",
+  "endpoints": {
+    "maestro_video": {
+      "method": "POST",
+      "path": "/maestro/videos",
+      "operation": "generate",
+      "schema": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "langs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "zh-cn"
+            ],
+            "maxItems": 1,
+            "minItems": 1,
+            "description": "Exactly one output language per task. Defaults to zh-cn. The same per-second rate applies to every language."
+          },
+          "style": {
+            "type": "string",
+            "default": "auto",
+            "description": "Optional visual-style preset — expressed through typography, palette, motion, image treatment and pacing. Orthogonal to `scenario` (it does NOT change routing). `auto` (default) lets the director pick; every other value adopts a real named look: `cinematic` = dark film-noir (black + blood-red, Oswald); `glass` = Apple / iOS-26 frosted liquid glass; `luxury` = timeless near-black + indigo, huge whitespace; `swiss` = precise grid + electric blue + oversized numerals; `modern` = clean light SaaS; `editorial` = cream magazine + serif; `warm` = intimate cream + amber; `vibrant` = festive folk colour; `neon` = electric neon glow; `mono` = grayscale, type-led; `pastel` = soft candy pastels; `bold` = huge poster type; `industrial` = raw glitch + rust; `futuristic` = particle glow. A freeform string is also accepted as a soft hint."
+          },
+          "voice": {
+            "type": "string",
+            "anyOf": [
+              {
+                "enum": [
+                  "auto",
+                  "warm-female",
+                  "bright-female",
+                  "anchor-female",
+                  "clean-female",
+                  "calm-male",
+                  "deep-male",
+                  "documentary-male",
+                  "energetic-male",
+                  "storyteller-male"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{32}$"
+              }
+            ],
+            "default": "auto",
+            "description": "Optional narration voice — the **timbre** of the voiceover, independent of language. `auto` (default) lets the director pick a fitting voice. Every preset can speak the language selected in `langs`, so choose purely by character — `warm-female`, `bright-female`, `anchor-female`, `clean-female`, `calm-male`, `deep-male`, `documentary-male`, `energetic-male`, `storyteller-male`. Advanced: a raw 32-character `reference_id` is also accepted. For `drama` / `avatar` this sets the primary / narrator timbre; distinct characters may still get their own."
+          },
+          "action": {
+            "enum": [
+              "generate",
+              "remix",
+              "edit",
+              "extend"
+            ],
+            "type": "string",
+            "default": "generate",
+            "description": "Production action. generate creates a new video; remix/edit/extend require ref_task_id."
+          },
+          "aspect": {
+            "enum": [
+              "9:16",
+              "16:9",
+              "1:1"
+            ],
+            "type": "string",
+            "default": "9:16",
+            "description": "Required output aspect ratio. All videos render at 1080p/30fps."
+          },
+          "prompt": {
+            "type": "string",
+            "example": "用 20 秒讲清楚什么是向量数据库,适合零基础观众,结尾给一句记忆点",
+            "description": "Natural-language brief describing the video to produce (the topic, what to show, tone, audience). The agent decides the script, visuals, voiceover and edit."
+          },
+          "duration": {
+            "type": "integer",
+            "default": 30,
+            "maximum": 300,
+            "minimum": 5,
+            "description": "Target video length in seconds, from 5 to 300. Successful jobs are billed by actual delivered duration, never above the requested duration."
+          },
+          "scenario": {
+            "enum": [
+              "auto",
+              "narrated",
+              "captions",
+              "avatar",
+              "drama"
+            ],
+            "type": "string",
+            "default": "auto",
+            "description": "Production route: auto, narrated, captions, avatar, or drama. captions requires source video in file_urls; avatar requires a portrait. All routes use the same per-second rate."
+          },
+          "file_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "description": "Optional reference media (image / video / audio URLs) the agent can use — e.g. a product shot or logo to feature, footage to caption."
+          },
+          "ref_task_id": {
+            "type": "string",
+            "description": "Required when `action` is remix / edit / extend: the task_id of the previous video to start from."
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Optional. Fired with the result when the task reaches a terminal state (succeeded / failed)."
+          }
+        }
+      },
+      "properties": {
+        "langs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "zh-cn"
+          ],
+          "maxItems": 1,
+          "minItems": 1,
+          "description": "Exactly one output language per task. Defaults to zh-cn. The same per-second rate applies to every language."
+        },
+        "style": {
+          "type": "string",
+          "default": "auto",
+          "description": "Optional visual-style preset — expressed through typography, palette, motion, image treatment and pacing. Orthogonal to `scenario` (it does NOT change routing). `auto` (default) lets the director pick; every other value adopts a real named look: `cinematic` = dark film-noir (black + blood-red, Oswald); `glass` = Apple / iOS-26 frosted liquid glass; `luxury` = timeless near-black + indigo, huge whitespace; `swiss` = precise grid + electric blue + oversized numerals; `modern` = clean light SaaS; `editorial` = cream magazine + serif; `warm` = intimate cream + amber; `vibrant` = festive folk colour; `neon` = electric neon glow; `mono` = grayscale, type-led; `pastel` = soft candy pastels; `bold` = huge poster type; `industrial` = raw glitch + rust; `futuristic` = particle glow. A freeform string is also accepted as a soft hint."
+        },
+        "voice": {
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "auto",
+                "warm-female",
+                "bright-female",
+                "anchor-female",
+                "clean-female",
+                "calm-male",
+                "deep-male",
+                "documentary-male",
+                "energetic-male",
+                "storyteller-male"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{32}$"
+            }
+          ],
+          "default": "auto",
+          "description": "Optional narration voice — the **timbre** of the voiceover, independent of language. `auto` (default) lets the director pick a fitting voice. Every preset can speak the language selected in `langs`, so choose purely by character — `warm-female`, `bright-female`, `anchor-female`, `clean-female`, `calm-male`, `deep-male`, `documentary-male`, `energetic-male`, `storyteller-male`. Advanced: a raw 32-character `reference_id` is also accepted. For `drama` / `avatar` this sets the primary / narrator timbre; distinct characters may still get their own."
+        },
+        "action": {
+          "enum": [
+            "generate",
+            "remix",
+            "edit",
+            "extend"
+          ],
+          "type": "string",
+          "default": "generate",
+          "description": "Production action. generate creates a new video; remix/edit/extend require ref_task_id."
+        },
+        "aspect": {
+          "enum": [
+            "9:16",
+            "16:9",
+            "1:1"
+          ],
+          "type": "string",
+          "default": "9:16",
+          "description": "Required output aspect ratio. All videos render at 1080p/30fps."
+        },
+        "prompt": {
+          "type": "string",
+          "example": "用 20 秒讲清楚什么是向量数据库,适合零基础观众,结尾给一句记忆点",
+          "description": "Natural-language brief describing the video to produce (the topic, what to show, tone, audience). The agent decides the script, visuals, voiceover and edit."
+        },
+        "duration": {
+          "type": "integer",
+          "default": 30,
+          "maximum": 300,
+          "minimum": 5,
+          "description": "Target video length in seconds, from 5 to 300. Successful jobs are billed by actual delivered duration, never above the requested duration."
+        },
+        "scenario": {
+          "enum": [
+            "auto",
+            "narrated",
+            "captions",
+            "avatar",
+            "drama"
+          ],
+          "type": "string",
+          "default": "auto",
+          "description": "Production route: auto, narrated, captions, avatar, or drama. captions requires source video in file_urls; avatar requires a portrait. All routes use the same per-second rate."
+        },
+        "file_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "description": "Optional reference media (image / video / audio URLs) the agent can use — e.g. a product shot or logo to feature, footage to caption."
+        },
+        "ref_task_id": {
+          "type": "string",
+          "description": "Required when `action` is remix / edit / extend: the task_id of the previous video to start from."
+        },
+        "callback_url": {
+          "type": "string",
+          "description": "Optional. Fired with the result when the task reaches a terminal state (succeeded / failed)."
+        }
+      },
+      "parameters": [],
+      "defaults": {},
+      "fixed": {},
+      "allow_empty": [],
+      "query_actions": [],
+      "media_response": false,
+      "tool": {
+        "label": "Maestro video production",
+        "description": "Submit one Maestro video task. Preserve its task_id and retrieve the same task until terminal; creation may consume Credits.",
+        "input": [
+          {
+            "name": "langs",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "zh-cn"
+              ],
+              "maxItems": 1,
+              "minItems": 1,
+              "description": "Exactly one output language per task. Defaults to zh-cn. The same per-second rate applies to every language."
+            }
+          },
+          {
+            "name": "style",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "auto",
+              "description": "Optional visual-style preset — expressed through typography, palette, motion, image treatment and pacing. Orthogonal to `scenario` (it does NOT change routing). `auto` (default) lets the director pick; every other value adopts a real named look: `cinematic` = dark film-noir (black + blood-red, Oswald); `glass` = Apple / iOS-26 frosted liquid glass; `luxury` = timeless near-black + indigo, huge whitespace; `swiss` = precise grid + electric blue + oversized numerals; `modern` = clean light SaaS; `editorial` = cream magazine + serif; `warm` = intimate cream + amber; `vibrant` = festive folk colour; `neon` = electric neon glow; `mono` = grayscale, type-led; `pastel` = soft candy pastels; `bold` = huge poster type; `industrial` = raw glitch + rust; `futuristic` = particle glow. A freeform string is also accepted as a soft hint."
+            }
+          },
+          {
+            "name": "voice",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "auto",
+                    "warm-female",
+                    "bright-female",
+                    "anchor-female",
+                    "clean-female",
+                    "calm-male",
+                    "deep-male",
+                    "documentary-male",
+                    "energetic-male",
+                    "storyteller-male"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{32}$"
+                }
+              ],
+              "default": "auto",
+              "description": "Optional narration voice — the **timbre** of the voiceover, independent of language. `auto` (default) lets the director pick a fitting voice. Every preset can speak the language selected in `langs`, so choose purely by character — `warm-female`, `bright-female`, `anchor-female`, `clean-female`, `calm-male`, `deep-male`, `documentary-male`, `energetic-male`, `storyteller-male`. Advanced: a raw 32-character `reference_id` is also accepted. For `drama` / `avatar` this sets the primary / narrator timbre; distinct characters may still get their own."
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "schema": {
+              "enum": [
+                "generate",
+                "remix",
+                "edit",
+                "extend"
+              ],
+              "type": "string",
+              "default": "generate",
+              "description": "Production action. generate creates a new video; remix/edit/extend require ref_task_id."
+            }
+          },
+          {
+            "name": "aspect",
+            "required": false,
+            "schema": {
+              "enum": [
+                "9:16",
+                "16:9",
+                "1:1"
+              ],
+              "type": "string",
+              "default": "9:16",
+              "description": "Required output aspect ratio. All videos render at 1080p/30fps."
+            }
+          },
+          {
+            "name": "prompt",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "用 20 秒讲清楚什么是向量数据库,适合零基础观众,结尾给一句记忆点",
+              "description": "Natural-language brief describing the video to produce (the topic, what to show, tone, audience). The agent decides the script, visuals, voiceover and edit."
+            }
+          },
+          {
+            "name": "duration",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "maximum": 300,
+              "minimum": 5,
+              "description": "Target video length in seconds, from 5 to 300. Successful jobs are billed by actual delivered duration, never above the requested duration."
+            }
+          },
+          {
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "enum": [
+                "auto",
+                "narrated",
+                "captions",
+                "avatar",
+                "drama"
+              ],
+              "type": "string",
+              "default": "auto",
+              "description": "Production route: auto, narrated, captions, avatar, or drama. captions requires source video in file_urls; avatar requires a portrait. All routes use the same per-second rate."
+            }
+          },
+          {
+            "name": "file_urls",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 20,
+              "description": "Optional reference media (image / video / audio URLs) the agent can use — e.g. a product shot or logo to feature, footage to caption."
+            }
+          },
+          {
+            "name": "ref_task_id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Required when `action` is remix / edit / extend: the task_id of the previous video to start from."
+            }
+          }
+        ]
+      },
+      "asynchronous": true
+    },
+    "maestro_task_retrieve": {
+      "method": "POST",
+      "path": "/maestro/tasks",
+      "operation": "task",
+      "schema": {
+        "type": "object",
+        "title": "Query a single task",
+        "example": {
+          "id": "task-id",
+          "action": "retrieve"
+        },
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The task_id returned by POST /maestro/videos."
+          },
+          "action": {
+            "enum": [
+              "retrieve"
+            ],
+            "type": "string",
+            "default": "retrieve",
+            "description": "Fixed as `retrieve`; when omitted, it defaults to querying a single task."
+          }
+        }
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The task_id returned by POST /maestro/videos."
+        },
+        "action": {
+          "enum": [
+            "retrieve"
+          ],
+          "type": "string",
+          "default": "retrieve",
+          "description": "Fixed as `retrieve`; when omitted, it defaults to querying a single task."
+        }
+      },
+      "parameters": [],
+      "defaults": {},
+      "fixed": {
+        "action": "retrieve"
+      },
+      "allow_empty": [],
+      "query_actions": [],
+      "media_response": false,
+      "tool": {
+        "label": "Retrieve Maestro task",
+        "description": "Retrieve one existing Maestro task by its original ID.",
+        "input": [
+          {
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "wait_seconds",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 240,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "read_only": true
+    },
+    "maestro_task_list": {
+      "method": "POST",
+      "path": "/maestro/tasks",
+      "operation": "task_list",
+      "schema": {
+        "type": "object",
+        "title": "Query historical task list",
+        "example": {
+          "limit": 20,
+          "action": "retrieve_batch"
+        },
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Maximum number of tasks to return. Default is 20; valid range is 1–100."
+          },
+          "action": {
+            "enum": [
+              "retrieve_batch"
+            ],
+            "type": "string",
+            "description": "Fixed as `retrieve_batch`; returns the historical tasks of the currently logged-in executor."
+          },
+          "created_at_max": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Only return tasks whose creation time is strictly earlier than this Unix timestamp (in seconds). The boundary value is not included in the results."
+          },
+          "created_at_min": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Only return tasks whose creation time is strictly later than this Unix timestamp (in seconds). The boundary value is not included in the results."
+          }
+        }
+      },
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "description": "Maximum number of tasks to return. Default is 20; valid range is 1–100."
+        },
+        "action": {
+          "enum": [
+            "retrieve_batch"
+          ],
+          "type": "string",
+          "description": "Fixed as `retrieve_batch`; returns the historical tasks of the currently logged-in executor."
+        },
+        "created_at_max": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Only return tasks whose creation time is strictly earlier than this Unix timestamp (in seconds). The boundary value is not included in the results."
+        },
+        "created_at_min": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Only return tasks whose creation time is strictly later than this Unix timestamp (in seconds). The boundary value is not included in the results."
+        }
+      },
+      "parameters": [],
+      "defaults": {},
+      "fixed": {
+        "action": "retrieve_batch"
+      },
+      "allow_empty": [],
+      "query_actions": [],
+      "media_response": false,
+      "tool": {
+        "label": "List Maestro tasks",
+        "description": "List existing tasks visible to the current executor.",
+        "input": [
+          {
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of tasks to return. Default is 20; valid range is 1–100."
+            }
+          },
+          {
+            "name": "created_at_min",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Only return tasks whose creation time is strictly later than this Unix timestamp (in seconds). The boundary value is not included in the results."
+            }
+          },
+          {
+            "name": "created_at_max",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Only return tasks whose creation time is strictly earlier than this Unix timestamp (in seconds). The boundary value is not included in the results."
+            }
+          }
+        ]
+      },
+      "read_only": true
+    }
+  }
+}
