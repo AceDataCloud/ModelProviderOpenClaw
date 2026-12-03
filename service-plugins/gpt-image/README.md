@@ -70,6 +70,12 @@ Prompts/reference URLs go to https://api.acedata.cloud; billable operations cons
 
 [Source](https://github.com/AceDataCloud/OpenClawProvider) · [Pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [Issues](https://github.com/AceDataCloud/OpenClawProvider/issues)
 
+## Model coverage and billing
+
+The generation and edit tool schemas list 24 current API model IDs: `dall-e-2`, `dall-e-3`, `gpt-image-1`, `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2.5-flare`, `gpt-image-2.5-flare:reverse`, `gpt-image-2.5-flare:official`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst:reverse`, `gpt-image-2.5-sunburst:official`, `gpt-image-2:reverse`, `gpt-image-2:official`, `nano-banana`, `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-pro`, `gpt-image-2.6-flare`, `gpt-image-2.6-flare:reverse`, `gpt-image-2.6-flare:official`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-sunburst:reverse`, `gpt-image-2.6-sunburst:official`. Availability depends on the selected model and account; native editing does not enable DALL-E models. OpenClaw's native image controls support `xhigh` and `max` for the GPT Image 2.5/2.6 families. The optional generation and edit tools also expose GPT Image 2.6 composition complexity, GIF frame controls, and static-edit markup. OpenClaw's native image output choices are PNG, JPEG and WebP; use the optional tool for GIF.
+
+The API determines the charge. Some official variants settle against actual input/output token usage, while other variants use per-image rules. Check current prices and your usage record rather than treating an estimate as a fixed final charge.
+
 ## 中文完整指南
 
 # GPT Image by Ace Data Cloud：OpenClaw 完整接入指南
@@ -168,3 +174,9 @@ openclaw infer image generate --model ace-gpt-image/gpt-image-2 --prompt "A blue
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。
 
 [官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/gpt-image-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/OpenClawProvider/issues)
+
+## 型号覆盖与计费
+
+生成和编辑工具合同各列出 24 个当前 API 型号：`dall-e-2`, `dall-e-3`, `gpt-image-1`, `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2.5-flare`, `gpt-image-2.5-flare:reverse`, `gpt-image-2.5-flare:official`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst:reverse`, `gpt-image-2.5-sunburst:official`, `gpt-image-2:reverse`, `gpt-image-2:official`, `nano-banana`, `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-pro`, `gpt-image-2.6-flare`, `gpt-image-2.6-flare:reverse`, `gpt-image-2.6-flare:official`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-sunburst:reverse`, `gpt-image-2.6-sunburst:official`。实际可用性取决于型号和账户；原生编辑不启用 DALL-E 型号。OpenClaw 原生图片控件支持 GPT Image 2.5/2.6 的 `xhigh`、`max` 画质。可选生成和编辑工具还支持 GPT Image 2.6 的构图复杂度、GIF 帧数和时长，以及静态编辑的标注层。OpenClaw 原生图片输出选项为 PNG、JPEG 和 WebP；生成 GIF 请使用可选工具。
+
+具体费用由 API 决定。部分 official 型号按实际输入/输出 token 结算，其他型号按张计费；请以当前价格和用量记录为准，不把预估当作最终固定费用。
