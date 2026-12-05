@@ -1,0 +1,21 @@
+name: Check OpenClaw npm publishing access
+on:
+  push:
+    branches: [ci/openclaw-npm-whoami-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'AceDataCloud/OpenClawProvider'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Check npm publishing identity
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm whoami --registry https://registry.npmjs.org
