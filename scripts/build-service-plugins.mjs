@@ -30,7 +30,7 @@ const base = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const versions = {
   acemusic: "0.2.1",
   "gpt-image": "0.1.6",
-  happyhorse: "0.1.3",
+  happyhorse: "0.1.4",
   "nano-banana": "0.1.5",
   seedance: "0.1.3",
   suno: "0.1.6",

@@ -10,7 +10,7 @@ on:
       packages:
         description: 'Package set carried by the existing release'
         type: choice
-        options: [all, acemusic, provider, gpt-image, seedream, nano-banana, suno, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization, glm, kimi, deepseek, claude, openai, gemini]
+        options: [all, acemusic, provider, gpt-image, seedream, nano-banana, suno, happyhorse, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization, glm, kimi, deepseek, claude, openai, gemini]
         default: all
       already_submitted:
         description: 'Exact name@version already accepted by npm in a prior attempt; read back without uploading again'
@@ -38,7 +38,7 @@ jobs:
         run: |
           test "$GITHUB_REF" = refs/heads/main
           node -e 'const { NPM_RELEASE_SCOPE: scope, RELEASE_TAG: tag } = process.env;
-          const isService = ["gpt-image", "seedream", "nano-banana", "suno", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"].includes(scope);
+          const isService = ["gpt-image", "seedream", "nano-banana", "suno", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"].includes(scope);
           const valid = isService ? tag.startsWith(`${scope}-`) && /^v0\.\d+\.\d+$/.test(tag.slice(scope.length + 1)) : ["all", "acemusic", "provider"].includes(scope) && /^v\d{4}\.\d+\.\d+$/.test(tag);
           if (!valid) throw new Error("Expected an exact tag for the selected release scope")'
       - name: Read the immutable tag's service package inventory
