@@ -94,3 +94,7 @@ openclaw infer music generate --model ace-suno/chirp-v6 --prompt "A short gentle
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。
 
 [官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/suno-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/OpenClawProvider/issues)
+
+## 任务批量查询完整性
+
+0.1.5 或更高版本会检查未附加筛选条件的任务 ID批量查询；若响应缺少请求的任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。

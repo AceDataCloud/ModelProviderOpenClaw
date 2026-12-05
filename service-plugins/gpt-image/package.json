@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/gpt-image-openclaw",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "GPT Image by Ace Data Cloud: native image generation and 5 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",

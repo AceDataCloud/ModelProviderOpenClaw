@@ -5,8 +5,10 @@ import { join, resolve } from "node:path";
 import { expect, it } from "vitest";
 
 it.each([
-  { scope: "gpt-image", name: "@acedatacloud/gpt-image-openclaw", version: "0.1.4" },
+  { scope: "gpt-image", name: "@acedatacloud/gpt-image-openclaw", version: "0.1.5" },
   { scope: "seedream", name: "@acedatacloud/seedream-openclaw", version: "0.1.1" },
+  { scope: "nano-banana", name: "@acedatacloud/nano-banana-openclaw", version: "0.1.4" },
+  { scope: "suno", name: "@acedatacloud/suno-openclaw", version: "0.1.5" },
   { scope: "google-search", name: "@acedatacloud/serp-openclaw", version: "0.1.1" },
   { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
   { scope: "shorturl", name: "@acedatacloud/shorturl-openclaw", version: "0.1.0" },
@@ -45,7 +47,7 @@ it.each([
   }
 });
 
-it.each(["gpt-image", "seedream", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
+it.each(["gpt-image", "seedream", "nano-banana", "suno", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
   const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
   const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
   expect(choices).toContain(scope);

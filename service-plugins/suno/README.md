@@ -70,6 +70,10 @@ Prompts/reference URLs go to https://api.acedata.cloud; billable operations cons
 
 [Source](https://github.com/AceDataCloud/OpenClawProvider) · [Pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [Issues](https://github.com/AceDataCloud/OpenClawProvider/issues)
 
+## Task batch completeness
+
+Version 0.1.5 or later checks unfiltered batches of explicit task IDs. A response missing a requested task is an error; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.
+
 ## 中文完整指南
 
 # Suno by Ace Data Cloud：OpenClaw 完整接入指南
@@ -168,3 +172,7 @@ openclaw infer music generate --model ace-suno/chirp-v6 --prompt "A short gentle
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。
 
 [官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/suno-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/OpenClawProvider/issues)
+
+## 任务批量查询完整性
+
+0.1.5 或更高版本会检查未附加筛选条件的任务 ID批量查询；若响应缺少请求的任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。

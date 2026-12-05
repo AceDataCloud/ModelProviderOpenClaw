@@ -76,6 +76,10 @@ These options require version 0.1.1 or later after that version appears on the l
 
 5.5 supports transparent text-to-image. Transparent output with Pro or Flash requires a transparent reference image. Output is PNG. Image groups are available on Lite and 4.x; the combined reference and requested output count must not exceed 15. Search is available on Lite. Unsupported combinations fail without switching the requested model.
 
+## Task batch completeness
+
+Version 0.1.1 or later checks unfiltered batches of explicit task IDs. A response missing a requested task is an error; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.
+
 ## 中文完整指南
 
 # Seedream by Ace Data Cloud：OpenClaw 完整接入指南
@@ -180,3 +184,7 @@ openclaw infer image generate --model ace-seedream/doubao-seedream-5-0-lite-2601
 以下能力需要商店已发布的 0.1.1 或更高版本。生成及编辑工具列出 6 个公开 API 型号：`doubao-seedream-5-0-pro-260628`, `doubao-seedream-5-0-lite-260128`, `doubao-seedream-5-5-261028`, `doubao-seedream-5-0-flash-260915`, `doubao-seedream-4-0-250828`, `doubao-seedream-4-5-251128`。实际可用性和价格取决于所选型号与账户。图层拆分默认仍使用 5.0 Pro，也可以选择 5.5 或 5.0 Flash，并且必须提供一张参考图。只有 5.5 支持 `layer_decomposition_options` 的 `max_images`（2–100）和 `text_recognition`。
 
 5.5 支持文字生成透明图；Pro 和 Flash 的透明输出需要透明参考图，输出格式为 PNG。Lite 和 4.x 支持组图，参考图与请求生成图的总数不能超过 15。联网搜索由 Lite 支持。参数组合不支持时会报错，不会替换所选型号。
+
+## 任务批量查询完整性
+
+0.1.1 或更高版本会检查未附加筛选条件的任务 ID批量查询；若响应缺少请求的任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。
