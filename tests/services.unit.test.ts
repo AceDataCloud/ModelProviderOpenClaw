@@ -48,7 +48,7 @@ describe("task settlement and transport", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
   it("uses the same task when polling and never leaks auth through a redirect", async () => {
-    const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "owned", finished_at: "now", response: { data: [{ image_url: "https://example.org/result.png" }] } })));
+    const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "owned", finished_at: 1700000010, response: { data: [{ image_url: "https://example.org/result.png" }] } })));
     const result = await new ServiceClient("test-key", fetchFn).invoke(serviceById("nano-banana"), "nano_banana_task_retrieve", { task_id: "owned" });
     expect(result.success).toBe(true);
     expect(fetchFn.mock.calls[0][1].redirect).toBe("error");

@@ -88,7 +88,7 @@ describe("independent service plugins", () => {
   });
   it("retrieval from an independent tool queries the same task once using its own key", async () => {
     const def = SERVICE_PLUGINS[0]; const { rows, api } = registry(); createServicePlugin(def).register!(api);
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "old-task", finished_at: "now", response: { success:true,data:[{audio_url:"https://example.org/song.mp3"}] } })));
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "old-task", finished_at: 1700000010, response: { success:true,data:[{audio_url:"https://example.org/song.mp3"}] } })));
     vi.stubGlobal("fetch",fetchMock);
     try {
       const tool = rows.tools.find(x=>x.name==="ace_service_suno_task_retrieve").factory({config:{},resolveApiKeyForProvider:vi.fn(()=>{throw new Error("must not use collection auth");})});

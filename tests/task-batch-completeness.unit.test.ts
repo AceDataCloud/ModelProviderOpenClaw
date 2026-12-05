@@ -4,7 +4,7 @@ import { ServiceClient } from "../src/services/client.js";
 
 const first = "11111111-1111-4111-8111-111111111111";
 const second = "22222222-2222-4222-8222-222222222222";
-const done = (id: string) => ({ id, finished_at: "2026-12-05T00:00:00Z", response: { success: true, data: [] } });
+const done = (id: string) => ({ id, finished_at: "2026-12-05T00:00:00Z", response: { success: true, data: [{ url: "https://example.test/result.png" }] } });
 const pending = (id: string) => ({ id, finished_at: null, response: null });
 const operations = [
   ["suno", "suno_tasks_retrieve_batch"],

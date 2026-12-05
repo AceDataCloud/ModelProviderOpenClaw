@@ -33,6 +33,29 @@ export function mediaUrls(x: unknown): string[] {
   }
   walk(x); return [...result];
 }
+function finishedAt(value: unknown): boolean {
+  if (typeof value === "number") return Number.isFinite(value) && value > 0;
+  if (typeof value !== "string" || !value.trim()) return false;
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric > 0;
+  const date = Date.parse(value);
+  return Number.isFinite(date) && date > 0;
+}
+function imageItems(value: unknown): unknown[] {
+  const data = record(value).data;
+  if (!Array.isArray(data)) return [];
+  return data.filter(item => {
+    const row = record(item);
+    return !row.error && row.success !== false && ![row.state, row.status].some(state => typeof state === "string" && FAILED.has(state.toLowerCase()));
+  });
+}
+function hasImage(value: unknown): boolean {
+  return imageItems(value).some(item => {
+    const row = record(item);
+    if (typeof row.b64_json === "string" && row.b64_json.trim()) return true;
+    return [row.url, row.image_url].some(url => typeof url === "string" && /^(https?:\/\/|data:image\/[^;,]+;base64,\S+)/i.test(url));
+  });
+}
 function validate(value: unknown, schema: Schema, context: string): void {
   let fn = validators.get(schema);
   if (!fn) { fn = ajv.compile(schema); validators.set(schema, fn); }
@@ -119,14 +142,14 @@ export function prepare(service: Service, tool: string, parameters: Values): Pre
   return { method: endpoint.method, path, body, query, headers, asynchronous: endpoint.asynchronous === true || body.async === true, readOnly: endpoint.method === "GET" || endpoint.read_only === true || !!queryAction, endpoint };
 }
 export type ServiceResult = { status: "pending" | "succeeded" | "failed" | "partial" | "unresolved"; success: boolean; task_id: string; trace_id: string; media_urls: string[]; data: unknown; result: unknown };
-export function normalize(body: unknown, taskId = "", retrieved = false, synchronous = false, allowPartial = false): ServiceResult {
+export function normalize(body: unknown, taskId = "", retrieved = false, synchronous = false, allowPartial = false, policy: { requireFinishedAt?: boolean; requireImage?: boolean } = {}): ServiceResult {
   const envelope = record(body);
   let result = retrieved && "response" in envelope ? envelope.response : body;
   if (typeof result === "string") { try { result = JSON.parse(result); } catch { result = {}; } }
   const clean = cleanResult(result), obj = record(result);
   const id = String(taskId || envelope.task_id || record(envelope.task).id || "");
   const trace = String(obj.trace_id || envelope.trace_id || "");
-  const urls = mediaUrls(clean); const states: string[] = []; let failed = false;
+  const urls = mediaUrls(clean); const imageAvailable = policy.requireImage === true && hasImage(clean); const states: string[] = []; let failed = false;
   function visit(n: unknown): void {
     if (Array.isArray(n)) { n.forEach(visit); return; }
     const row = record(n);
@@ -137,13 +160,18 @@ export function normalize(body: unknown, taskId = "", retrieved = false, synchro
   if (!(synchronous && !id)) visit(result);
   else if (obj.error || obj.success === false) failed = true;
   failed ||= states.some(s => FAILED.has(s));
-  const unfinished = retrieved && "finished_at" in envelope && envelope.finished_at === null;
+  const taskRecord = retrieved && ("response" in envelope || "created_at" in envelope || "finished_at" in envelope);
+  const unfinished = policy.requireFinishedAt && taskRecord
+    ? !finishedAt(envelope.finished_at)
+    : retrieved && "finished_at" in envelope && envelope.finished_at === null;
   const empty = result == null || (retrieved && typeof result === "object" && !Object.keys(result).length);
-  const partial = allowPartial && failed && urls.length > 0 && states.every(s => COMPLETE.has(s) || FAILED.has(s));
-  const done = !unfinished && !empty && (partial || (synchronous && !id) || (states.length > 0 && states.every(s => COMPLETE.has(s))) || (!states.length && (urls.length > 0 || retrieved && !!envelope.finished_at)));
+  const partial = allowPartial && failed && (policy.requireImage ? imageAvailable : urls.length > 0) && states.every(s => COMPLETE.has(s) || FAILED.has(s));
+  const done = !unfinished && !empty && (partial || (synchronous && !id) || (states.length > 0 && states.every(s => COMPLETE.has(s))) || (!states.length && (urls.length > 0 || imageAvailable || retrieved && !!envelope.finished_at)));
   if (failed && !unfinished && !partial) throw new Error(`Ace Data Cloud task failed${id ? ` (${id})` : ""}${trace ? `; trace ${trace}` : ""}.`);
+  if (done && policy.requireImage && !imageAvailable) throw new Error(`Ace Data Cloud task completed without an image${id ? ` (${id})` : ""}. Inspect the original task before resubmitting.`);
   if (!done && !id) throw new Error(`No task ID or completed result; inspect request history before resubmitting${trace ? ` (trace ${trace})` : ""}.`);
-  return { status: done ? partial ? "partial" : "succeeded" : "pending", success: done && !partial, task_id: id, trace_id: trace, media_urls: done ? urls : [], data: done ? cleanResult(obj.data ?? obj.content ?? result) : {}, result: done ? clean : {} };
+  const deliveredUrls = partial && policy.requireImage ? mediaUrls(imageItems(clean)) : urls;
+  return { status: done ? partial ? "partial" : "succeeded" : "pending", success: done && !partial, task_id: id, trace_id: trace, media_urls: done ? deliveredUrls : [], data: done ? cleanResult(obj.data ?? obj.content ?? result) : {}, result: done ? clean : {} };
 }
 // ACE Music uses the task group state even when a processing response has success=false.
 function normalizeAceMusic(body: unknown, taskId: string, retrieved: boolean): ServiceResult {
@@ -229,10 +257,16 @@ export class ServiceClient {
       const data = { locale: request.locale, localized_content: localized };
       return { status: "succeeded", success: true, task_id: "", trace_id: String(record(body).trace_id ?? ""), media_urls: [], data, result: data };
     }
-    const settle = (body: unknown, id: string, retrieved: boolean, synchronous = false) =>
-      service.id === "acemusic" && !["task_list", "get_asset", "list_assets"].includes(endpoint.operation)
-        ? normalizeAceMusic(body, id, retrieved)
-        : normalize(body, id, retrieved, synchronous, service.id === "seedream");
+    const settle = (body: unknown, id: string, retrieved: boolean, synchronous = false) => {
+      if (service.id === "acemusic" && !["task_list", "get_asset", "list_assets"].includes(endpoint.operation)) return normalizeAceMusic(body, id, retrieved);
+      const imageService = ["nano-banana", "seedream", "gpt-image"].includes(service.id);
+      const type = record(body).type;
+      const imageTask = typeof type !== "string" || !type || /^images(?:_(?:generations|edits))?$/.test(type);
+      return normalize(body, id, retrieved, synchronous, service.id === "seedream", {
+        requireFinishedAt: imageService || service.id === "suno",
+        requireImage: imageService && (retrieved ? imageTask : endpoint.media_response === true),
+      });
+    };
     if (endpoint.operation === "task") {
       const id = params.task_id ?? params.id;
       const trace = endpoint.properties.trace_id ? params.trace_id : undefined;
