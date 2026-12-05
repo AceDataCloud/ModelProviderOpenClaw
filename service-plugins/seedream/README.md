@@ -80,6 +80,8 @@ These options require version 0.1.1 or later after that version appears on the l
 
 Version 0.1.1 or later verifies returned single-task IDs when present and checks unfiltered batches of explicit task IDs. Missing or unexpected task records are errors; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.
 
+In version 0.1.2 or later, a task record without a completion timestamp remains pending, even if it contains a preview. Completed image tasks require an image URL or Base64 output; Base64 results remain in the returned data.
+
 ## 中文完整指南
 
 # Seedream by Ace Data Cloud：OpenClaw 完整接入指南
@@ -188,3 +190,5 @@ openclaw infer image generate --model ace-seedream/doubao-seedream-5-0-lite-2601
 ## 任务批量查询完整性
 
 0.1.1 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的任务 ID批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。
+
+从 0.1.2 起，任务记录没有完成时间时，即使包含预览也保持 pending。已完成的图片任务需要图片 URL 或 Base64 输出；Base64 结果保留在返回数据中。

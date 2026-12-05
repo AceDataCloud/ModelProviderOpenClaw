@@ -99,6 +99,8 @@ openclaw infer image generate --model ace-nano-banana/nano-banana-2-lite --promp
 
 0.1.4 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的任务 ID批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。
 
+从 0.1.5 起，任务记录没有完成时间时，即使包含预览也保持 pending。已完成的图片任务需要图片 URL 或 Base64 输出；Base64 结果保留在返回数据中。
+
 ## 编辑比例
 
 0.1.4 或更高版本在编辑时留空比例会沿用 API 的参考图比例行为；需要方形画布请明确选择 `1:1`，需要按提示选择比例可用 `auto`。Nano Banana 和 Nano Banana 2 Lite 系列仅支持 1K。

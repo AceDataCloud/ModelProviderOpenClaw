@@ -5,10 +5,10 @@ import { join, resolve } from "node:path";
 import { expect, it } from "vitest";
 
 it.each([
-  { scope: "gpt-image", name: "@acedatacloud/gpt-image-openclaw", version: "0.1.5" },
-  { scope: "seedream", name: "@acedatacloud/seedream-openclaw", version: "0.1.1" },
-  { scope: "nano-banana", name: "@acedatacloud/nano-banana-openclaw", version: "0.1.4" },
-  { scope: "suno", name: "@acedatacloud/suno-openclaw", version: "0.1.5" },
+  { scope: "gpt-image", name: "@acedatacloud/gpt-image-openclaw", version: "0.1.6" },
+  { scope: "seedream", name: "@acedatacloud/seedream-openclaw", version: "0.1.2" },
+  { scope: "nano-banana", name: "@acedatacloud/nano-banana-openclaw", version: "0.1.5" },
+  { scope: "suno", name: "@acedatacloud/suno-openclaw", version: "0.1.6" },
   { scope: "google-search", name: "@acedatacloud/serp-openclaw", version: "0.1.1" },
   { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
   { scope: "shorturl", name: "@acedatacloud/shorturl-openclaw", version: "0.1.0" },

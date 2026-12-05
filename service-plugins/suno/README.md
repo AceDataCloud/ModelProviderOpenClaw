@@ -74,6 +74,8 @@ Prompts/reference URLs go to https://api.acedata.cloud; billable operations cons
 
 Version 0.1.5 or later verifies returned single-task IDs when present and checks unfiltered batches of explicit task IDs. Missing or unexpected task records are errors; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.
 
+In version 0.1.6 or later, a task record without a completion timestamp remains pending, even if it contains a preview. Completed lyrics remain available as text.
+
 ## 中文完整指南
 
 # Suno by Ace Data Cloud：OpenClaw 完整接入指南
@@ -176,3 +178,5 @@ openclaw infer music generate --model ace-suno/chirp-v6 --prompt "A short gentle
 ## 任务批量查询完整性
 
 0.1.5 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的任务 ID批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。
+
+从 0.1.6 起，任务记录没有完成时间时，即使包含预览也保持 pending。已完成的歌词仍以文本返回。
