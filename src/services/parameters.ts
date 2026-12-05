@@ -89,6 +89,9 @@ export function finalizePayload(service: string, body: Values, endpoint: Endpoin
   }
   if (["nano-banana", "gpt-image"].includes(service) && endpoint.operation === "edit")
     required(body, [service === "nano-banana" ? "image_urls" : "image"]);
+  if (service === "nano-banana" && endpoint.path === "/nano-banana/images" &&
+      ["nano-banana", "nano-banana:official", "nano-banana-2-lite", "nano-banana-2-lite:official"].includes(String(body.model)) && body.resolution !== "1K")
+    throw new Error("This Nano Banana model supports 1K only; select 1K or an explicitly supported model.");
   if (service === "flux" && endpoint.path.endsWith("/images")) {
     if (endpoint.operation === "edit") {
       required(body, ["image_url"]);

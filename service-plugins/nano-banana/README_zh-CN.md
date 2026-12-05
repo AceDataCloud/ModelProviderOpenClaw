@@ -94,3 +94,11 @@ openclaw infer image generate --model ace-nano-banana/nano-banana-2-lite --promp
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。
 
 [官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/nano-banana-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/OpenClawProvider/issues)
+
+## 任务批量查询完整性
+
+0.1.4 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的任务 ID批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。
+
+## 编辑比例
+
+0.1.4 或更高版本在编辑时留空比例会沿用 API 的参考图比例行为；需要方形画布请明确选择 `1:1`，需要按提示选择比例可用 `auto`。Nano Banana 和 Nano Banana 2 Lite 系列仅支持 1K。

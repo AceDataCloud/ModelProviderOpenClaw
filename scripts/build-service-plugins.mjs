@@ -29,11 +29,11 @@ const outputRoot = resolve(process.env.SERVICE_PLUGIN_OUTPUT ?? sourceRoot);
 const base = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const versions = {
   acemusic: "0.2.1",
-  "gpt-image": "0.1.4",
+  "gpt-image": "0.1.5",
   happyhorse: "0.1.3",
-  "nano-banana": "0.1.3",
+  "nano-banana": "0.1.4",
   seedance: "0.1.3",
-  suno: "0.1.4",
+  suno: "0.1.5",
 };
 const publicStatus = "Independent service release. Before installing, check that the linked ClawHub listing shows this package and an approved published version; source code or CI alone does not prove publication. The package may be available on ClawHub before npm.";
 function write(path, value) { mkdirSync(join(path, ".."), { recursive: true }); writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n"); }
@@ -284,6 +284,17 @@ The local archive works before registry publication. Set \`ACEDATA_ACEMUSIC_API_
     const ids = modelOptions.map(model => `\`${model}\``).join(", ");
     readme += `\n## Models and image options\n\nThese options require version ${version} or later after that version appears on the listing. The generation and edit tools list ${modelOptions.length} public API model IDs: ${ids}. Availability and pricing depend on the selected model and account. The decomposition tool keeps 5.0 Pro as its default and also accepts 5.5 or 5.0 Flash. Give it exactly one reference image; 5.5 alone accepts \`layer_decomposition_options\` with \`max_images\` (2–100) and \`text_recognition\`.\n\n5.5 supports transparent text-to-image. Transparent output with Pro or Flash requires a transparent reference image. Output is PNG. Image groups are available on Lite and 4.x; the combined reference and requested output count must not exceed 15. Search is available on Lite. Unsupported combinations fail without switching the requested model.\n`;
     chinese += `\n## 型号和图像选项\n\n以下能力需要商店已发布的 ${version} 或更高版本。生成及编辑工具列出 ${modelOptions.length} 个公开 API 型号：${ids}。实际可用性和价格取决于所选型号与账户。图层拆分默认仍使用 5.0 Pro，也可以选择 5.5 或 5.0 Flash，并且必须提供一张参考图。只有 5.5 支持 \`layer_decomposition_options\` 的 \`max_images\`（2–100）和 \`text_recognition\`。\n\n5.5 支持文字生成透明图；Pro 和 Flash 的透明输出需要透明参考图，输出格式为 PNG。Lite 和 4.x 支持组图，参考图与请求生成图的总数不能超过 15。联网搜索由 Lite 支持。参数组合不支持时会报错，不会替换所选型号。\n`;
+  }
+  if (["suno", "gpt-image", "nano-banana", "seedream"].includes(def.service)) {
+    const hasTraceIds = Object.values(contract.endpoints).some(endpoint => endpoint.operation === "batch" && endpoint.properties.trace_ids);
+    const refs = hasTraceIds ? "task IDs or trace IDs" : "task IDs";
+    const refsZh = hasTraceIds ? "任务 ID 或 Trace ID" : "任务 ID";
+    readme += `\n## Task batch completeness\n\nVersion ${version} or later verifies returned single-task IDs when present and checks unfiltered batches of explicit ${refs}. Missing or unexpected task records are errors; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.\n`;
+    chinese += `\n## 任务批量查询完整性\n\n${version} 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的${refsZh}批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。\n`;
+  }
+  if (def.service === "nano-banana") {
+    readme += `\n## Editing geometry\n\nIn version ${version} or later, omitting the edit aspect ratio preserves the reference-image behavior of the API; choose \`1:1\` explicitly for a square canvas or \`auto\` for prompt-based selection. The original Nano Banana and Nano Banana 2 Lite variants accept 1K only.\n`;
+    chinese += `\n## 编辑比例\n\n${version} 或更高版本在编辑时留空比例会沿用 API 的参考图比例行为；需要方形画布请明确选择 \`1:1\`，需要按提示选择比例可用 \`auto\`。Nano Banana 和 Nano Banana 2 Lite 系列仅支持 1K。\n`;
   }
   // One public listing contains both languages; no relative link to an absent main file.
   write(join(out, "README.md"), readme + `\n## 中文完整指南\n\n` + chinese);

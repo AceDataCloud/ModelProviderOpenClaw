@@ -47,6 +47,9 @@ export function configureSeedreamCapabilities(provider: ImageProvider): void {
     backgroundsByModel: { [pro]: ["transparent", "opaque"], [flash]: ["transparent", "opaque"], [lite]: [], ...Object.fromEntries(old.map(model => [model, []])) },
   };
 }
+export function configureNanoBananaCapabilities(provider: ImageProvider): void {
+  provider.capabilities.edit = { ...provider.capabilities.edit, maxCount: 4, supportsAspectRatio: true, supportsResolution: true };
+}
 function configured(service: string, cfg?: ImageRequest["cfg"], agentDir?: string): boolean {
   return !!record(record(record(cfg?.plugins?.entries?.acedatacloud?.config).serviceCredentials)[service]).apiKey || !!cfg?.models?.providers?.acedatacloud?.apiKey || !!(process.env.ACEDATA_API_KEY || process.env.ACEDATACLOUD_API_KEY) || isProviderApiKeyConfigured({ provider: "acedatacloud", agentDir });
 }
@@ -218,6 +221,7 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
     };
     if (id === "gpt-image") configureGptImageCapabilities(provider);
     if (id === "seedream") configureSeedreamCapabilities(provider);
+    if (id === "nano-banana") configureNanoBananaCapabilities(provider);
     api.registerImageGenerationProvider(provider);
     catalog(api, provider.id, "image_generation", models, service.label, provider.capabilities, options.authEnvVars);
   }

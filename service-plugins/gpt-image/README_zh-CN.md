@@ -100,3 +100,7 @@ openclaw infer image generate --model ace-gpt-image/gpt-image-2 --prompt "A blue
 生成和编辑工具合同各列出 24 个当前 API 型号：`dall-e-2`, `dall-e-3`, `gpt-image-1`, `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2.5-flare`, `gpt-image-2.5-flare:reverse`, `gpt-image-2.5-flare:official`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst:reverse`, `gpt-image-2.5-sunburst:official`, `gpt-image-2:reverse`, `gpt-image-2:official`, `nano-banana`, `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-pro`, `gpt-image-2.6-flare`, `gpt-image-2.6-flare:reverse`, `gpt-image-2.6-flare:official`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-sunburst:reverse`, `gpt-image-2.6-sunburst:official`。实际可用性取决于型号和账户；原生编辑不启用 DALL-E 型号。OpenClaw 原生图片控件支持 GPT Image 2.5/2.6 的 `xhigh`、`max` 画质。可选生成和编辑工具还支持 GPT Image 2.6 的构图复杂度、GIF 帧数和时长，以及静态编辑的标注层。OpenClaw 原生图片输出选项为 PNG、JPEG 和 WebP；生成 GIF 请使用可选工具。
 
 具体费用由 API 决定。部分 official 型号按实际输入/输出 token 结算，其他型号按张计费；请以当前价格和用量记录为准，不把预估当作最终固定费用。
+
+## 任务批量查询完整性
+
+0.1.5 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的任务 ID 或 Trace ID批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。

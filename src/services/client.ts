@@ -12,6 +12,10 @@ const FAILED = new Set(["failed", "error", "cancelled", "canceled", "rejected"])
 const COMPLETE = new Set(["complete", "completed", "succeeded", "succeed", "success", "finished"]);
 const sensitive = /^(request|request_body|headers|user_id|actor_user_id|credential_id|authorization_id|application_id|api_key|access_token|refresh_token|authorization|actual_model|provider_route)$|supplier|upstream|(?:^|_)secret(?:_|$)|^internal/i;
 export const record = (x: unknown): Values => x && typeof x === "object" && !Array.isArray(x) ? x as Values : {};
+function taskReference(value: unknown): string {
+  const ref = typeof value === "string" ? value : "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref) ? ref.toLowerCase() : ref;
+}
 
 export function cleanResult(x: unknown): unknown {
   if (Array.isArray(x)) return x.map(cleanResult);
@@ -240,12 +244,30 @@ export class ServiceClient {
         signal?.throwIfAborted();
         const request = prepare(service, tool, { ...params, action: "retrieve", ...(id ? { id } : {}), ...(trace ? { trace_id: trace } : {}) });
         const body = await this.request(request, signal);
+        const row = record(body);
+        const returnedId = typeof row.id === "string" ? row.id : row.task_id;
+        if (typeof id === "string" && typeof returnedId === "string" && taskReference(id) !== taskReference(returnedId))
+          throw new Error("Task response does not match the requested ID. Query the original task again; do not submit new generation requests.");
+        if (typeof trace === "string" && typeof row.trace_id === "string" && taskReference(trace) !== taskReference(row.trace_id))
+          throw new Error("Task response does not match the requested trace ID. Query the original task again; do not submit new generation requests.");
         const result = settle(body, String(id || record(body).id || ""), true);
         if (result.status !== "pending" || Date.now() >= end) return result;
         await delay(Math.min(5000, end - Date.now()), signal);
       }
     }
-    const req = prepare(service, tool, params); const body = await this.request(req, signal);
+    const req = prepare(service, tool, params);
+    let expectedBatch: { kind: "ids" | "trace_ids"; refs: string[] } | undefined;
+    if (endpoint.operation === "batch") {
+      const kinds = (["ids", "trace_ids"] as const).filter(kind => Array.isArray(req.body[kind]) && (req.body[kind] as unknown[]).length);
+      // Other filters or pagination can intentionally return a subset.
+      if (kinds.length === 1 && Object.keys(req.body).every(key => key === "action" || key === kinds[0])) {
+        const refs = (req.body[kinds[0]] as unknown[]).map(taskReference);
+        if (refs.some(ref => !ref.trim())) throw new Error("Each task ID must be nonempty.");
+        if (new Set(refs).size !== refs.length) throw new Error("Duplicate task IDs are not supported for batch retrieval.");
+        expectedBatch = { kind: kinds[0], refs };
+      }
+    }
+    const body = await this.request(req, signal);
     if (service.id === "shorturl") {
       const response = record(body);
       let url: string;
@@ -260,6 +282,14 @@ export class ServiceClient {
     if (endpoint.operation === "batch") {
       const obj = record(body); const items = Array.isArray(body) ? body : obj.items ?? obj.tasks ?? obj.data;
       if (!Array.isArray(items)) throw new Error("Invalid task batch response.");
+      if (expectedBatch) {
+        const received = new Set(items.map(item => {
+          const row = record(item), task = record(row.task);
+          return taskReference(expectedBatch!.kind === "ids" ? row.id ?? row.task_id ?? task.id : row.trace_id ?? task.trace_id ?? record(row.response).trace_id);
+        }));
+        if (expectedBatch.refs.some(ref => !received.has(ref))) throw new Error("Batch response omitted requested task IDs. Query the same tasks individually; do not submit new generation requests.");
+        if ([...received].some(ref => !ref || !expectedBatch!.refs.includes(ref))) throw new Error("Batch response contained an unexpected task ID. Query the original tasks individually.");
+      }
       const results = items.map(item => { const id = String(record(item).id ?? record(item).task_id ?? ""); try { return settle(item, id, true); } catch { return { status: "failed", success: false, task_id: id, trace_id: "", media_urls: [], data: {}, result: {} } as ServiceResult; } });
       const status = results.some(r => r.status === "pending") ? "pending" : results.some(r => r.status === "failed") ? "failed" : results.some(r => r.status === "partial") ? "partial" : "succeeded";
       return { status, success: status === "succeeded", task_id: "", trace_id: "", media_urls: results.flatMap(r => r.media_urls), data: results, result: { items: results } };
