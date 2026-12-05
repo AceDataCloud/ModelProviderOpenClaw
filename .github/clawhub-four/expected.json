@@ -1,0 +1,147 @@
+{
+  "suno": {
+    "label": "Suno",
+    "package": "@acedatacloud/suno-openclaw",
+    "version": "0.1.6",
+    "plugin_id": "ace-suno",
+    "contracts": {
+      "musicGenerationProviders": [
+        "ace-suno"
+      ],
+      "tools": [
+        "ace_service_suno_generate_audios",
+        "ace_service_suno_generate_lyrics",
+        "ace_service_suno_upload_reference_audio",
+        "ace_service_suno_get_mp4",
+        "ace_service_suno_get_mp3",
+        "ace_service_suno_get_wav",
+        "ace_service_suno_get_midi",
+        "ace_service_suno_get_timing",
+        "ace_service_suno_create_vox_audio",
+        "ace_service_suno_enhance_style",
+        "ace_service_suno_mashup_lyrics",
+        "ace_service_suno_create_voice",
+        "ace_service_suno_create_persona",
+        "ace_service_suno_list_personas",
+        "ace_service_suno_delete_persona",
+        "ace_service_suno_custom_models",
+        "ace_service_suno_projects",
+        "ace_service_suno_task_retrieve",
+        "ace_service_suno_tasks_retrieve_batch"
+      ]
+    },
+    "providers": [
+      "ace-suno"
+    ],
+    "archive_sha256": "71bdfb5d7b3f1b1b8482df263af1b631e3962af3235c9296125d92708721eb9f",
+    "icon_sha256": "040e40335b2d38ff700f4b4bee0539b9aac79e096d63efbda627f0a9be2842a2",
+    "public_icon_sha256": "040e40335b2d38ff700f4b4bee0539b9aac79e096d63efbda627f0a9be2842a2",
+    "file_hashes": {
+      "package.json": "7760507e0fc3bf636892cf98923f12794bb93e0bdb27f621691606348f78aa26",
+      "openclaw.plugin.json": "935cbe27bbc8f517c0e083128c2152ffc58e9f8197b6ee7d743d8d13aa1030d8",
+      "index.js": "c81985e66b4279083f18e91da7fb8e9dd961c9aaba3cd467bf0a04ea8c561be9",
+      "assets/icon.png": "040e40335b2d38ff700f4b4bee0539b9aac79e096d63efbda627f0a9be2842a2"
+    },
+    "listing": "https://clawhub.ai/acedatacloud/plugins/suno-openclaw",
+    "release": "https://github.com/AceDataCloud/OpenClawProvider/releases/tag/suno-v0.1.6",
+    "source_commit": "b048cbf8eb0497cc29e54c253c6366aef228a8b4"
+  },
+  "gpt-image": {
+    "label": "GPT Image",
+    "package": "@acedatacloud/gpt-image-openclaw",
+    "version": "0.1.6",
+    "plugin_id": "ace-gpt-image",
+    "contracts": {
+      "imageGenerationProviders": [
+        "ace-gpt-image"
+      ],
+      "tools": [
+        "ace_service_gpt_image_generate_image",
+        "ace_service_gpt_image_edit_image",
+        "ace_service_gpt_image_list_tasks",
+        "ace_service_gpt_image_task_retrieve",
+        "ace_service_gpt_image_tasks_retrieve_batch"
+      ]
+    },
+    "providers": [
+      "ace-gpt-image"
+    ],
+    "archive_sha256": "e60ab117d02d4c0881f62a39670c471ff4d074cee04113753024e72bd9b9286c",
+    "icon_sha256": "b525d3451af82c229d95402f91a20e74bd8b738c75b77c12a2592cb1d02b344f",
+    "public_icon_sha256": "b525d3451af82c229d95402f91a20e74bd8b738c75b77c12a2592cb1d02b344f",
+    "file_hashes": {
+      "package.json": "55a2298bba5e73604972547acb9a8d30afe7d3b29a568b24db24d6cfa5b26feb",
+      "openclaw.plugin.json": "975c69a45f4439e7fc6d974c9cbd043b0b4c74be2daf38e3987aa075e24f202f",
+      "index.js": "5010a2f3259b3f086fccd63690d07bb379f0fd9202db33ef516b8d314ac7af09",
+      "assets/icon.png": "b525d3451af82c229d95402f91a20e74bd8b738c75b77c12a2592cb1d02b344f"
+    },
+    "listing": "https://clawhub.ai/acedatacloud/plugins/gpt-image-openclaw",
+    "release": "https://github.com/AceDataCloud/OpenClawProvider/releases/tag/gpt-image-v0.1.6",
+    "source_commit": "b048cbf8eb0497cc29e54c253c6366aef228a8b4"
+  },
+  "nano-banana": {
+    "label": "Nano Banana",
+    "package": "@acedatacloud/nano-banana-openclaw",
+    "version": "0.1.5",
+    "plugin_id": "ace-nano-banana",
+    "contracts": {
+      "imageGenerationProviders": [
+        "ace-nano-banana"
+      ],
+      "tools": [
+        "ace_service_nano_banana_generate_image",
+        "ace_service_nano_banana_edit_image",
+        "ace_service_nano_banana_task_retrieve",
+        "ace_service_nano_banana_tasks_retrieve_batch"
+      ]
+    },
+    "providers": [
+      "ace-nano-banana"
+    ],
+    "archive_sha256": "50b2595fbd790416161b3d89834c17c33c669037c52fbbc8ebd70c48cb91b9fe",
+    "icon_sha256": "cb7aaca1901f7e00d9463393fe43fad560fe842a55e469a6dc136ef79153ae42",
+    "public_icon_sha256": "cb7aaca1901f7e00d9463393fe43fad560fe842a55e469a6dc136ef79153ae42",
+    "file_hashes": {
+      "package.json": "56d269566c685bf1319d07863dd5a87b51d959bf92ccaa597cb2b097deac9727",
+      "openclaw.plugin.json": "2513976115c602a8371d968bb385dca20f29bbc47ad26abf8e2f7c2a405647ee",
+      "index.js": "4f6dff084150675c6f1f30eef2fa4020dd8cb96a1535d504b47dc1adfe935178",
+      "assets/icon.png": "cb7aaca1901f7e00d9463393fe43fad560fe842a55e469a6dc136ef79153ae42"
+    },
+    "listing": "https://clawhub.ai/acedatacloud/plugins/nano-banana-openclaw",
+    "release": "https://github.com/AceDataCloud/OpenClawProvider/releases/tag/nano-banana-v0.1.5",
+    "source_commit": "b048cbf8eb0497cc29e54c253c6366aef228a8b4"
+  },
+  "seedream": {
+    "label": "Seedream",
+    "package": "@acedatacloud/seedream-openclaw",
+    "version": "0.1.2",
+    "plugin_id": "ace-seedream",
+    "contracts": {
+      "imageGenerationProviders": [
+        "ace-seedream"
+      ],
+      "tools": [
+        "ace_service_seedream_generate_image",
+        "ace_service_seedream_edit_image",
+        "ace_service_seedream_decompose_image",
+        "ace_service_seedream_task_retrieve",
+        "ace_service_seedream_tasks_retrieve_batch"
+      ]
+    },
+    "providers": [
+      "ace-seedream"
+    ],
+    "archive_sha256": "ac4f60893edb37fba7a89df90d1179bf1c0dea34f3e815f09198604f492a85e3",
+    "icon_sha256": "1ac6be85f2dfe64cb280c010a9894d5df7d9d34304f0fbd41b7b7170caa699d4",
+    "public_icon_sha256": "1ac6be85f2dfe64cb280c010a9894d5df7d9d34304f0fbd41b7b7170caa699d4",
+    "file_hashes": {
+      "package.json": "daa753d30760b46d2602f5be8151bc30f9bf1355b13a220020171b08a75d28f7",
+      "openclaw.plugin.json": "4c808b1aa18fdab04dc58735885595e6c233ee931fdd91c82b1cc2aa02817bf3",
+      "index.js": "ddc6261a64c51a330756ba83a2e42157c120d762fedf8c2df64d3cb0170e4d4b",
+      "assets/icon.png": "1ac6be85f2dfe64cb280c010a9894d5df7d9d34304f0fbd41b7b7170caa699d4"
+    },
+    "listing": "https://clawhub.ai/acedatacloud/plugins/seedream-openclaw",
+    "release": "https://github.com/AceDataCloud/OpenClawProvider/releases/tag/seedream-v0.1.2",
+    "source_commit": "b048cbf8eb0497cc29e54c253c6366aef228a8b4"
+  }
+}

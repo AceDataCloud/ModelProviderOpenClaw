@@ -1,0 +1,61 @@
+name: Verify task fixes in four public ClawHub plugins
+on:
+  push:
+    branches: [ci/openclaw-task-fix-published-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'AceDataCloud/OpenClawProvider'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [suno, gpt-image, nano-banana, seedream]
+    env:
+      SERVICE: ${{ matrix.service }}
+      OPENCLAW_VERSION: '2026.12.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Install the official stable OpenClaw host
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          npm install --prefix "$RUNNER_TEMP/host" --no-audit --no-fund --package-lock=false "openclaw@$OPENCLAW_VERSION" 2>&1 | tee evidence/host-npm-install.log
+          node "$RUNNER_TEMP/host/node_modules/openclaw/openclaw.mjs" --version | tee evidence/host-version.txt
+      - name: Install exact public plugin and verify the runtime
+        env:
+          OPENCLAW_HOME: ${{ runner.temp }}/home-${{ matrix.service }}
+          OPENCLAW_STATE_DIR: ${{ runner.temp }}/state-${{ matrix.service }}
+          OPENCLAW_CONFIG_PATH: ${{ runner.temp }}/state-${{ matrix.service }}/openclaw.json
+        run: |
+          set -euo pipefail
+          mkdir -p "$OPENCLAW_HOME" "$OPENCLAW_STATE_DIR" evidence
+          host="$RUNNER_TEMP/host/node_modules/openclaw/openclaw.mjs"
+          spec=$(jq -r --arg service "$SERVICE" '.[$service] | "clawhub:\(.package)@\(.version)"' .github/clawhub-four/expected.json)
+          plugin=$(jq -r --arg service "$SERVICE" '.[$service].plugin_id' .github/clawhub-four/expected.json)
+          printf '%s\n' "$spec" > evidence/install-spec.txt
+          node "$host" plugins install "$spec" --accept-capabilities 2>&1 | tee evidence/clawhub-install.log
+          node "$host" plugins inspect "$plugin" --runtime --json > evidence/runtime.json 2> evidence/runtime.stderr.log
+          node .github/clawhub-four/verify.mjs "$SERVICE" evidence "$OPENCLAW_STATE_DIR"
+      - name: Verify task behavior with isolated fixtures
+        env:
+          OPENCLAW_HOME: ${{ runner.temp }}/home-${{ matrix.service }}
+          OPENCLAW_STATE_DIR: ${{ runner.temp }}/state-${{ matrix.service }}
+          OPENCLAW_CONFIG_PATH: ${{ runner.temp }}/state-${{ matrix.service }}/openclaw.json
+          OPENCLAW_HOST_ROOT: ${{ runner.temp }}/host/node_modules/openclaw
+        run: node .github/clawhub-four/fixture.mjs
+      - name: Save installation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clawhub-native-${{ matrix.service }}
+          path: evidence/
+          if-no-files-found: ignore
