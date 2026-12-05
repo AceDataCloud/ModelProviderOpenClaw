@@ -33,23 +33,23 @@ openclaw onboard --auth-choice acedatacloud-api-key
 ```
 
 Review OpenClaw's source and capability prompts before accepting installation.
-The collection includes GPT Image native quality, format, background and edit-size controls, and Gemini 4 Carbon, Hydrogen and Argon in `2026.12.6`.
+The collection includes GPT Image native quality, format, background and edit-size controls, and Gemini 4 Carbon, Hydrogen and Argon. Version `2026.12.7` also checks task completion before returning Suno and image results.
 To pin that release on ClawHub, run:
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/openclaw-provider@2026.12.6
+openclaw plugins install clawhub:@acedatacloud/openclaw-provider@2026.12.7
 ```
 
-For npm, use `openclaw plugins install npm:@acedatacloud/openclaw-provider@2026.12.6`.
+For npm, check the [published versions](https://www.npmjs.com/package/@acedatacloud/openclaw-provider?activeTab=versions); the task-result fix requires `2026.12.7` or later.
 Select `acedatacloud/gemini-4-neon` in the model picker. The same package is
-available on [GitHub Releases](https://github.com/AceDataCloud/OpenClawProvider/releases/tag/v2026.12.6).
+available on [GitHub Releases](https://github.com/AceDataCloud/OpenClawProvider/releases/tag/v2026.12.7).
 Follow the [API key steps above](#get-your-ace-data-cloud-api-key) before onboarding.
 The default model is `acedatacloud/gpt-4.1-mini`.
 
 The chat catalog covers 112 documented models across OpenAI, Claude, Gemini, Grok,
 DeepSeek, Kimi, and GLM. Each model uses its own supported Chat Completions,
 Responses, or Messages route, input capabilities, reasoning controls, and prices.
-See [model support and cost estimates](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.6/docs/model-catalog.md). No automatic
+See [model support and cost estimates](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.7/docs/model-catalog.md). No automatic
 fallback changes the chosen model.
 
 Native media providers cover Nano Banana, GPT Image, Seedream, Flux, Qwen Image,
@@ -57,10 +57,10 @@ Midjourney, Seedance, Veo, Kling, Grok Video, Happy Horse, MiniMax H3, Wan, ACE 
 and Fish Audio. 119 optional tools across 20 services expose advanced editing,
 voice/persona management, face transformation, search, short links and task retrieval.
 GPT Image 2.5/2.6 supports native `xhigh` and `max` quality. Use the optional GPT Image tools for 2.6 GIF and static annotation; the OpenClaw native image interface supports PNG, JPEG and WebP.
-See [capability and tool reference](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.6/docs/capabilities.md) and the
-[official-contract architecture decision](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.6/docs/architecture.md).
+See [capability and tool reference](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.7/docs/capabilities.md) and the
+[official-contract architecture decision](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.7/docs/architecture.md).
 
-[Setup and validation cookbook](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.6/docs/cookbook.md) includes environment-key setup,
+[Setup and validation cookbook](https://github.com/AceDataCloud/OpenClawProvider/blob/v2026.12.7/docs/cookbook.md) includes environment-key setup,
 model selection, and optional web search.
 
 For a native image after setup:

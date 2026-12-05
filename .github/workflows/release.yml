@@ -18,6 +18,10 @@ on:
         description: 'Exact name@version accepted by npm in a prior attempt; verify without uploading again'
         required: false
         default: ''
+      skip_npm:
+        description: 'Create provider GitHub artifacts without attempting npm publication'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -139,8 +143,16 @@ jobs:
         id: npm-auth
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          SKIP_NPM: ${{ inputs.skip_npm }}
+          RELEASE_SCOPE: ${{ inputs.packages }}
         run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
+          set -euo pipefail
+          if [ "$SKIP_NPM" = 'true' ]; then
+            test "$GITHUB_EVENT_NAME" = 'workflow_dispatch'
+            test "$RELEASE_SCOPE" = 'provider'
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo 'npm publication explicitly skipped for this provider release. Publish the exact artifact after access is restored.' >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$NODE_AUTH_TOKEN" ]; then
             echo 'available=true' >> "$GITHUB_OUTPUT"
           else
             echo 'available=false' >> "$GITHUB_OUTPUT"

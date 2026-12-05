@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.7
+
+- Keep Suno and image task previews pending until completion is confirmed, and return image URLs or Base64 only for completed results.
+- Preserve valid Suno lyrics, chat-format results and Seedream partial successes while rejecting completed image tasks with no image.
+
 ## 2026.12.6
 
 - Add Gemini 4 Carbon, Hydrogen and Argon to the collection with Chat Completions pricing and route-specific reasoning controls.
