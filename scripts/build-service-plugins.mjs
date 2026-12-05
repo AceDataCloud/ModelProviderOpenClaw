@@ -289,8 +289,8 @@ The local archive works before registry publication. Set \`ACEDATA_ACEMUSIC_API_
     const hasTraceIds = Object.values(contract.endpoints).some(endpoint => endpoint.operation === "batch" && endpoint.properties.trace_ids);
     const refs = hasTraceIds ? "task IDs or trace IDs" : "task IDs";
     const refsZh = hasTraceIds ? "任务 ID 或 Trace ID" : "任务 ID";
-    readme += `\n## Task batch completeness\n\nVersion ${version} or later checks unfiltered batches of explicit ${refs}. A response missing a requested task is an error; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.\n`;
-    chinese += `\n## 任务批量查询完整性\n\n${version} 或更高版本会检查未附加筛选条件的${refsZh}批量查询；若响应缺少请求的任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。\n`;
+    readme += `\n## Task batch completeness\n\nVersion ${version} or later verifies returned single-task IDs when present and checks unfiltered batches of explicit ${refs}. Missing or unexpected task records are errors; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.\n`;
+    chinese += `\n## 任务批量查询完整性\n\n${version} 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的${refsZh}批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。\n`;
   }
   if (def.service === "nano-banana") {
     readme += `\n## Editing geometry\n\nIn version ${version} or later, omitting the edit aspect ratio preserves the reference-image behavior of the API; choose \`1:1\` explicitly for a square canvas or \`auto\` for prompt-based selection. The original Nano Banana and Nano Banana 2 Lite variants accept 1K only.\n`;

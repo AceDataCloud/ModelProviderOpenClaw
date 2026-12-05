@@ -244,6 +244,12 @@ export class ServiceClient {
         signal?.throwIfAborted();
         const request = prepare(service, tool, { ...params, action: "retrieve", ...(id ? { id } : {}), ...(trace ? { trace_id: trace } : {}) });
         const body = await this.request(request, signal);
+        const row = record(body);
+        const returnedId = typeof row.id === "string" ? row.id : row.task_id;
+        if (typeof id === "string" && typeof returnedId === "string" && taskReference(id) !== taskReference(returnedId))
+          throw new Error("Task response does not match the requested ID. Query the original task again; do not submit new generation requests.");
+        if (typeof trace === "string" && typeof row.trace_id === "string" && taskReference(trace) !== taskReference(row.trace_id))
+          throw new Error("Task response does not match the requested trace ID. Query the original task again; do not submit new generation requests.");
         const result = settle(body, String(id || record(body).id || ""), true);
         if (result.status !== "pending" || Date.now() >= end) return result;
         await delay(Math.min(5000, end - Date.now()), signal);
@@ -282,6 +288,7 @@ export class ServiceClient {
           return taskReference(expectedBatch!.kind === "ids" ? row.id ?? row.task_id ?? task.id : row.trace_id ?? task.trace_id ?? record(row.response).trace_id);
         }));
         if (expectedBatch.refs.some(ref => !received.has(ref))) throw new Error("Batch response omitted requested task IDs. Query the same tasks individually; do not submit new generation requests.");
+        if ([...received].some(ref => !ref || !expectedBatch!.refs.includes(ref))) throw new Error("Batch response contained an unexpected task ID. Query the original tasks individually.");
       }
       const results = items.map(item => { const id = String(record(item).id ?? record(item).task_id ?? ""); try { return settle(item, id, true); } catch { return { status: "failed", success: false, task_id: id, trace_id: "", media_urls: [], data: {}, result: {} } as ServiceResult; } });
       const status = results.some(r => r.status === "pending") ? "pending" : results.some(r => r.status === "failed") ? "failed" : results.some(r => r.status === "partial") ? "partial" : "succeeded";

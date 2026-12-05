@@ -78,7 +78,7 @@ The API determines the charge. Some official variants settle against actual inpu
 
 ## Task batch completeness
 
-Version 0.1.5 or later checks unfiltered batches of explicit task IDs or trace IDs. A response missing a requested task is an error; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.
+Version 0.1.5 or later verifies returned single-task IDs when present and checks unfiltered batches of explicit task IDs or trace IDs. Missing or unexpected task records are errors; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.
 
 ## 中文完整指南
 
@@ -187,4 +187,4 @@ openclaw infer image generate --model ace-gpt-image/gpt-image-2 --prompt "A blue
 
 ## 任务批量查询完整性
 
-0.1.5 或更高版本会检查未附加筛选条件的任务 ID 或 Trace ID批量查询；若响应缺少请求的任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。
+0.1.5 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的任务 ID 或 Trace ID批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。

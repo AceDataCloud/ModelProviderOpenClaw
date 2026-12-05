@@ -51,6 +51,25 @@ describe("batch task completeness", () => {
     expect(result).toMatchObject({ status: "succeeded", data: [{ task_id: first }] });
   });
 
+  it("rejects unexpected batch records and mismatched single-task responses", async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(Response.json({ data: [done(first), done(second)] }))
+      .mockResolvedValueOnce(Response.json(done(second)));
+    const client = new ServiceClient("fixture-key", fetchFn);
+    await expect(client.invoke(serviceById("suno"), "suno_tasks_retrieve_batch", { ids: [first] })).rejects.toThrow("unexpected task ID");
+    await expect(client.invoke(serviceById("suno"), "suno_task_retrieve", { task_id: first })).rejects.toThrow("does not match the requested ID");
+  });
+
+  it("rejects a mismatched trace response while accepting matching UUIDs with different case", async () => {
+    const uuid = "abcdef01-2222-4222-8222-222222222222";
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(Response.json({ ...done(first), trace_id: "trace-b" }))
+      .mockResolvedValueOnce(Response.json(done(uuid.toUpperCase())));
+    const client = new ServiceClient("fixture-key", fetchFn);
+    await expect(client.invoke(serviceById("gpt-image"), "gpt_image_task_retrieve", { trace_id: "trace-a" })).rejects.toThrow("does not match the requested trace ID");
+    expect((await client.invoke(serviceById("suno"), "suno_task_retrieve", { task_id: uuid })).success).toBe(true);
+  });
+
   it("keeps filtered and list-style batch requests working", async () => {
     const fetchFn = vi.fn().mockImplementation(async () => Response.json({ data: [] }));
     const client = new ServiceClient("fixture-key", fetchFn);
