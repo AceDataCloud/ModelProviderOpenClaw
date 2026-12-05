@@ -3,7 +3,7 @@
 Generate and edit images with `qwen-image-3.0` or `qwen-image-3.0-pro` through Ace Data Cloud. The native provider is `ace-qwen-image`. It supports up to six outputs and three reference images per request.
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/qwen-image-openclaw@0.1.1
+openclaw plugins install clawhub:@acedatacloud/qwen-image-openclaw@0.1.0
 openclaw models auth login --provider ace-qwen-image --method api-key
 openclaw plugins inspect ace-qwen-image --runtime --json
 ```
@@ -23,7 +23,7 @@ Prompts and reference images are sent to `api.acedata.cloud`. Generation and edi
 通过 Ace Data Cloud 的 `qwen-image-3.0` 和 `qwen-image-3.0-pro` 生成或编辑图像。原生图片 Provider 为 `ace-qwen-image`，每次最多输出六张图片，最多接收三张参考图。
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/qwen-image-openclaw@0.1.1
+openclaw plugins install clawhub:@acedatacloud/qwen-image-openclaw@0.1.0
 openclaw models auth login --provider ace-qwen-image --method api-key
 openclaw plugins inspect ace-qwen-image --runtime --json
 ```

@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/qwen-image-openclaw",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "Qwen Image by Ace Data Cloud: native image generation and 3 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",

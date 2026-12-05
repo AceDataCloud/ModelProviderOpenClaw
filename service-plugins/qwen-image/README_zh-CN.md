@@ -3,7 +3,7 @@
 通过 Ace Data Cloud 的 `qwen-image-3.0` 和 `qwen-image-3.0-pro` 生成或编辑图像。原生图片 Provider 为 `ace-qwen-image`，每次最多输出六张图片，最多接收三张参考图。
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/qwen-image-openclaw@0.1.1
+openclaw plugins install clawhub:@acedatacloud/qwen-image-openclaw@0.1.0
 openclaw models auth login --provider ace-qwen-image --method api-key
 openclaw plugins inspect ace-qwen-image --runtime --json
 ```
