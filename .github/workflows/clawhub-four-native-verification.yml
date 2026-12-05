@@ -14,9 +14,6 @@ jobs:
       matrix:
         service: [suno, gpt-image, nano-banana, seedream]
     env:
-      OPENCLAW_HOME: ${{ runner.temp }}/home-${{ matrix.service }}
-      OPENCLAW_STATE_DIR: ${{ runner.temp }}/state-${{ matrix.service }}
-      OPENCLAW_CONFIG_PATH: ${{ runner.temp }}/state-${{ matrix.service }}/openclaw.json
       SERVICE: ${{ matrix.service }}
       OPENCLAW_VERSION: '2026.12.3'
     steps:
@@ -34,6 +31,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/host" --no-audit --no-fund --package-lock=false "openclaw@$OPENCLAW_VERSION" 2>&1 | tee evidence/host-npm-install.log
           node "$RUNNER_TEMP/host/node_modules/openclaw/openclaw.mjs" --version | tee evidence/host-version.txt
       - name: Install exact public plugin and verify the runtime
+        env:
+          OPENCLAW_HOME: ${{ runner.temp }}/home-${{ matrix.service }}
+          OPENCLAW_STATE_DIR: ${{ runner.temp }}/state-${{ matrix.service }}
+          OPENCLAW_CONFIG_PATH: ${{ runner.temp }}/state-${{ matrix.service }}/openclaw.json
         run: |
           set -euo pipefail
           mkdir -p "$OPENCLAW_HOME" "$OPENCLAW_STATE_DIR" evidence
