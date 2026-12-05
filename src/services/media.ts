@@ -30,6 +30,23 @@ export function configureGptImageCapabilities(provider: ImageProvider): void {
     backgroundsByModel: Object.fromEntries(nonGptModels.map(model => [model, []])),
   };
 }
+export function configureSeedreamCapabilities(provider: ImageProvider): void {
+  const pro = "doubao-seedream-5-0-pro-260628";
+  const lite = "doubao-seedream-5-0-lite-260128";
+  const next = "doubao-seedream-5-5-261028";
+  const flash = "doubao-seedream-5-0-flash-260915";
+  const old = ["doubao-seedream-4-0-250828", "doubao-seedream-4-5-251128"];
+  provider.capabilities.generate.maxCount = 15;
+  provider.capabilities.edit = {
+    ...provider.capabilities.edit, supportsSize: true, supportsResolution: true, maxCount: 15, maxInputImages: 14,
+    maxInputImagesByModel: { [pro]: 10, [lite]: 14, [next]: 10, [flash]: 10, ...Object.fromEntries(old.map(model => [model, 14])) },
+  };
+  provider.capabilities.output = {
+    formats: ["png", "jpeg"], formatsByModel: Object.fromEntries(old.map(model => [model, []])),
+    backgrounds: ["auto", "transparent", "opaque"],
+    backgroundsByModel: { [pro]: ["transparent", "opaque"], [flash]: ["transparent", "opaque"], [lite]: [], ...Object.fromEntries(old.map(model => [model, []])) },
+  };
+}
 function configured(service: string, cfg?: ImageRequest["cfg"], agentDir?: string): boolean {
   return !!record(record(record(cfg?.plugins?.entries?.acedatacloud?.config).serviceCredentials)[service]).apiKey || !!cfg?.models?.providers?.acedatacloud?.apiKey || !!(process.env.ACEDATA_API_KEY || process.env.ACEDATACLOUD_API_KEY) || isProviderApiKeyConfigured({ provider: "acedatacloud", agentDir });
 }
@@ -200,6 +217,7 @@ export function registerMediaProviders(api: OpenClawPluginApi, options: MediaReg
       },
     };
     if (id === "gpt-image") configureGptImageCapabilities(provider);
+    if (id === "seedream") configureSeedreamCapabilities(provider);
     api.registerImageGenerationProvider(provider);
     catalog(api, provider.id, "image_generation", models, service.label, provider.capabilities, options.authEnvVars);
   }

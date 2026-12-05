@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/seedream-openclaw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Seedream by Ace Data Cloud: native image generation and 5 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",
