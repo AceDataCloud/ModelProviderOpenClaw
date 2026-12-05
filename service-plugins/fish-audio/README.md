@@ -3,7 +3,7 @@
 Use the independent `ace-fish-audio` speech provider for Fish Audio text-to-speech through Ace Data Cloud. Seven optional tools cover speech synthesis, voice discovery, voice creation, and original-task lookup. This integration is maintained by Ace Data Cloud; it is not the Fish Audio official plugin. It can coexist with OpenClaw's `fish-audio` provider and the Ace collection.
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/fish-audio-openclaw@0.1.0
+openclaw plugins install clawhub:@acedatacloud/fish-audio-openclaw@0.1.1
 openclaw models auth login --provider ace-fish-audio --method api-key
 openclaw plugins inspect ace-fish-audio --runtime --json
 ```
@@ -27,7 +27,7 @@ For an asynchronous request preserve its `task_id`. After a timeout, polling err
 通过独立的 `ace-fish-audio` 语音 Provider 使用 Ace Data Cloud 的 Fish Audio 文字转语音。七个可选工具支持语音合成、音色查询、音色创建和原任务查询。此插件由 Ace Data Cloud 维护，不是 Fish Audio 官方插件，可与 OpenClaw 的 `fish-audio` Provider 和 Ace 合集共存。
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/fish-audio-openclaw@0.1.0
+openclaw plugins install clawhub:@acedatacloud/fish-audio-openclaw@0.1.1
 openclaw models auth login --provider ace-fish-audio --method api-key
 openclaw plugins inspect ace-fish-audio --runtime --json
 ```

@@ -9,6 +9,7 @@ it.each([
   { scope: "seedream", name: "@acedatacloud/seedream-openclaw", version: "0.1.2" },
   { scope: "nano-banana", name: "@acedatacloud/nano-banana-openclaw", version: "0.1.5" },
   { scope: "suno", name: "@acedatacloud/suno-openclaw", version: "0.1.6" },
+  { scope: "fish-audio", name: "@acedatacloud/fish-audio-openclaw", version: "0.1.1" },
   { scope: "google-search", name: "@acedatacloud/serp-openclaw", version: "0.1.1" },
   { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
   { scope: "shorturl", name: "@acedatacloud/shorturl-openclaw", version: "0.1.0" },
