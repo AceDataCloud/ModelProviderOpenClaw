@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/fish-audio-openclaw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fish Audio by Ace Data Cloud: native speech generation and 7 optional service tools for OpenClaw.",
   "keywords": [
     "openclaw-plugin",
