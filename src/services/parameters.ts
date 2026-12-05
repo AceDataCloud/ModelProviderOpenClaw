@@ -98,15 +98,22 @@ export function finalizePayload(service: string, body: Values, endpoint: Endpoin
   }
   if (service === "seedance" && body.frames !== undefined) delete body.duration;
   if (service === "seedream" && endpoint.path.endsWith("/images")) {
-    if (["edit", "decompose"].includes(endpoint.operation)) required(body, ["image"]);
-    if (endpoint.operation !== "decompose") required(body, ["prompt"]);
-    if (body.model === "doubao-seedream-5-0-pro-260628") {
+    const decompose = body.layer_decomposition === true;
+    if (endpoint.operation === "edit" || decompose) required(body, ["image"]);
+    if (!decompose) required(body, ["prompt"]);
+    const images = Array.isArray(body.image) ? body.image : body.image ? [body.image] : [];
+    if (["doubao-seedream-5-0-pro-260628", "doubao-seedream-5-5-261028", "doubao-seedream-5-0-flash-260915"].includes(String(body.model))) {
       delete body.stream;
-      if ((Array.isArray(body.image) ? body.image : body.image ? [body.image] : []).length > 10) throw new Error("Seedream Pro accepts at most 10 input images.");
-      if (body.sequential_image_generation === "auto" || body.tools) throw new Error("Sequential generation and search require a supporting Lite model.");
-    } else if (body.background || body.layer_decomposition) throw new Error("Layer decomposition and background control require Seedream 5.0 Pro.");
-    if (body.layer_decomposition && body.background) throw new Error("Layer decomposition and background control cannot be combined.");
-    if (body.background === "transparent") body.output_format = "png";
+      if (decompose && images.length !== 1) throw new Error("Layer decomposition requires exactly one reference image.");
+    }
+    if (body.sequential_image_generation === "auto" && body.sequential_image_generation_options && typeof body.sequential_image_generation_options === "object") {
+      const count = (body.sequential_image_generation_options as Values).max_images;
+      if (typeof count === "number" && images.length + count > 15) throw new Error("Reference and generated images together cannot exceed 15.");
+    }
+    if (body.background === "transparent") {
+      if (["doubao-seedream-5-0-pro-260628", "doubao-seedream-5-0-flash-260915"].includes(String(body.model)) && !images.length) throw new Error("Transparent Pro or Flash output requires a transparent reference image.");
+      body.output_format = "png";
+    }
   }
   if (service === "happyhorse" && endpoint.path.endsWith("/videos")) {
     const action = String(body.action ?? "generate");

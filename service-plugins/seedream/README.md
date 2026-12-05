@@ -70,6 +70,12 @@ Prompts/reference URLs go to https://api.acedata.cloud; billable operations cons
 
 [Source](https://github.com/AceDataCloud/OpenClawProvider) · [Pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [Issues](https://github.com/AceDataCloud/OpenClawProvider/issues)
 
+## Models and image options
+
+The generation and edit tools list 6 public API model IDs: `doubao-seedream-5-0-pro-260628`, `doubao-seedream-5-0-lite-260128`, `doubao-seedream-5-5-261028`, `doubao-seedream-5-0-flash-260915`, `doubao-seedream-4-0-250828`, `doubao-seedream-4-5-251128`. Availability and pricing depend on the selected model and account. The decomposition tool keeps 5.0 Pro as its default and also accepts 5.5 or 5.0 Flash. Give it exactly one reference image; 5.5 alone accepts `layer_decomposition_options` with `max_images` (2–100) and `text_recognition`.
+
+5.5 supports transparent text-to-image. Transparent output with Pro or Flash requires a transparent reference image. Output is PNG. Image groups are available on Lite and 4.x; the combined reference and requested output count must not exceed 15. Search is available on Lite. Unsupported combinations fail without switching the requested model.
+
 ## 中文完整指南
 
 # Seedream by Ace Data Cloud：OpenClaw 完整接入指南
@@ -168,3 +174,9 @@ openclaw infer image generate --model ace-seedream/doubao-seedream-5-0-lite-2601
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。
 
 [官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/seedream-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/OpenClawProvider/issues)
+
+## 型号和图像选项
+
+生成及编辑工具列出 6 个公开 API 型号：`doubao-seedream-5-0-pro-260628`, `doubao-seedream-5-0-lite-260128`, `doubao-seedream-5-5-261028`, `doubao-seedream-5-0-flash-260915`, `doubao-seedream-4-0-250828`, `doubao-seedream-4-5-251128`。实际可用性和价格取决于所选型号与账户。图层拆分默认仍使用 5.0 Pro，也可以选择 5.5 或 5.0 Flash，并且必须提供一张参考图。只有 5.5 支持 `layer_decomposition_options` 的 `max_images`（2–100）和 `text_recognition`。
+
+5.5 支持文字生成透明图；Pro 和 Flash 的透明输出需要透明参考图，输出格式为 PNG。Lite 和 4.x 支持组图，参考图与请求生成图的总数不能超过 15。联网搜索由 Lite 支持。参数组合不支持时会报错，不会替换所选型号。
