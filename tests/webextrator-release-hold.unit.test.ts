@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, it } from "vitest";
 
-it("keeps WebExtrator out of all releases and rejects its explicit scope even for old public metadata", () => {
+it("skips held and transferred packages when recovering an old public release", () => {
   const root = mkdtempSync(join(tmpdir(), "webextrator-hold-"));
   try {
     const packages = join(root, "packages");
@@ -21,9 +21,10 @@ it("keeps WebExtrator out of all releases and rejects its explicit scope even fo
     const provider = pack("@acedatacloud/openclaw-provider", "2026.12.4");
     const claude = pack("@acedatacloud/claude-openclaw", "0.1.0");
     pack("@acedatacloud/webextrator-openclaw", "0.1.0");
-    for (const [dir, name] of [["claude", "@acedatacloud/claude-openclaw"], ["webextrator", "@acedatacloud/webextrator-openclaw"]]) {
+    pack("@acedatacloud/suno-openclaw", "0.1.6");
+    for (const [dir, name] of [["suno", "@acedatacloud/suno-openclaw"], ["claude", "@acedatacloud/claude-openclaw"], ["webextrator", "@acedatacloud/webextrator-openclaw"]]) {
       mkdirSync(join(services, dir), { recursive: true });
-      // This reproduces a pre-hold tag, whose WebExtrator package was public.
+      // These rows predate the Suno handoff and the WebExtrator hold.
       writeFileSync(join(services, dir, "package.json"), JSON.stringify({ name, version: "0.1.0", publishConfig: { access: "public" } }));
     }
     const output = join(root, "selected");
@@ -37,15 +38,14 @@ it("keeps WebExtrator out of all releases and rejects its explicit scope even fo
       cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "claude" },
     });
     expect(readdirSync(claudeOutput)).toEqual([claude]);
-    let failure = "";
-    try {
-      execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", join(root, "blocked")], {
-        cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "webextrator" }, stdio: "pipe",
-      });
-    } catch (error) {
-      failure = String((error as { stderr?: Buffer }).stderr);
+    for (const [scope, message] of [
+      ["suno", "Suno is released from AceDataCloud/Skills"],
+      ["webextrator", "WebExtrator release is on hold"],
+    ]) {
+      expect(() => execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", join(root, "blocked")], {
+        cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: scope }, stdio: "pipe",
+      })).toThrow(message);
     }
-    expect(failure).toContain("WebExtrator release is on hold");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -59,6 +59,7 @@ it("marks fresh WebExtrator packages private and keeps the hold in the release w
     const workflow = readFileSync(path, "utf8");
     const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
     expect(choices).not.toContain("webextrator");
+    expect(choices).not.toContain("suno");
     expect(choices).toContain("claude");
     expect(workflow).toContain('test "$GITHUB_REF" = refs/heads/main');
   }

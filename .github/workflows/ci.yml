@@ -103,16 +103,13 @@ jobs:
         env:
           SERVICE_PLUGIN_HOST: ${{ runner.temp }}/openclaw-stable/node_modules/openclaw/openclaw.mjs
         run: |
-          # This release has five service plugins available on both npm and ClawHub.
+          # Keep the public compatibility checks from this release for packages
+          # still owned here. Skills covers Suno on its own release workflow.
           git fetch --depth=1 origin refs/tags/v2026.11.13
           git worktree add --detach "$RUNNER_TEMP/openclaw-published-source" FETCH_HEAD
-          cd "$RUNNER_TEMP/openclaw-published-source"
-          ln -s "$GITHUB_WORKSPACE/ModelProviderOpenClaw/node_modules" node_modules
-          pnpm build
-          node scripts/build-service-plugins.mjs
-          SERVICE_PLUGIN_CHANNEL=clawhub node scripts/check-service-plugins.mjs
-          SERVICE_PLUGIN_CHANNEL=npm node scripts/check-service-plugins.mjs
-          cd "$GITHUB_WORKSPACE/ModelProviderOpenClaw"
+          for channel in clawhub npm; do
+            SERVICE_PLUGIN_CHANNEL="$channel" SERVICE_PLUGIN_RELEASE_ROOT="$RUNNER_TEMP/openclaw-published-source" node scripts/check-service-plugins.mjs
+          done
 
           # The separately shipped ACE Music 0.2.0 has an npm release.
           export OPENCLAW_HOME="$RUNNER_TEMP/published-home-acemusic"

@@ -1,8 +1,10 @@
 # Provider architecture and distribution
 
-## Decision
+The standalone `@acedatacloud/suno-openclaw` plugin (runtime ID `ace-suno`) is maintained and released from [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw/suno). The following decision records the earlier combined provider design.
 
-Maintain one canonical implementation in this repository. The full `@acedatacloud/openclaw-provider` collection remains available; five brand-specific packages expose only Suno, Seedance, HappyHorse, GPT Image or Nano Banana for independent discovery and installation.
+## Original decision
+
+The original combined `@acedatacloud/openclaw-provider` shared its implementation with five independently installable plugins for Suno, Seedance, HappyHorse, GPT Image and Nano Banana.
 Keep chat, search, shared transport, native media adapters and per-service contracts in separate modules.
 
 | Option | Installation and auth | Maintenance/review | Discovery | Decision |

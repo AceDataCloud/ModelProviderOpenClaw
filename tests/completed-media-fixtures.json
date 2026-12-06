@@ -19,29 +19,5 @@
       "task_id": "3fcb7824-e35d-473e-9bde-c66bc338597b",
       "trace_id": "082de106-1b3e-4295-9cc4-4139319f820b"
     }
-  },
-  "music": {
-    "task": "1ec31ee3-32a0-4fa8-a6a4-363f0955967b",
-    "response": {
-      "success": true,
-      "task_id": "1ec31ee3-32a0-4fa8-a6a4-363f0955967b",
-      "trace_id": "2f822600-d258-4cb9-a92e-a0a99f63807e",
-      "data": [
-        {
-          "id": "f039d4eb-feee-4d5e-81aa-9dc4df901551",
-          "audio_url": "https://cdn.acedata2.cloud/suno/f039d4eb-feee-4d5e-81aa-9dc4df901551.mp3",
-          "model": "chirp-v6",
-          "state": "succeeded",
-          "duration": 54.2
-        },
-        {
-          "id": "04ba87d8-bd8f-4f8e-bd05-45cfbd94d53d",
-          "audio_url": "https://cdn.acedata2.cloud/suno/04ba87d8-bd8f-4f8e-bd05-45cfbd94d53d.mp3",
-          "model": "chirp-v6",
-          "state": "succeeded",
-          "duration": 54.24
-        }
-      ]
-    }
   }
 }
