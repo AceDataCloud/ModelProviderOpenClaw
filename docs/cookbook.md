@@ -1,9 +1,9 @@
 # Configure the Ace Data Cloud model provider
 
-Install the LLM preview by its exact version in the OpenClaw instance you use. The stable combined release remains available for existing workflows. Inspect the installed plugin before selecting a model.
+Install the stable model provider in the OpenClaw instance you use. To pin this release, append `@2026.12.8` to the ClawHub package name. Inspect the installed plugin before selecting a model.
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/openclaw-provider@2026.12.6-llm.1
+openclaw plugins install clawhub:@acedatacloud/openclaw-provider
 openclaw onboard --auth-choice acedatacloud-api-key
 openclaw plugins inspect acedatacloud --runtime --json
 openclaw models list --provider acedatacloud --all

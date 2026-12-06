@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/openclaw-provider",
-  "version": "2026.12.6-llm.1",
+  "version": "2026.12.8",
   "description": "Unified Ace Data Cloud LLM provider for OpenClaw with API key authentication, streaming, and model tool calling.",
   "keywords": [
     "openclaw",
@@ -86,7 +86,7 @@
     "install": {
       "clawhubSpec": "@acedatacloud/openclaw-provider",
       "npmSpec": "@acedatacloud/openclaw-provider",
-      "defaultChoice": "npm",
+      "defaultChoice": "clawhub",
       "minHostVersion": ">=2026.6.8"
     },
     "compat": {
