@@ -162,6 +162,7 @@ jobs:
           path: release
       - name: Publish the immutable archive and verify public npm bytes
         env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_RELEASE_SCOPE: provider
           NPM_PROVIDER_CURRENT: ${{ needs.archive.outputs.current }}
           VERSION: ${{ needs.archive.outputs.version }}
@@ -214,8 +215,6 @@ jobs:
       package_artifact_name: stable-provider
       source_repo: ${{ github.repository }}
       source_commit: ${{ needs.archive.outputs.source }}
-      source_ref: v${{ needs.archive.outputs.version }}
-      owner: acedatacloud
       family: code-plugin
       version: ${{ needs.archive.outputs.version }}
       tags: ${{ needs.archive.outputs.current == 'true' && 'latest' || 'backfill' }}

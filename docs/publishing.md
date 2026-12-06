@@ -8,7 +8,7 @@ CI checks the provider at the source commit. The publisher projects the allocate
 
 | Registry | Configuration for `@acedatacloud/openclaw-provider` |
 | --- | --- |
-| npm | In [package access settings](https://www.npmjs.com/package/@acedatacloud/openclaw-provider/access), add a GitHub Actions trusted publisher. Set organization to `AceDataCloud`, repository to `ModelProviderOpenClaw`, and workflow filename to `publish-provider.yml`. Leave environment blank and allow direct `npm publish`. The hosted runner requests a short-lived OIDC credential. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) |
+| npm | The publish step reads the AceDataCloud organization Actions secret `NPM_TOKEN`. Rotate it with an npm granular token granting direct package publishing to the `@acedatacloud` scope, and preserve the secret's repository access. The package also supports token-free [trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions using `AceDataCloud/ModelProviderOpenClaw`, workflow `publish-provider.yml`, no environment and direct publish permission. |
 | ClawHub | Bind the same repository and workflow filename to the existing scoped package. The CI completion event dispatches this workflow so ClawHub can verify the GitHub OIDC identity. [ClawHub trusted publishing](https://docs.openclaw.ai/clawhub/publishing#trusted-publishing-for-packages) |
 
 ## Retry a release
