@@ -1,0 +1,242 @@
+name: Publish stable model provider
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ci_run:
+        description: Successful push CI run on main. Selected automatically after CI.
+        required: false
+        type: string
+      version:
+        description: Repair an existing stable version using its GitHub Release archive.
+        required: false
+        type: string
+
+permissions: {}
+concurrency:
+  group: stable-model-provider-release-${{ github.event_name }}
+  queue: max
+
+jobs:
+  dispatch:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start publication with a workflow-dispatch OIDC identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: gh workflow run publish-provider.yml -R "$GITHUB_REPOSITORY" --ref main -f "ci_run=$RUN"
+
+  archive:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      source: ${{ steps.plan.outputs.source }}
+      digest: ${{ steps.asset.outputs.digest }}
+      current: ${{ steps.plan.outputs.current }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retrieve the verified main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN: ${{ inputs.ci_run }}
+          REPAIR: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$REPAIR" ]]; then
+            [[ -z "$CI_RUN" && "$REPAIR" =~ ^[0-9]{4}\.[0-9]+\.[0-9]+$ ]]
+            exit 0
+          fi
+          [[ "$CI_RUN" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN")
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml" --jq .id)
+          jq -e --argjson workflow "$workflow_id" --arg repo "$GITHUB_REPOSITORY" '
+            .workflow_id == $workflow and .event == "push" and .conclusion == "success"
+            and .head_branch == "main" and .head_repository.full_name == $repo' <<<"$run" >/dev/null
+          sha=$(jq -r .head_sha <<<"$run")
+          git merge-base --is-ancestor "$sha" origin/main
+          gh run download "$CI_RUN" -R "$GITHUB_REPOSITORY" -n provider-package -D "$RUNNER_TEMP/ci"
+          git worktree add --detach "$RUNNER_TEMP/provider-source" "$sha"
+          echo "PROVIDER_SOURCE=$sha" >> "$GITHUB_ENV"
+      - name: Select the next calendar version or resume a release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPAIR: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidates=("$RUNNER_TEMP"/ci/ci-public-artifacts/acedatacloud-openclaw-provider-*.tgz)
+          [[ ${#candidates[@]} -eq 1 ]]
+          python3 scripts/provider-release.py select "${candidates[0]}" "$RUNNER_TEMP/existing" "$REPAIR"
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.create == 'true'
+        with:
+          node-version: '24.16.0'
+      - uses: pnpm/action-setup@v4
+        if: steps.plan.outputs.create == 'true'
+        with:
+          version: 9.15.4
+      - name: Package the tested build and create the GitHub release
+        if: steps.plan.outputs.create == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          SOURCE: ${{ steps.plan.outputs.source }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/provider-source"
+          pnpm install --frozen-lockfile
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          for (const file of ["package.json", "openclaw.plugin.json"]) {
+            const manifest = JSON.parse(readFileSync(file));
+            manifest.version = process.env.VERSION;
+            writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n");
+          }
+          JS
+          pnpm build
+          mkdir -p "$RUNNER_TEMP/build"
+          pnpm pack --pack-destination "$RUNNER_TEMP/build"
+          asset="$RUNNER_TEMP/build/acedatacloud-openclaw-provider-$VERSION.tgz"
+          python3 "$GITHUB_WORKSPACE/scripts/provider-release.py" check-ci "$asset" "$RUNNER_TEMP"/ci/ci-public-artifacts/acedatacloud-openclaw-provider-*.tgz "$VERSION"
+          gh release create "v$VERSION" "$asset" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --generate-notes --latest
+      - name: Verify the GitHub release and select its exact archive
+        id: asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          SOURCE: ${{ steps.plan.outputs.source }}
+          CREATED: ${{ steps.plan.outputs.create }}
+        run: |
+          set -eu
+          name="acedatacloud-openclaw-provider-$VERSION.tgz"
+          mkdir -p "$RUNNER_TEMP/release"
+          if [ "$CREATED" = true ]; then
+            gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "$name" -D "$RUNNER_TEMP/release"
+            cmp "$RUNNER_TEMP/build/$name" "$RUNNER_TEMP/release/$name"
+          else
+            cp "$RUNNER_TEMP/existing/$name" "$RUNNER_TEMP/release/$name"
+          fi
+          git fetch -q origin "refs/tags/v$VERSION"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$SOURCE"
+          digest=$(sha256sum "$RUNNER_TEMP/release/$name" | cut -d' ' -f1)
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" | jq -e --arg n "$name" --arg d "sha256:$digest" '(.draft or .prerelease | not) and any(.assets[]; .name == $n and .digest == $d)'
+          echo "digest=sha256:$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stable-provider
+          path: ${{ runner.temp }}/release/*.tgz
+          if-no-files-found: error
+
+  npm:
+    needs: archive
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: stable-provider
+          path: release
+      - name: Publish the immutable archive and verify public npm bytes
+        env:
+          NPM_RELEASE_SCOPE: provider
+          NPM_PROVIDER_CURRENT: ${{ needs.archive.outputs.current }}
+          VERSION: ${{ needs.archive.outputs.version }}
+          DIGEST: ${{ needs.archive.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "${DIGEST#sha256:}  release/acedatacloud-openclaw-provider-$VERSION.tgz" | sha256sum -c -
+          node scripts/publish-release-artifacts.mjs release
+          mkdir "$RUNNER_TEMP/npm-readback"
+          npm pack "@acedatacloud/openclaw-provider@$VERSION" --ignore-scripts --registry=https://registry.npmjs.org --pack-destination "$RUNNER_TEMP/npm-readback"
+          cmp "release/acedatacloud-openclaw-provider-$VERSION.tgz" "$RUNNER_TEMP/npm-readback/acedatacloud-openclaw-provider-$VERSION.tgz"
+          if [ "$NPM_PROVIDER_CURRENT" = true ]; then
+            test "$(npm view @acedatacloud/openclaw-provider dist-tags.latest --registry=https://registry.npmjs.org)" = "$VERSION"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-publication-receipt
+          path: npm-publication-receipt.json
+          if-no-files-found: ignore
+
+  clawhub-status:
+    needs: archive
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the exact public ClawHub artifact
+        id: check
+        env:
+          VERSION: ${{ needs.archive.outputs.version }}
+          DIGEST: ${{ needs.archive.outputs.digest }}
+          SOURCE: ${{ needs.archive.outputs.source }}
+          CURRENT: ${{ needs.archive.outputs.current }}
+        run: python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT"
+
+  clawhub:
+    needs: [archive, clawhub-status]
+    if: needs.clawhub-status.outputs.publish == 'true'
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: openclaw/clawhub/.github/workflows/package-publish.yml@f583355c96b4011706e9e0a6b7913cca2bcda89f
+    with:
+      package_artifact_name: stable-provider
+      source_repo: ${{ github.repository }}
+      source_commit: ${{ needs.archive.outputs.source }}
+      source_ref: v${{ needs.archive.outputs.version }}
+      owner: acedatacloud
+      family: code-plugin
+      version: ${{ needs.archive.outputs.version }}
+      tags: ${{ needs.archive.outputs.current == 'true' && 'latest' || 'backfill' }}
+      dry_run: false
+      wait_for_publication: true
+      publication_timeout_minutes: 40
+
+  verify-clawhub:
+    needs: [archive, clawhub-status, clawhub]
+    if: ${{ !cancelled() && needs.archive.result == 'success' && needs.clawhub-status.result == 'success' && (needs.clawhub.result == 'success' || needs.clawhub.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read back the public version, source and archive integrity
+        env:
+          VERSION: ${{ needs.archive.outputs.version }}
+          DIGEST: ${{ needs.archive.outputs.digest }}
+          SOURCE: ${{ needs.archive.outputs.source }}
+          CURRENT: ${{ needs.archive.outputs.current }}
+        run: |
+          python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT"
+          grep -qx 'publish=false' "$GITHUB_OUTPUT"

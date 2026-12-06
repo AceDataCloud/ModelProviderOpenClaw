@@ -111,6 +111,19 @@ it("publishes an LLM preview on its own npm tag", () => {
   }
 });
 
+it("can publish through OIDC without a registry token and backfill without moving latest", () => {
+  const f = fixture();
+  try {
+    execFileSync(process.execPath, [script, f.packages], {
+      cwd: f.run,
+      env: { ...f.env, NODE_AUTH_TOKEN: "", GITHUB_ACTIONS: "true", ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.test", ACTIONS_ID_TOKEN_REQUEST_TOKEN: "fixture", NPM_PROVIDER_CURRENT: "false" },
+    });
+    expect(readFileSync(f.marker + ".args", "utf8")).toContain("--tag backfill");
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
 it("records the conflicting identity and never republishes different existing bytes", () => {
   const f = fixture();
   try {

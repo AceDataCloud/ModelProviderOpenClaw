@@ -21,6 +21,10 @@ The package name is `@acedatacloud/openclaw-provider`, and model references use 
 
 Starting with stable version `2026.12.8`, the package registers one chat provider. The earlier public combined version `2026.12.7` also provided media, speech, search and service tools. Users of those capabilities can pin that version while validating standalone replacements. [Existing media or search workflows](docs/cookbook.md#existing-media-or-search-workflows) · [GitHub releases](https://github.com/AceDataCloud/ModelProviderOpenClaw/releases)
 
+## Releases
+
+Changes to the provider package on `main` are published after CI. GitHub Releases, npm and ClawHub use the same archive. Each registry job verifies the public version independently. [Release workflow and recovery](https://github.com/AceDataCloud/ModelProviderOpenClaw/blob/main/docs/publishing.md)
+
 ## Development
 
 Use Node 24.16+ and pnpm 9.15.4. The OpenClaw SDK is pinned as a development dependency.
