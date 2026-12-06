@@ -19,10 +19,12 @@ export function registryDecision(result, integrity, spec = "artifact") {
 // Old release tags can still contain the transferred package. Recognize it so
 // recovery can skip it while validating every other archive normally.
 const skillsSunoPackage = "@acedatacloud/suno-openclaw";
+const retiredChatScopes = ["openai", "claude", "gemini", "deepseek", "glm", "kimi"];
+const retiredChatPackages = retiredChatScopes.map(service => `@acedatacloud/${service}-openclaw`);
 
 export function inspectArtifact(path) {
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" }));
-  const allowed = new Set(["@acedatacloud/openclaw-provider", skillsSunoPackage, ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
+  const allowed = new Set(["@acedatacloud/openclaw-provider", skillsSunoPackage, ...retiredChatPackages, ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
   const preview = pkg.name === "@acedatacloud/openclaw-provider" && /^\d{4}\.\d+\.\d+-llm\.[1-9]\d*$/.test(pkg.version);
   if (!allowed.has(pkg.name) || (!preview && !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version))) throw new Error("Unexpected release artifact identity");
   if (basename(path) !== `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`) throw new Error("Artifact filename differs from packed metadata");
@@ -33,10 +35,11 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
   // Apply the current hold even when recovering artifacts from an older tag
   // whose package metadata still describes WebExtrator as public.
-  const excludedPackages = new Set(["@acedatacloud/webextrator-openclaw", skillsSunoPackage]);
+  const excludedPackages = new Set(["@acedatacloud/webextrator-openclaw", skillsSunoPackage, ...retiredChatPackages]);
   if (scope === "suno") throw new Error("Suno is released from AceDataCloud/Skills");
   if (scope === "webextrator") throw new Error("WebExtrator release is on hold pending task-safety validation");
-  const standaloneScopes = ["gpt-image", "seedream", "nano-banana", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"];
+  if (retiredChatScopes.includes(scope)) throw new Error("Use @acedatacloud/openclaw-provider for new chat installations");
+  const standaloneScopes = ["gpt-image", "seedream", "nano-banana", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization"];
   if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
   const standaloneOnly = standaloneScopes.includes(scope);

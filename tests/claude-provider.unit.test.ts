@@ -23,7 +23,7 @@ function registeredProvider(): any {
 describe("independent Claude provider", () => {
   it("keeps all public Claude IDs and the exact protocol for each model", () => {
     const provider = buildClaudeProvider();
-    const manifest = JSON.parse(readFileSync(new URL("../service-plugins/claude/openclaw.plugin.json", import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-chat/claude/openclaw.plugin.json", import.meta.url), "utf8"));
     expect(provider.models.map((model) => model.id).sort()).toEqual(ids);
     expect(manifest.modelCatalog.providers["ace-claude"].models).toEqual(provider.models);
     expect(provider).toMatchObject({ baseUrl: "https://api.acedata.cloud/claude", api: "openai-completions", authHeader: true });

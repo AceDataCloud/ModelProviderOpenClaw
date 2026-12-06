@@ -15,7 +15,7 @@ const ids = [
 
 describe("independent Gemini provider", () => {
   it("projects the public model enum into both the standalone and collection with route-specific controls", () => {
-    const manifest = JSON.parse(readFileSync(new URL("../service-plugins/gemini/openclaw.plugin.json", import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-chat/gemini/openclaw.plugin.json", import.meta.url), "utf8"));
     const collection = JSON.parse(readFileSync(new URL("../openclaw.plugin.json", import.meta.url), "utf8"));
     const provider = buildGeminiProvider();
     expect(provider.models.map((model) => model.id).sort()).toEqual(ids);
@@ -73,7 +73,7 @@ describe("independent Gemini provider", () => {
   });
 
   it("packages the reviewed Gemini product image instead of the collection icon", () => {
-    const root = new URL("../service-plugins/gemini/assets/", import.meta.url);
+    const root = new URL("./fixtures/legacy-chat/gemini/assets/", import.meta.url);
     const icon = readFileSync(new URL("icon.png", root));
     const source = JSON.parse(readFileSync(new URL("product-icon-source.json", root), "utf8"));
     expect(createHash("sha256").update(icon).digest("hex")).toBe(source.sha256);

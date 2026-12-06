@@ -9,7 +9,7 @@ const ids = ["glm-3-turbo", "glm-4.5", "glm-4.5v", "glm-4.6", "glm-4.7", "glm-5"
 
 describe("independent GLM text provider", () => {
   it("publishes the complete reviewed GLM catalog with correct route, prices and image input", () => {
-    const manifest = JSON.parse(readFileSync(new URL("../service-plugins/glm/openclaw.plugin.json", import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-chat/glm/openclaw.plugin.json", import.meta.url), "utf8"));
     const provider = buildGlmProvider();
     expect(provider.models.map((model) => model.id).sort()).toEqual(ids);
     expect(manifest.modelCatalog.providers["ace-glm"].models).toEqual(provider.models);
