@@ -17,7 +17,6 @@ openclaw plugins inspect ${def.id} --runtime --json
 
 ![Find the application API Key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named API Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
 
 Allow \`ace_service_shorturl_create\` in the agent tool policy, preserving any existing allowed tools. For example, add its name to \`tools.alsoAllow\` in the OpenClaw configuration. When a user asks to shorten a public destination, call the tool with the URL and confirmation of that request, for example:
 
@@ -47,7 +46,6 @@ openclaw plugins inspect ${def.id} --runtime --json
 
 ![应用 API Key 和 Manage Keys 入口](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![创建独立 API Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
 
 在 OpenClaw 配置的 \`tools.alsoAllow\` 中加入 \`ace_service_shorturl_create\`，保留已有允许的工具。用户要求缩短公开链接时，传入目标地址并确认本次请求，例如：
 
