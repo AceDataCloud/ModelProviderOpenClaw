@@ -1,6 +1,12 @@
 name: Published distribution
 
 on:
+  workflow_call:
+    inputs:
+      provider_version:
+        description: Exact public version to install from both registries.
+        required: true
+        type: string
   pull_request:
     branches: [main]
     paths:

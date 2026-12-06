@@ -4,6 +4,10 @@ A successful push build on `main` starts [Publish stable model provider](https:/
 
 CI checks the provider at the source commit. The publisher projects the allocated version into both package manifests, compares the resulting contents with CI, and records the exact commit in the release tag. Each registry job uses the same immutable GitHub archive. GitHub Actions reports each outcome, npm verifies public tarball bytes and ClawHub verifies the public version, commit and archive digest. The independent service workflows retain their existing owners.
 
+After both registries verify, the stable workflow runs the existing published-distribution checks for that exact version. Fresh OpenClaw installations load the npm and ClawHub packages separately and compare each installed model catalog with its manifest. For model launches, verify the new model ID and its advertised capabilities against the live API.
+
+ClawHub trusted publishing ties the source commit to the GitHub run identity. For a missing ClawHub version, the publisher dispatches the upload on the immutable release tag and waits for its result. The tag run verifies its GitHub Release archive and only handles ClawHub. Older release tags that predate this dispatch support can still be verified when already public; a missing ClawHub upload on such a tag needs a maintainer backfill using the original archive and its recorded source.
+
 ## Publisher identity
 
 | Registry | Configuration for `@acedatacloud/openclaw-provider` |

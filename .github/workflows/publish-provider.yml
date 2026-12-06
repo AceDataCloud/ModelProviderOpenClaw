@@ -18,7 +18,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: stable-model-provider-release-${{ github.event_name }}
+  group: stable-model-provider-release-${{ github.event_name }}-${{ github.ref_type }}
   queue: max
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
         run: gh workflow run publish-provider.yml -R "$GITHUB_REPOSITORY" --ref main -f "ci_run=$RUN"
 
   archive:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -57,6 +57,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ -n "$REPAIR" && "$GITHUB_REF_NAME" == "v$REPAIR" ]]
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          fi
           if [[ -n "$REPAIR" ]]; then
             [[ -z "$CI_RUN" && "$REPAIR" =~ ^[0-9]{4}\.[0-9]+\.[0-9]+$ ]]
             exit 0
@@ -145,6 +149,7 @@ jobs:
           if-no-files-found: error
 
   npm:
+    if: github.ref_type == 'branch'
     needs: archive
     runs-on: ubuntu-latest
     permissions:
@@ -205,7 +210,7 @@ jobs:
 
   clawhub:
     needs: [archive, clawhub-status]
-    if: needs.clawhub-status.outputs.publish == 'true'
+    if: needs.clawhub-status.outputs.publish == 'true' && github.ref_type == 'tag'
     permissions:
       actions: read
       contents: read
@@ -222,9 +227,32 @@ jobs:
       wait_for_publication: true
       publication_timeout_minutes: 40
 
+  publish-from-release-tag:
+    needs: [archive, clawhub-status]
+    if: github.ref_type == 'branch' && needs.clawhub-status.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Run ClawHub trusted publishing at the immutable source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.archive.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # ClawHub binds the advertised source to this run's GitHub OIDC SHA.
+          # Always use the release tag so a later main commit cannot change that identity.
+          response=$(gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/publish-provider.yml/dispatches" \
+            -f "ref=v$VERSION" -f "inputs[version]=$VERSION" -F return_run_details=true)
+          run_id=$(jq -er '.workflow_run_id | numbers' <<<"$response")
+          gh run watch "$run_id" -R "$GITHUB_REPOSITORY" --interval 20 --exit-status
+
   verify-clawhub:
-    needs: [archive, clawhub-status, clawhub]
-    if: ${{ !cancelled() && needs.archive.result == 'success' && needs.clawhub-status.result == 'success' && (needs.clawhub.result == 'success' || needs.clawhub.result == 'skipped') }}
+    needs: [archive, clawhub-status, clawhub, publish-from-release-tag]
+    if: ${{ !cancelled() && needs.archive.result == 'success' && needs.clawhub-status.result == 'success' && (needs.clawhub-status.outputs.publish == 'false' || needs.clawhub.result == 'success' || needs.publish-from-release-tag.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -239,3 +267,12 @@ jobs:
         run: |
           python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT"
           grep -qx 'publish=false' "$GITHUB_OUTPUT"
+
+  verify-installs:
+    needs: [archive, npm, verify-clawhub]
+    if: github.ref_type == 'branch'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/published-distribution.yml
+    with:
+      provider_version: ${{ needs.archive.outputs.version }}
