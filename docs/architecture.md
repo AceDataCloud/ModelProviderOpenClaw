@@ -1,6 +1,6 @@
 # Provider architecture and distribution
 
-The standalone Suno plugin is maintained and released from [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw/suno). The following decision records the earlier combined provider design.
+The standalone `@acedatacloud/suno-openclaw` plugin (runtime ID `ace-suno`) is maintained and released from [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw/suno). The following decision records the earlier combined provider design.
 
 ## Original decision
 
