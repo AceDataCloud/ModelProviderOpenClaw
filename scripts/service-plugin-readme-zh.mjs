@@ -46,7 +46,6 @@ ${install}## 2. ${requiresMidjourneyAccess ? "取得已经授权的应用密钥"
 5. 确认 ${def.label} 的模型/服务权限、[当前价格和余额](${pricing})。本指南不承诺固定免费额度；实际费用取决于账号套餐、模型和请求参数。
 6. 创建后回到 Key 列表或应用卡片复制完整 token。只复制值，不加 \x60Bearer \x60、引号或空格。\x60platform-...\x60 等账号管理 Token 不能代替生成 API Key。
 
-![真实平台创建Key页：独立命名、有效期/额度/API限制；固定源截图，本指南引用日期2026-10-18](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
 
 以上是已经遮蔽真实凭据的平台原截图，不是 OpenClaw 授权对话框。不要把 Key 放进聊天提示、工具参数、截图、工作流导出或 Git 提交。
 
