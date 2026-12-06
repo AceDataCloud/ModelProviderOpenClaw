@@ -4523,7 +4523,7 @@
       }
     }
   },
-  "version": "2026.12.6-llm.1",
+  "version": "2026.12.8",
   "configContracts": {
     "secretInputs": {
       "paths": [

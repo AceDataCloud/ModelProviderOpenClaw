@@ -2,10 +2,10 @@
 
 One OpenClaw provider for OpenAI, Claude, Gemini, DeepSeek, Kimi, GLM and Grok chat models. It handles API key authentication, model selection, streaming and model tool calls through the selected model's Chat Completions, Responses or Messages endpoint. [Model catalog](docs/model-catalog.md) · [ClawHub listing](https://clawhub.ai/acedatacloud/plugins/openclaw-provider)
 
-## Install the LLM preview and select a model
+## Install and select a model
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/openclaw-provider@2026.12.6-llm.1
+openclaw plugins install clawhub:@acedatacloud/openclaw-provider
 openclaw onboard --auth-choice acedatacloud-api-key
 openclaw models list --provider acedatacloud --all
 openclaw models set acedatacloud/gpt-4.1-mini
@@ -19,7 +19,7 @@ Create an application key with access to your chosen model, then enter it at the
 
 The package name is `@acedatacloud/openclaw-provider`, and model references use `acedatacloud/<model-id>`. The unified catalog includes the model IDs of all six legacy family packages. Migrate each workflow with its own model, settings and credential scope. [Six-package migration guide](docs/cookbook.md#migrate-an-existing-chat-package)
 
-The LLM-only build in this repository registers one chat provider. The earlier public combined version `2026.12.7` also provided media, speech, search and service tools. Users of those capabilities can pin that version while validating standalone replacements. [Existing media or search workflows](docs/cookbook.md#existing-media-or-search-workflows) · [GitHub releases](https://github.com/AceDataCloud/ModelProviderOpenClaw/releases)
+Starting with stable version `2026.12.8`, the package registers one chat provider. The earlier public combined version `2026.12.7` also provided media, speech, search and service tools. Users of those capabilities can pin that version while validating standalone replacements. [Existing media or search workflows](docs/cookbook.md#existing-media-or-search-workflows) · [GitHub releases](https://github.com/AceDataCloud/ModelProviderOpenClaw/releases)
 
 ## Development
 

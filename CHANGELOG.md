@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.8
+
+- Promote the unified LLM provider to the stable ClawHub install. Keep the existing package name, provider ID and model references.
+- Upgrading from the combined release removes its 119 service tools. Media and search workflows can pin `2026.12.7` while moving to the standalone plugins. See the [upgrade guide](docs/cookbook.md#existing-media-or-search-workflows).
+
 ## 2026.12.6-llm.1
 
 - Publish an opt-in chat-only provider from ModelProviderOpenClaw. Keep the existing package name, credential choice and `acedatacloud/<model>` references.
