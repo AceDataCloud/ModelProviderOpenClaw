@@ -10,7 +10,7 @@ on:
       packages:
         description: 'Package set carried by the existing release'
         type: choice
-        options: [all, acemusic, provider, gpt-image, seedream, nano-banana, happyhorse, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization]
+        options: [provider]
         default: provider
       already_submitted:
         description: 'Exact name@version already accepted by npm in a prior attempt; read back without uploading again'
@@ -38,15 +38,7 @@ jobs:
         run: |
           test "$GITHUB_REF" = refs/heads/main
           node -e 'const { NPM_RELEASE_SCOPE: scope, RELEASE_TAG: tag } = process.env;
-          const isService = ["gpt-image", "seedream", "nano-banana", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization"].includes(scope);
-          const preview = scope === "provider" && /^v\d{4}\.\d+\.\d+-llm\.[1-9]\d*$/.test(tag);
-          const valid = preview || (isService ? tag.startsWith(`${scope}-`) && /^v0\.\d+\.\d+$/.test(tag.slice(scope.length + 1)) : ["all", "acemusic", "provider"].includes(scope) && /^v\d{4}\.\d+\.\d+$/.test(tag));
-          if (!valid) throw new Error("Expected an exact tag for the selected release scope")'
-      - name: Read the immutable tag's service package inventory
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.tag }}
-          path: release-source
+          if (scope !== "provider" || !/^v\d{4}\.\d+\.\d+(-llm\.[1-9]\d*)?$/.test(tag)) throw new Error("Expected an exact provider release tag")'
       - name: Download existing official release artifacts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,7 +47,6 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_RELEASE_SCOPE: ${{ inputs.packages }}
-          RELEASE_SERVICES_ROOT: release-source/service-plugins
           NPM_ALREADY_SUBMITTED: ${{ inputs.already_submitted }}
         run: node scripts/publish-release-artifacts.mjs release-artifacts
       - name: Save publication receipt

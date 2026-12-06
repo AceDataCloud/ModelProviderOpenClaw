@@ -1,6 +1,6 @@
 # Provider architecture and distribution
 
-The standalone `@acedatacloud/suno-openclaw` plugin (runtime ID `ace-suno`) is maintained and released from [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw/suno). The following decision records the earlier combined provider design.
+Standalone service plugins are built and published from [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw). This repository publishes the unified LLM provider. [Legacy chat migration](legacy-chat-migration.md)
 
 ## Original decision
 

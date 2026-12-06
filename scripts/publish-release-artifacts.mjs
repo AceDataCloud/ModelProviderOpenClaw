@@ -16,15 +16,17 @@ export function registryDecision(result, integrity, spec = "artifact") {
   if (value.error?.code === "E404") return "publish";
   throw new Error(`${spec}: npm registry preflight failed (${value.error?.code ?? "unknown"}); refusing to publish blindly`);
 }
-// Old release tags can still contain the transferred package. Recognize it so
-// recovery can skip it while validating every other archive normally.
-const skillsSunoPackage = "@acedatacloud/suno-openclaw";
+// Validate older release inventories, then recover only the model provider.
+const skillsServicePackages = [
+  "acemusic", "fish-audio", "flux", "gpt-image", "grok", "happyhorse", "kling", "midjourney", "minimax",
+  "nano-banana", "qwen-image", "seedance", "seedream", "serp", "shorturl", "suno", "tripo", "veo", "wan",
+].map(service => `@acedatacloud/${service}-openclaw`);
 const retiredChatScopes = ["openai", "claude", "gemini", "deepseek", "glm", "kimi"];
 const retiredChatPackages = retiredChatScopes.map(service => `@acedatacloud/${service}-openclaw`);
 
 export function inspectArtifact(path) {
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" }));
-  const allowed = new Set(["@acedatacloud/openclaw-provider", skillsSunoPackage, ...retiredChatPackages, ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
+  const allowed = new Set(["@acedatacloud/openclaw-provider", ...skillsServicePackages, ...retiredChatPackages, ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
   const preview = pkg.name === "@acedatacloud/openclaw-provider" && /^\d{4}\.\d+\.\d+-llm\.[1-9]\d*$/.test(pkg.version);
   if (!allowed.has(pkg.name) || (!preview && !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version))) throw new Error("Unexpected release artifact identity");
   if (basename(path) !== `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`) throw new Error("Artifact filename differs from packed metadata");
@@ -33,41 +35,19 @@ export function inspectArtifact(path) {
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const directory = resolve(process.argv[2] ?? ".");
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
-  // Apply the current hold even when recovering artifacts from an older tag
-  // whose package metadata still describes WebExtrator as public.
-  const excludedPackages = new Set(["@acedatacloud/webextrator-openclaw", skillsSunoPackage, ...retiredChatPackages]);
-  if (scope === "suno") throw new Error("Suno is released from AceDataCloud/Skills");
-  if (scope === "webextrator") throw new Error("WebExtrator release is on hold pending task-safety validation");
-  if (retiredChatScopes.includes(scope)) throw new Error("Use @acedatacloud/openclaw-provider for new chat installations");
-  const standaloneScopes = ["gpt-image", "seedream", "nano-banana", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization"];
-  if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
-  const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
-  const standaloneOnly = standaloneScopes.includes(scope);
-  const expected = new Set(standaloneOnly ? [] : ["@acedatacloud/openclaw-provider"]);
-  const privatePackages = new Set();
-  for (const entry of readdirSync(serviceRoot, { withFileTypes: true })) {
-    if (scope === "provider" || !entry.isDirectory() || (scope === "acemusic" && entry.name !== "acemusic")) continue;
-    if (standaloneOnly && entry.name !== scope) continue;
-    const metadata = JSON.parse(readFileSync(join(serviceRoot, entry.name, "package.json"), "utf8"));
-    if (excludedPackages.has(metadata.name)) continue;
-    if (metadata.private === true) privatePackages.add(metadata.name);
-    else expected.add(metadata.name);
-  }
-  if (scope === "acemusic" && !expected.has("@acedatacloud/acemusic-openclaw")) throw new Error("This release has no ACE Music package");
-  if (standaloneOnly && !expected.has(PACKAGE_SERVICE_PLUGINS.find(plugin => plugin.service === scope)?.packageName)) {
-    throw new Error(`This release has no public ${scope} package`);
-  }
+  // Older release tags can still contain service and retired chat packages.
+  const excludedPackages = new Set([
+    "@acedatacloud/localization-openclaw", "@acedatacloud/webextrator-openclaw",
+    ...skillsServicePackages, ...retiredChatPackages,
+  ]);
+  if (scope !== "provider" && scope !== "all") throw new Error("This repository releases only @acedatacloud/openclaw-provider");
+  const expected = new Set(["@acedatacloud/openclaw-provider"]);
   const files = [];
   const found = new Set();
   for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*\.tgz$/.test(name)).sort()) {
     const artifact = inspectArtifact(join(directory, file));
     const { name } = artifact;
     if (excludedPackages.has(name)) continue;
-    if (privatePackages.has(name)) {
-      if (!artifact.private) throw new Error("Private release declaration differs from archive: " + name);
-      continue;
-    }
-    if (scope !== "all" && !expected.has(name)) continue;
     if (artifact.private) throw new Error("Private archive cannot be staged for public release: " + name);
     if (!expected.has(name) || found.has(name)) throw new Error("Unexpected or duplicate release package: " + name);
     found.add(name);
