@@ -16,9 +16,13 @@ export function registryDecision(result, integrity, spec = "artifact") {
   if (value.error?.code === "E404") return "publish";
   throw new Error(`${spec}: npm registry preflight failed (${value.error?.code ?? "unknown"}); refusing to publish blindly`);
 }
+// Old release tags can still contain the transferred package. Recognize it so
+// recovery can skip it while validating every other archive normally.
+const skillsSunoPackage = "@acedatacloud/suno-openclaw";
+
 export function inspectArtifact(path) {
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" }));
-  const allowed = new Set(["@acedatacloud/openclaw-provider", ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
+  const allowed = new Set(["@acedatacloud/openclaw-provider", skillsSunoPackage, ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
   const preview = pkg.name === "@acedatacloud/openclaw-provider" && /^\d{4}\.\d+\.\d+-llm\.[1-9]\d*$/.test(pkg.version);
   if (!allowed.has(pkg.name) || (!preview && !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version))) throw new Error("Unexpected release artifact identity");
   if (basename(path) !== `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`) throw new Error("Artifact filename differs from packed metadata");
@@ -29,9 +33,10 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const scope = process.env.NPM_RELEASE_SCOPE || "all";
   // Apply the current hold even when recovering artifacts from an older tag
   // whose package metadata still describes WebExtrator as public.
-  const heldPackages = new Set(["@acedatacloud/webextrator-openclaw"]);
+  const excludedPackages = new Set(["@acedatacloud/webextrator-openclaw", skillsSunoPackage]);
+  if (scope === "suno") throw new Error("Suno is released from AceDataCloud/Skills");
   if (scope === "webextrator") throw new Error("WebExtrator release is on hold pending task-safety validation");
-  const standaloneScopes = ["gpt-image", "seedream", "nano-banana", "suno", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"];
+  const standaloneScopes = ["gpt-image", "seedream", "nano-banana", "happyhorse", "qwen-image", "midjourney", "flux", "kling", "grok", "fish-audio", "tripo", "google-search", "minimax", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"];
   if (!["all", "acemusic", "provider", ...standaloneScopes].includes(scope)) throw new Error("Unknown npm release scope");
   const serviceRoot = resolve(process.env.RELEASE_SERVICES_ROOT ?? "service-plugins");
   const standaloneOnly = standaloneScopes.includes(scope);
@@ -41,7 +46,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
     if (scope === "provider" || !entry.isDirectory() || (scope === "acemusic" && entry.name !== "acemusic")) continue;
     if (standaloneOnly && entry.name !== scope) continue;
     const metadata = JSON.parse(readFileSync(join(serviceRoot, entry.name, "package.json"), "utf8"));
-    if (heldPackages.has(metadata.name)) continue;
+    if (excludedPackages.has(metadata.name)) continue;
     if (metadata.private === true) privatePackages.add(metadata.name);
     else expected.add(metadata.name);
   }
@@ -54,7 +59,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*\.tgz$/.test(name)).sort()) {
     const artifact = inspectArtifact(join(directory, file));
     const { name } = artifact;
-    if (heldPackages.has(name)) continue;
+    if (excludedPackages.has(name)) continue;
     if (privatePackages.has(name)) {
       if (!artifact.private) throw new Error("Private release declaration differs from archive: " + name);
       continue;

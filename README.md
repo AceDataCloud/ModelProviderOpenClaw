@@ -35,4 +35,6 @@ pnpm build
 pnpm pack
 ```
 
-Service packages under `service-plugins/` retain their original install identities during migration to Skills. The model provider archive includes its chat entry point, catalog and configuration guide. [Source and issues](https://github.com/AceDataCloud/ModelProviderOpenClaw) · [Ace Data Cloud Skills](https://github.com/AceDataCloud/Skills)
+Develop and release the standalone Suno plugin in [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw/suno). Its ClawHub package is `@acedatacloud/suno-openclaw` and its OpenClaw ID is `ace-suno`. [Suno listing](https://clawhub.ai/acedatacloud/plugins/suno-openclaw)
+
+The remaining service packages under `service-plugins/` retain their original install identities during migration to Skills. The model provider archive includes its chat entry point, catalog and configuration guide. [Source and issues](https://github.com/AceDataCloud/ModelProviderOpenClaw) · [Ace Data Cloud Skills](https://github.com/AceDataCloud/Skills)

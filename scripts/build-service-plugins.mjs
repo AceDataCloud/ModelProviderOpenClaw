@@ -33,7 +33,6 @@ const versions = {
   happyhorse: "0.1.4",
   "nano-banana": "0.1.5",
   seedance: "0.1.3",
-  suno: "0.1.6",
 };
 const publicStatus = "Independent service release. Before installing, check that the linked ClawHub listing shows this package and an approved published version; source code or CI alone does not prove publication. The package may be available on ClawHub before npm.";
 function write(path, value) { mkdirSync(join(path, ".."), { recursive: true }); writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n"); }
@@ -285,15 +284,15 @@ The local archive works before registry publication. Set \`ACEDATA_ACEMUSIC_API_
     readme += `\n## Models and image options\n\nThese options require version 0.1.1 or later after that version appears on the listing. The generation and edit tools list ${modelOptions.length} public API model IDs: ${ids}. Availability and pricing depend on the selected model and account. The decomposition tool keeps 5.0 Pro as its default and also accepts 5.5 or 5.0 Flash. Give it exactly one reference image; 5.5 alone accepts \`layer_decomposition_options\` with \`max_images\` (2–100) and \`text_recognition\`.\n\n5.5 supports transparent text-to-image. Transparent output with Pro or Flash requires a transparent reference image. Output is PNG. Image groups are available on Lite and 4.x; the combined reference and requested output count must not exceed 15. Search is available on Lite. Unsupported combinations fail without switching the requested model.\n`;
     chinese += `\n## 型号和图像选项\n\n以下能力需要商店已发布的 0.1.1 或更高版本。生成及编辑工具列出 ${modelOptions.length} 个公开 API 型号：${ids}。实际可用性和价格取决于所选型号与账户。图层拆分默认仍使用 5.0 Pro，也可以选择 5.5 或 5.0 Flash，并且必须提供一张参考图。只有 5.5 支持 \`layer_decomposition_options\` 的 \`max_images\`（2–100）和 \`text_recognition\`。\n\n5.5 支持文字生成透明图；Pro 和 Flash 的透明输出需要透明参考图，输出格式为 PNG。Lite 和 4.x 支持组图，参考图与请求生成图的总数不能超过 15。联网搜索由 Lite 支持。参数组合不支持时会报错，不会替换所选型号。\n`;
   }
-  if (["suno", "gpt-image", "nano-banana", "seedream"].includes(def.service)) {
+  if (["gpt-image", "nano-banana", "seedream"].includes(def.service)) {
     const hasTraceIds = Object.values(contract.endpoints).some(endpoint => endpoint.operation === "batch" && endpoint.properties.trace_ids);
     const refs = hasTraceIds ? "task IDs or trace IDs" : "task IDs";
     const refsZh = hasTraceIds ? "任务 ID 或 Trace ID" : "任务 ID";
-    const batchVersion = { suno: "0.1.5", "gpt-image": "0.1.5", "nano-banana": "0.1.4", seedream: "0.1.1" }[def.service];
+    const batchVersion = { "gpt-image": "0.1.5", "nano-banana": "0.1.4", seedream: "0.1.1" }[def.service];
     readme += `\n## Task batch completeness\n\nVersion ${batchVersion} or later verifies returned single-task IDs when present and checks unfiltered batches of explicit ${refs}. Missing or unexpected task records are errors; retrieve the same task individually rather than creating it again. Install that version only after it appears in the listing.\n`;
     chinese += `\n## 任务批量查询完整性\n\n${batchVersion} 或更高版本会核对单任务响应中存在的 ID，并检查未附加筛选条件的${refsZh}批量查询；若响应遗漏任务或出现不相关任务会报错，请单独查询同一任务，不要重新提交生成。请在商店实际发布该版本后安装。\n`;
-    readme += `\nIn version ${version} or later, a task record without a completion timestamp remains pending, even if it contains a preview. ${def.service === "suno" ? "Completed lyrics remain available as text." : "Completed image tasks require an image URL or Base64 output; Base64 results remain in the returned data."}\n`;
-    chinese += `\n从 ${version} 起，任务记录没有完成时间时，即使包含预览也保持 pending。${def.service === "suno" ? "已完成的歌词仍以文本返回。" : "已完成的图片任务需要图片 URL 或 Base64 输出；Base64 结果保留在返回数据中。"}\n`;
+    readme += `\nIn version ${version} or later, a task record without a completion timestamp remains pending, even if it contains a preview. Completed image tasks require an image URL or Base64 output; Base64 results remain in the returned data.\n`;
+    chinese += `\n从 ${version} 起，任务记录没有完成时间时，即使包含预览也保持 pending。已完成的图片任务需要图片 URL 或 Base64 输出；Base64 结果保留在返回数据中。\n`;
   }
   if (def.service === "nano-banana") {
     readme += `\n## Editing geometry\n\nIn version 0.1.4 or later, omitting the edit aspect ratio preserves the reference-image behavior of the API; choose \`1:1\` explicitly for a square canvas or \`auto\` for prompt-based selection. The original Nano Banana and Nano Banana 2 Lite variants accept 1K only.\n`;
@@ -304,7 +303,6 @@ The local archive works before registry publication. Set \`ACEDATA_ACEMUSIC_API_
   write(join(out, "README_zh-CN.md"), chinese);
   let skill = readFileSync(join(root, `skills/acedata-${def.service}/SKILL.md`), "utf8").replace(/acedata_([a-z_]+)/g, "ace_service_$1").replace(`name: acedata-${def.service}`, `name: ${def.id}`).replace("Use the provider's optional tools", "Use this independently installed service plugin's optional tools");
   if (requiresMidjourneyAccess) skill = skill.replace("# Midjourney via Ace Data Cloud\n\n", `# Midjourney via Ace Data Cloud\n\n${accessRequirement} Stop on an access denial and confirm the application scope.\n\n`);
-  if (def.service === "suno") skill = skill.replace(/^description:.*$/m, "description: Use Suno through Ace Data Cloud for music and lyrics generation, reference uploads, MP3/WAV/MP4/MIDI/timing retrieval, voice and persona creation/deletion, projects/custom models, mashup/style enhancement, and same-task status retrieval; paid and destructive operations need user authorization.");
   write(join(out, `skills/${def.id}/SKILL.md`), skill);
   console.log(`${pkg.name}@${version}: ${def.id}, ${toolNames.length} tools`);
 }

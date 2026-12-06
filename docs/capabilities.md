@@ -1,6 +1,8 @@
 # Service capability reference
 
-The Ace Data Cloud provider package includes 92 chat models and 20 services with 119 optional tools. The Tripo contract uses the production PlatformBackend OpenAPI definitions. Each contract records its
+This reference describes the earlier combined provider. The standalone Suno API and tool guide is maintained in [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills/tree/main/platforms/openclaw/suno).
+
+The combined package included 92 chat models and 20 services with 119 optional tools. The Tripo contract uses the production PlatformBackend OpenAPI definitions. Each contract records its
 immutable repository commit. Full operation parameters are exposed in the tool schema.
 
 Use native providers for ordinary image, video, music and speech generation. Use the

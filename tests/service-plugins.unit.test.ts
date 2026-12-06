@@ -39,7 +39,8 @@ function registry() {
   return { rows, api: api as unknown as OpenClawPluginApi, resolve };
 }
 describe("independent service plugins", () => {
-  for (const def of SERVICE_PLUGINS) {
+  const localPlugins = SERVICE_PLUGINS.filter(def => def.service !== "suno");
+  for (const def of localPlugins) {
     if (def.kind === "search" || def.kind === "tools" || def.kind === "text") continue;
     it(`${def.label} registers exactly its native capability and owned optional tools`, () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
@@ -79,7 +80,7 @@ describe("independent service plugins", () => {
     const { rows, api } = registry(); modelProvider.register!(api);
     expect(rows.provider.map(provider => provider.id)).toEqual(["acedatacloud"]);
     for (const capabilities of [rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools]) expect(capabilities).toHaveLength(0);
-    for (const def of SERVICE_PLUGINS) {
+    for (const def of localPlugins) {
       (def.service === "glm" ? glm : def.service === "kimi" ? kimi : def.service === "deepseek" ? deepseek : def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
     }
     claude.register!(api);
@@ -89,11 +90,11 @@ describe("independent service plugins", () => {
     }
   });
   it("retrieval from an independent tool queries the same task once using its own key", async () => {
-    const def = SERVICE_PLUGINS[0]; const { rows, api } = registry(); createServicePlugin(def).register!(api);
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "old-task", finished_at: 1700000010, response: { success:true,data:[{audio_url:"https://example.org/song.mp3"}] } })));
+    const def = localPlugins.find(plugin => plugin.service === "seedance")!; const { rows, api } = registry(); createServicePlugin(def).register!(api);
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "old-task", finished_at: 1700000010, response: { success:true,data:[{video_url:"https://example.org/video.mp4"}] } })));
     vi.stubGlobal("fetch",fetchMock);
     try {
-      const tool = rows.tools.find(x=>x.name==="ace_service_suno_task_retrieve").factory({config:{},resolveApiKeyForProvider:vi.fn(()=>{throw new Error("must not use collection auth");})});
+      const tool = rows.tools.find(x=>x.name==="ace_service_seedance_task_retrieve").factory({config:{},resolveApiKeyForProvider:vi.fn(()=>{throw new Error("must not use collection auth");})});
       const result = await tool.execute("call",{task_id:"old-task",wait_seconds:0});
       expect(result.details.success).toBe(true);expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({action:"retrieve",id:"old-task"});

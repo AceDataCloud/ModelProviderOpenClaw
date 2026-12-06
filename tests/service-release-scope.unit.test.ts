@@ -8,7 +8,6 @@ it.each([
   { scope: "gpt-image", name: "@acedatacloud/gpt-image-openclaw", version: "0.1.6" },
   { scope: "seedream", name: "@acedatacloud/seedream-openclaw", version: "0.1.2" },
   { scope: "nano-banana", name: "@acedatacloud/nano-banana-openclaw", version: "0.1.5" },
-  { scope: "suno", name: "@acedatacloud/suno-openclaw", version: "0.1.6" },
   { scope: "happyhorse", name: "@acedatacloud/happyhorse-openclaw", version: "0.1.4" },
   { scope: "fish-audio", name: "@acedatacloud/fish-audio-openclaw", version: "0.1.1" },
   { scope: "google-search", name: "@acedatacloud/serp-openclaw", version: "0.1.1" },
@@ -49,7 +48,7 @@ it.each([
   }
 });
 
-it.each(["gpt-image", "seedream", "nano-banana", "suno", "happyhorse", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
+it.each(["gpt-image", "seedream", "nano-banana", "happyhorse", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
   const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
   const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
   expect(choices).toContain(scope);
