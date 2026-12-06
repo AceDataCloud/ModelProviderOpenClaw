@@ -19,4 +19,4 @@ Run the following after resolving a registry permission or availability problem.
 gh workflow run publish-provider.yml --repo AceDataCloud/ModelProviderOpenClaw --ref main -f version=2026.12.8
 ```
 
-To resume a new release, rerun the failed workflow with its original successful main CI run ID. The resulting tag and committed source can also be used to inspect the prior stable version or pin a client while upgrading.
+ClawHub trusted publishing requires the Actions commit to match the release's source commit. A run for a superseded CI commit waits for the newer commit's own CI. If a historical version is still missing from ClawHub, a package maintainer can publish the exact GitHub Release archive with its original repository, tag and commit using ClawHub's documented manual override. Rerun the command above to verify that public archive. A version already awaiting checks proceeds directly to verification.
