@@ -46,4 +46,4 @@ openclaw models list --provider ace-gemini --all --json
 
 提示词和支持的图片输入会发送至 `api.acedata.cloud`。推理可能消耗 Ace Credits，使用前请核对[当前价格与余额](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。宿主展示的美元成本是按 40 Credits / 7 美元套餐估算；实际套餐和折扣可能不同。不要在提示词或截图中放入密钥。请求失败时先检查原始响应及用量记录再决定是否重试；插件不另加自动重试或模型替代。
 
-[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/gemini-openclaw) · [Gemini API](https://platform.acedata.cloud/api/v1/services/gemini/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/gemini-openclaw) · [Gemini API](https://platform.acedata.cloud/api/v1/services/gemini/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)

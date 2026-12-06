@@ -1,47 +1,36 @@
 {
   "name": "@acedatacloud/openclaw-provider",
-  "version": "2026.12.7",
-  "description": "Ace Data Cloud models, image, video, music, speech, search and short URL tools for OpenClaw.",
+  "version": "2026.12.6-llm.1",
+  "description": "Unified Ace Data Cloud LLM provider for OpenClaw with API key authentication, streaming, and model tool calling.",
   "keywords": [
     "openclaw",
     "openclaw-plugin",
     "openclaw-provider",
     "acedatacloud",
     "llm",
-    "web-search",
-    "short-url",
-    "image-generation",
-    "video-generation",
-    "music-generation",
-    "text-to-speech",
-    "nano-banana",
-    "suno",
-    "veo",
-    "seedance",
-    "seedream",
-    "kling",
-    "fish-audio"
+    "chat",
+    "streaming",
+    "tool-calling"
   ],
-  "homepage": "https://github.com/AceDataCloud/OpenClawProvider#readme",
-  "bugs": "https://github.com/AceDataCloud/OpenClawProvider/issues",
+  "homepage": "https://github.com/AceDataCloud/ModelProviderOpenClaw#readme",
+  "bugs": "https://github.com/AceDataCloud/ModelProviderOpenClaw/issues",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AceDataCloud/OpenClawProvider.git"
+    "url": "https://github.com/AceDataCloud/ModelProviderOpenClaw.git"
   },
   "license": "MIT",
   "author": "Ace Data Cloud <dev@acedata.cloud>",
   "type": "module",
   "files": [
-    "dist",
+    "dist/index.js",
+    "dist/src/constants.js",
+    "dist/src/chat/*.js",
     "openclaw.plugin.json",
-    "assets",
+    "assets/icon.png",
     "README.md",
     "LICENSE",
     "docs/cookbook.md",
-    "docs/model-catalog.md",
-    "docs/capabilities.md",
-    "docs/architecture.md",
-    "skills"
+    "docs/model-catalog.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -68,7 +57,8 @@
     "typescript": "^5.7.3",
     "undici": "^7.2.0",
     "vitest": "^2.1.8",
-    "openclaw": "2026.9.8"
+    "openclaw": "2026.9.8",
+    "ajv": "8.20.0"
   },
   "peerDependencies": {
     "openclaw": ">=2026.6.8"
@@ -111,8 +101,5 @@
       "publishToClawHub": true,
       "publishToNpm": true
     }
-  },
-  "dependencies": {
-    "ajv": "8.20.0"
   }
 }

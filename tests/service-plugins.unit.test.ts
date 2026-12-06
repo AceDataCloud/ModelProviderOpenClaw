@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
 import type { OpenClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
-import aggregate from "../index.js";
+import modelProvider from "../index.js";
+import { registerServiceTools } from "../src/services/tools.js";
 import { SERVICE_PLUGINS } from "../src/service-plugins/definitions.js";
 import { createServicePlugin, applyServiceConfig, resolveStandaloneKey } from "../src/service-plugins/entry.js";
 import serp from "../src/service-plugins/google-search.js";
@@ -75,8 +76,9 @@ describe("independent service plugins", () => {
     });
   }
   it("coexists with the collection and all standalone service packages", () => {
-    const { rows, api } = registry(); aggregate.register!(api);
-    expect(rows.music.map(provider => provider.id)).toEqual(["acedatacloud-suno", "acedatacloud-acemusic"]);
+    const { rows, api } = registry(); modelProvider.register!(api);
+    expect(rows.provider.map(provider => provider.id)).toEqual(["acedatacloud"]);
+    for (const capabilities of [rows.image, rows.video, rows.music, rows.speech, rows.search, rows.tools]) expect(capabilities).toHaveLength(0);
     for (const def of SERVICE_PLUGINS) {
       (def.service === "glm" ? glm : def.service === "kimi" ? kimi : def.service === "deepseek" ? deepseek : def.kind === "search" ? serp : def.service === "tripo" ? tripo : def.service === "shorturl" ? shorturl : def.service === "localization" ? localization : def.service === "webextrator" ? webextrator : createServicePlugin(def)).register!(api);
     }
@@ -540,7 +542,7 @@ it("standalone MiniMax uses its scoped key, preserves task IDs and guards deleti
 
 it.each(["native", "standalone", "collection"])("MiniMax %s validates public content modes before a request", async (entry) => {
   const { rows, api } = registry();
-  if (entry === "collection") aggregate.register!(api); else minimax.register!(api);
+  if (entry === "collection") registerServiceTools(api); else minimax.register!(api);
   const fetchMock = vi.fn().mockImplementation(async () => Response.json({
     task_id: "fixture-task", status: "succeeded", data: [{ url: "https://example.test/video.mp4" }]
   }));

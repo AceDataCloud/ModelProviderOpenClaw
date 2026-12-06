@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.6-llm.1
+
+- Publish an opt-in chat-only provider from ModelProviderOpenClaw. Keep the existing package name, credential choice and `acedatacloud/<model>` references.
+- Ship the 112-model text catalog, streaming and tool-call transport. Move the first Gemini, GLM and Kimi workflows using the migration guide. Existing standalone credentials and release tags remain usable.
+- Keep the stable combined version available for existing media and search workflows.
+
 ## 2026.12.7
 
 - Keep Suno and image task previews pending until completion is confirmed, and return image URLs or Base64 only for completed results.

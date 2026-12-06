@@ -25,10 +25,8 @@ describe("service contracts and documented safety corrections", () => {
     expect(SERVICES.filter(s => !s.standaloneOnly)).toHaveLength(20);
     const names = SERVICES.filter(s => !s.standaloneOnly).flatMap(s => Object.keys(s.endpoints).filter(k => !k.includes(":"))).map(n => `acedata_${n}`);
     expect(names).toHaveLength(119); expect(new Set(names).size).toBe(119);
-    expect(manifest.contracts.tools).toEqual(names);
-    for (const name of names) expect(manifest.toolMetadata[name].optional).toBe(true);
-    expect(manifest.contracts.imageGenerationProviders).toHaveLength(6);
-    expect(manifest.contracts.videoGenerationProviders).toHaveLength(9);
+    expect(manifest.contracts?.tools ?? []).toEqual([]);
+    expect(manifest.toolMetadata).toBeUndefined();
     for (const service of SERVICES) for (const endpoint of Object.values(service.endpoints)) expect(toolSchema(endpoint).type).toBe("object");
   });
 });

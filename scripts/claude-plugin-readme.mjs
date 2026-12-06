@@ -28,7 +28,7 @@ Prompts, image inputs and tool messages are sent to \`api.acedata.cloud\`. Infer
 
 Keep API keys out of prompts and screenshots. If a request fails, inspect the original response and usage history before retrying; the plugin does not add a separate retry or model fallback.
 
-[ClawHub listing](${listing}) · [Claude API](https://platform.acedata.cloud/api/v1/services/claude/?lang=en) · [Source](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub listing](${listing}) · [Claude API](https://platform.acedata.cloud/api/v1/services/claude/?lang=en) · [Source](https://github.com/AceDataCloud/ModelProviderOpenClaw)
 `;
   const chinese = `# Claude by Ace Data Cloud · OpenClaw
 
@@ -58,7 +58,7 @@ openclaw models list --provider ${def.id} --all --json
 
 不要在提示词或截图中放入密钥。请求失败时先检查原始响应及用量记录再决定是否重试；插件不另加自动重试或模型替代。
 
-[ClawHub 条目](${listing}) · [Claude API](https://platform.acedata.cloud/api/v1/services/claude/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](${listing}) · [Claude API](https://platform.acedata.cloud/api/v1/services/claude/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)
 `;
   const skill = `---
 name: ${def.id}

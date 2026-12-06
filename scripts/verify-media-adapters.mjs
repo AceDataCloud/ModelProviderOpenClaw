@@ -1,6 +1,8 @@
 // Contract integration replay: API responses are recorded successful fixtures;
 // media delivery uses real public downloads. This never creates a new paid task.
-import plugin from "../dist/index.js";
+import nanoBanana from "../dist/src/service-plugins/nano-banana.js";
+import suno from "../dist/src/service-plugins/suno.js";
+import fishAudio from "../dist/src/service-plugins/fish-audio.js";
 import { readFileSync, writeFileSync } from "node:fs";
 const fixtures = JSON.parse(readFileSync("tests/completed-media-fixtures.json", "utf8"));
 const originalFetch = globalThis.fetch;
@@ -17,11 +19,11 @@ globalThis.fetch = async (input, init) => {
 const providers = { images: [], music: [], speech: [] };
 const api = new Proxy({runtime:{modelAuth:{resolveApiKeyForProvider:async()=>({apiKey:"fixture-key"})}},registerImageGenerationProvider:p=>providers.images.push(p),registerMusicGenerationProvider:p=>providers.music.push(p),registerSpeechProvider:p=>providers.speech.push(p)}, {get:(target,key)=>target[key]??(()=>{})});
 try {
-  plugin.register(api);
-  const image = await providers.images.find(p=>p.id==="acedatacloud-nano-banana").generateImage({provider:"acedatacloud-nano-banana",model:"nano-banana-2-lite",prompt:"fixture",cfg:{},count:1});
-  const music = await providers.music.find(provider => provider.id === "acedatacloud-suno").generateMusic({provider:"acedatacloud-suno",model:"chirp-v6",prompt:"fixture",cfg:{}});
+  for (const plugin of [nanoBanana, suno, fishAudio]) plugin.register(api);
+  const image = await providers.images.find(p=>p.id==="ace-nano-banana").generateImage({provider:"ace-nano-banana",model:"nano-banana-2-lite",prompt:"fixture",cfg:{},count:1});
+  const music = await providers.music.find(provider => provider.id === "ace-suno").generateMusic({provider:"ace-suno",model:"chirp-v6",prompt:"fixture",cfg:{}});
   const speech = providers.speech[0];
-  const providerConfig = speech.resolveConfig({cfg:{},rawConfig:{providers:{"acedatacloud-fish-audio":{model:"s2-pro"}}},timeoutMs:60000});
+  const providerConfig = speech.resolveConfig({cfg:{},rawConfig:{providers:{"ace-fish-audio":{model:"s2-pro"}}},timeoutMs:60000});
   const providerOverrides = speech.resolveTalkOverrides({params:{modelId:"s2-pro",voiceId:"fixture-voice"}});
   const voice = await speech.synthesize({text:"fixture",cfg:{},providerConfig,providerOverrides,target:"audio-file",timeoutMs:60000});
   if (image.images.length!==1 || music.tracks.length!==2 || !voice.audioBuffer.length) throw new Error("Native adapter returned incorrect assets");

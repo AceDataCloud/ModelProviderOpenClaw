@@ -19,7 +19,8 @@ export function registryDecision(result, integrity, spec = "artifact") {
 export function inspectArtifact(path) {
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" }));
   const allowed = new Set(["@acedatacloud/openclaw-provider", ...PACKAGE_SERVICE_PLUGINS.map(plugin => plugin.packageName)]);
-  if (!allowed.has(pkg.name) || !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version)) throw new Error("Unexpected release artifact identity");
+  const preview = pkg.name === "@acedatacloud/openclaw-provider" && /^\d{4}\.\d+\.\d+-llm\.[1-9]\d*$/.test(pkg.version);
+  if (!allowed.has(pkg.name) || (!preview && !/^(?:\d{4}\.\d+\.\d+|0\.\d+\.\d+)$/.test(pkg.version))) throw new Error("Unexpected release artifact identity");
   if (basename(path) !== `${pkg.name.slice(1).replace("/", "-")}-${pkg.version}.tgz`) throw new Error("Artifact filename differs from packed metadata");
   return { name: pkg.name, version: pkg.version, ...(pkg.private === true && { private: true }), integrity: `sha512-${createHash("sha512").update(readFileSync(path)).digest("base64")}` };
 }
@@ -50,7 +51,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   }
   const files = [];
   const found = new Set();
-  for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*-([\d.]+)\.tgz$/.test(name)).sort()) {
+  for (const file of readdirSync(directory).filter(name => /^acedatacloud-.*\.tgz$/.test(name)).sort()) {
     const artifact = inspectArtifact(join(directory, file));
     const { name } = artifact;
     if (heldPackages.has(name)) continue;
@@ -96,7 +97,8 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
       } else {
         // A successful npm response may remain invisible during registry processing.
         // Record it once, continue unrelated packages, and never retry this upload.
-        execFileSync("npm", ["publish", path, "--access", "public", "--ignore-scripts", "--registry=https://registry.npmjs.org"], { stdio: "inherit" });
+        const distTag = artifact.version.includes("-llm.") ? "llm-preview" : "latest";
+        execFileSync("npm", ["publish", path, "--tag", distTag, "--access", "public", "--ignore-scripts", "--registry=https://registry.npmjs.org"], { stdio: "inherit" });
         record.state = "accepted-this-run";
       }
     } else record.state = "verified";

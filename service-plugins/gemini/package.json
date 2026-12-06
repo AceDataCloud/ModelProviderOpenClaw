@@ -27,10 +27,10 @@
   "homepage": "https://clawhub.ai/acedatacloud/plugins/gemini-openclaw",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AceDataCloud/OpenClawProvider.git",
+    "url": "https://github.com/AceDataCloud/ModelProviderOpenClaw.git",
     "directory": "service-plugins/gemini"
   },
-  "bugs": "https://github.com/AceDataCloud/OpenClawProvider/issues",
+  "bugs": "https://github.com/AceDataCloud/ModelProviderOpenClaw/issues",
   "engines": {
     "node": ">=24.16.0 <25 || >=26.1.0"
   },

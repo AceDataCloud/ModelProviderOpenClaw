@@ -12,7 +12,7 @@ for (const [field, contract] of [
   ["videoGenerationProviderIds", "videoGenerationProviders"], ["musicGenerationProviderIds", "musicGenerationProviders"],
   ["speechProviderIds", "speechProviders"], ["webSearchProviderIds", "webSearchProviders"],
 ]) {
-  const expected = [...manifest.contracts[contract]].sort(), actual = [...plugin[field]].sort();
+  const expected = [...(manifest.contracts?.[contract] ?? [])].sort(), actual = [...plugin[field]].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Missing runtime ${contract}: expected ${expected.length}, got ${actual.length}`);
 }
-console.log(`Loaded all ${manifest.contracts.tools.length} tools and native image/video/music/speech/search providers.`);
+console.log(`Loaded ${manifest.id} with ${plugin.toolNames.length} service tools.`);

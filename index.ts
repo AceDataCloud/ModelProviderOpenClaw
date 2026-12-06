@@ -3,10 +3,12 @@ import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-aut
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
+  ProviderWrapStreamFnContext,
   OpenClawPluginDefinition,
 } from "openclaw/plugin-sdk/plugin-entry";
 import { ACEDATA_PROVIDER_ID } from "./src/constants.js";
 import { buildAcedataChatProvider } from "./src/chat/provider-catalog.js";
+import { wrapKimiStream } from "./src/chat/kimi-stream.js";
 import { GENERATED_CHAT_MODELS } from "./src/chat/generated-catalog.js";
 import {
   ACEDATA_DEFAULT_MODEL_REF,
@@ -17,9 +19,6 @@ import {
   wrapAcedataStream,
   prepareAcedataRuntimeAuth,
 } from "./src/chat/runtime.js";
-import { createAcedataWebSearchProvider } from "./src/search/acedata-search-provider.js";
-import { registerServiceTools, resolveServiceKey } from "./src/services/tools.js";
-import { registerMediaProviders } from "./src/services/media.js";
 
 const ACEDATA_MODEL_ID_PREFIX_RE = new RegExp(`^${ACEDATA_PROVIDER_ID}\\/`);
 
@@ -40,16 +39,22 @@ function resolveDynamicChatModel(
   return { ...model, provider: ACEDATA_PROVIDER_ID };
 }
 
+function wrapModelStream(ctx: ProviderWrapStreamFnContext) {
+  return stripAcedataProviderPrefix(ctx.modelId).startsWith("kimi-")
+    ? wrapKimiStream(ctx)
+    : wrapAcedataStream(ctx);
+}
+
 const plugin: OpenClawPluginDefinition = definePluginEntry({
   id: ACEDATA_PROVIDER_ID,
   name: "Ace Data Cloud Provider",
-  description: "Ace Data Cloud models, media generation, speech, search and creative tools",
+  description: "Unified Ace Data Cloud LLM provider for OpenClaw with API key authentication, streaming, and model tool calling.",
   register(api) {
     api.registerProvider({
       id: ACEDATA_PROVIDER_ID,
       label: "Ace Data Cloud",
       docsPath:
-        "https://github.com/AceDataCloud/OpenClawProvider/blob/main/docs/cookbook.md",
+        "https://github.com/AceDataCloud/ModelProviderOpenClaw/blob/main/docs/cookbook.md",
       envVars: ["ACEDATA_API_KEY", "ACEDATACLOUD_API_KEY"],
       auth: [
         createProviderApiKeyAuthMethod({
@@ -97,8 +102,8 @@ const plugin: OpenClawPluginDefinition = definePluginEntry({
       },
       resolveDynamicModel: (ctx) => resolveDynamicChatModel(ctx),
       resolveThinkingProfile: resolveAcedataThinkingProfile,
-      wrapStreamFn: wrapAcedataStream,
-      wrapSimpleCompletionStreamFn: wrapAcedataStream,
+      wrapStreamFn: wrapModelStream,
+      wrapSimpleCompletionStreamFn: wrapModelStream,
       prepareRuntimeAuth: prepareAcedataRuntimeAuth,
     });
     api.registerModelCatalogProvider({
@@ -113,9 +118,6 @@ const plugin: OpenClawPluginDefinition = definePluginEntry({
           source: "static",
         })),
     });
-    api.registerWebSearchProvider(createAcedataWebSearchProvider(cfg => resolveServiceKey(api, "google-search", cfg)));
-    registerMediaProviders(api);
-    registerServiceTools(api);
   },
 });
 

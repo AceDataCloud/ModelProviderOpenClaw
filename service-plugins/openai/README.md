@@ -28,7 +28,7 @@ Prompts, image inputs and tool messages are sent to `api.acedata.cloud`. Inferen
 
 Keep API keys out of prompts and screenshots. If a request fails, inspect the original response and usage history before retrying; the plugin does not add a separate retry or model fallback.
 
-[ClawHub listing](https://clawhub.ai/acedatacloud/plugins/openai-openclaw) · [OpenAI API](https://platform.acedata.cloud/api/v1/services/openai/?lang=en) · [Source](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub listing](https://clawhub.ai/acedatacloud/plugins/openai-openclaw) · [OpenAI API](https://platform.acedata.cloud/api/v1/services/openai/?lang=en) · [Source](https://github.com/AceDataCloud/ModelProviderOpenClaw)
 
 ## 中文指南
 
@@ -62,4 +62,4 @@ openclaw models list --provider ace-openai --all --json
 
 不要在提示词或截图中放入密钥。请求失败时先检查原始响应及用量记录再决定是否重试；插件不另加自动重试或模型替代。
 
-[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/openai-openclaw) · [OpenAI API](https://platform.acedata.cloud/api/v1/services/openai/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/openai-openclaw) · [OpenAI API](https://platform.acedata.cloud/api/v1/services/openai/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)

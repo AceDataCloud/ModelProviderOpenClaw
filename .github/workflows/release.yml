@@ -13,7 +13,7 @@ on:
         description: 'Package set for this release'
         type: choice
         options: [all, acemusic, provider, gpt-image, seedream, nano-banana, suno, happyhorse, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization, glm, kimi, deepseek, claude, openai, gemini]
-        default: all
+        default: provider
       already_submitted:
         description: 'Exact name@version accepted by npm in a prior attempt; verify without uploading again'
         required: false
@@ -41,7 +41,8 @@ jobs:
             test "$GITHUB_REF" = refs/heads/main
             case "$RELEASE_SCOPE" in
               gpt-image|seedream|nano-banana|suno|happyhorse|qwen-image|midjourney|flux|kling|grok|fish-audio|tripo|google-search|minimax|shorturl|localization|glm|kimi|deepseek|claude|openai|gemini) [[ "$RELEASE_TAG" =~ ^${RELEASE_SCOPE}-v0\.[0-9]+\.[0-9]+$ ]] ;;
-              all|acemusic|provider) [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ;;
+              provider) [[ "$RELEASE_TAG" =~ ^v[0-9]{4}\.[0-9]+\.[0-9]+(-llm\.[1-9][0-9]*)?$ ]] ;;
+              all|acemusic) [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ;;
               *) exit 1 ;;
             esac
             echo "ref=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
@@ -52,19 +53,19 @@ jobs:
       - name: Checkout this plugin
         uses: actions/checkout@v4
         with:
-          path: OpenClawProvider
+          path: ModelProviderOpenClaw
           ref: ${{ (inputs.packages == 'provider' || inputs.packages == 'acemusic') && github.sha || steps.ref.outputs.ref }}
 
       - name: Check the pushed provider tag
         if: github.event_name == 'push'
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           RELEASE_TAG: ${{ steps.ref.outputs.ref }}
         run: test "$RELEASE_TAG" = "v$(node -p "require('./package.json').version")"
 
       - name: Check the scoped release tag against the selected main revision
         if: inputs.packages == 'provider' || inputs.packages == 'acemusic' || inputs.packages == 'all'
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
@@ -80,7 +81,7 @@ jobs:
 
       - name: Verify the exact standalone service release tag
         if: inputs.packages == 'gpt-image' || inputs.packages == 'seedream' || inputs.packages == 'nano-banana' || inputs.packages == 'suno' || inputs.packages == 'happyhorse' || inputs.packages == 'qwen-image' || inputs.packages == 'midjourney' || inputs.packages == 'flux' || inputs.packages == 'kling' || inputs.packages == 'grok' || inputs.packages == 'fish-audio' || inputs.packages == 'tripo' || inputs.packages == 'google-search' || inputs.packages == 'minimax' || inputs.packages == 'shorturl' || inputs.packages == 'localization' || inputs.packages == 'glm' || inputs.packages == 'kimi' || inputs.packages == 'deepseek' || inputs.packages == 'claude' || inputs.packages == 'openai' || inputs.packages == 'gemini'
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           RELEASE_TAG: ${{ steps.ref.outputs.ref }}
           RELEASE_SERVICE: ${{ inputs.packages }}
@@ -103,37 +104,37 @@ jobs:
           version: 9.15.4
 
       - name: Install dependencies
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm typecheck
 
       - name: Tests
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm test
 
       - name: Verify catalog projections
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm sync-catalog:check && pnpm sync-services:check
 
       - name: Build
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm build
 
       - name: Verify package contents
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm pack --pack-destination .
 
       - name: Package the independent services
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: |
           node scripts/build-service-plugins.mjs
           node scripts/check-service-plugins.mjs
 
       - name: Stage the selected release packages
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           # A pushed v* tag names the provider; all services require an explicit dispatch.
           NPM_RELEASE_SCOPE: ${{ inputs.packages || 'provider' }}
@@ -161,7 +162,7 @@ jobs:
 
       - name: Publish to npm
         if: steps.npm-auth.outputs.available == 'true'
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_RELEASE_SCOPE: ${{ inputs.packages || 'provider' }}
@@ -173,7 +174,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: npm-publication-receipt
-          path: OpenClawProvider/npm-publication-receipt.json
+          path: ModelProviderOpenClaw/npm-publication-receipt.json
           if-no-files-found: ignore
 
       - name: Create GitHub Release
@@ -182,7 +183,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           tag_name: ${{ steps.ref.outputs.ref }}
           name: ${{ steps.ref.outputs.ref }}
-          make_latest: ${{ (inputs.packages == 'gpt-image' || inputs.packages == 'seedream' || inputs.packages == 'nano-banana' || inputs.packages == 'suno' || inputs.packages == 'happyhorse' || inputs.packages == 'qwen-image' || inputs.packages == 'midjourney' || inputs.packages == 'flux' || inputs.packages == 'kling' || inputs.packages == 'grok' || inputs.packages == 'fish-audio' || inputs.packages == 'tripo' || inputs.packages == 'google-search' || inputs.packages == 'minimax' || inputs.packages == 'shorturl' || inputs.packages == 'localization' || inputs.packages == 'glm' || inputs.packages == 'kimi' || inputs.packages == 'deepseek' || inputs.packages == 'claude' || inputs.packages == 'openai' || inputs.packages == 'gemini') && 'false' || 'legacy' }}
+          prerelease: ${{ contains(steps.ref.outputs.ref, '-llm.') }}
+          make_latest: ${{ (contains(steps.ref.outputs.ref, '-llm.') || (inputs.packages != '' && inputs.packages != 'provider' && inputs.packages != 'all' && inputs.packages != 'acemusic')) && 'false' || 'legacy' }}
           generate_release_notes: true
-          files: OpenClawProvider/release-artifacts/*.tgz
+          files: ModelProviderOpenClaw/release-artifacts/*.tgz
           fail_on_unmatched_files: true
