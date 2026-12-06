@@ -50,6 +50,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Retrieve the verified main build
+        id: build-source
         env:
           GH_TOKEN: ${{ github.token }}
           CI_RUN: ${{ inputs.ci_run }}
@@ -59,6 +60,7 @@ jobs:
           set -euo pipefail
           if [[ -n "$REPAIR" ]]; then
             [[ -z "$CI_RUN" && "$REPAIR" =~ ^[0-9]{4}\.[0-9]+\.[0-9]+$ ]]
+            echo "eligible=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           [[ "$CI_RUN" =~ ^[0-9]+$ ]]
@@ -69,11 +71,17 @@ jobs:
             and .head_branch == "main" and .head_repository.full_name == $repo' <<<"$run" >/dev/null
           sha=$(jq -r .head_sha <<<"$run")
           git merge-base --is-ancestor "$sha" origin/main
+          if [[ "$sha" != "$GITHUB_SHA" ]]; then
+            echo "A newer main revision superseded CI run $CI_RUN. Its own CI will trigger release." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh run download "$CI_RUN" -R "$GITHUB_REPOSITORY" -n provider-package -D "$RUNNER_TEMP/ci"
           git worktree add --detach "$RUNNER_TEMP/provider-source" "$sha"
           echo "PROVIDER_SOURCE=$sha" >> "$GITHUB_ENV"
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
       - name: Select the next calendar version or resume a release
         id: plan
+        if: steps.build-source.outputs.eligible == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPAIR: ${{ inputs.version }}
@@ -118,6 +126,7 @@ jobs:
           gh release create "v$VERSION" "$asset" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --generate-notes --latest
       - name: Verify the GitHub release and select its exact archive
         id: asset
+        if: steps.build-source.outputs.eligible == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.plan.outputs.version }}
@@ -139,6 +148,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" | jq -e --arg n "$name" --arg d "sha256:$digest" '(.draft or .prerelease | not) and any(.assets[]; .name == $n and .digest == $d)'
           echo "digest=sha256:$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: steps.build-source.outputs.eligible == 'true'
         with:
           name: stable-provider
           path: ${{ runner.temp }}/release/*.tgz
@@ -146,6 +156,7 @@ jobs:
 
   npm:
     needs: archive
+    if: needs.archive.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -187,6 +198,7 @@ jobs:
 
   clawhub-status:
     needs: archive
+    if: needs.archive.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -201,7 +213,7 @@ jobs:
           DIGEST: ${{ needs.archive.outputs.digest }}
           SOURCE: ${{ needs.archive.outputs.source }}
           CURRENT: ${{ needs.archive.outputs.current }}
-        run: python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT"
+        run: python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT" --workflow-sha "$GITHUB_SHA"
 
   clawhub:
     needs: [archive, clawhub-status]
@@ -219,13 +231,13 @@ jobs:
       version: ${{ needs.archive.outputs.version }}
       tags: ${{ needs.archive.outputs.current == 'true' && 'latest' || 'backfill' }}
       dry_run: false
-      wait_for_publication: true
-      publication_timeout_minutes: 40
+      wait_for_publication: false
 
   verify-clawhub:
     needs: [archive, clawhub-status, clawhub]
     if: ${{ !cancelled() && needs.archive.result == 'success' && needs.clawhub-status.result == 'success' && (needs.clawhub.result == 'success' || needs.clawhub.result == 'skipped') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -237,5 +249,4 @@ jobs:
           SOURCE: ${{ needs.archive.outputs.source }}
           CURRENT: ${{ needs.archive.outputs.current }}
         run: |
-          python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT"
-          grep -qx 'publish=false' "$GITHUB_OUTPUT"
+          python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT" --wait
