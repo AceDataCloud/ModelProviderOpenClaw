@@ -4,6 +4,8 @@ The current source catalog contains **112 model entries** across seven families,
 
 Each request preserves the selected public model ID. The plugin does not add fallback or substitute models. Unknown IDs are not assigned invented capabilities. Four excluded chat-classified products (`gpt-4o-all`, `gpt-4o-image`, `gpt-5-all`, `gpt-5.1-all`) have image-generation or mixed-product behavior and per-request pricing, not this token-priced text-inference contract. Runtime discovery also contains embeddings, image models and retired entries; those do not become chat models.
 
+The provider ships a reviewed snapshot of the [Ace chat model directory](https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat). When adding, changing or retiring a public chat model, update `src/chat/model-catalog.json` and this reference, then run `pnpm sync-catalog` to regenerate the runtime catalog and plugin manifest. [Launch checklist](https://github.com/AceDataCloud/Index/blob/main/.claude/commands/ship-capability.md#openclaw-chat-catalog) · [Package publishing](https://github.com/AceDataCloud/ModelProviderOpenClaw/blob/main/docs/publishing.md)
+
 ## Protocols and capabilities
 
 | Protocol         | Models | Routing                                                            |

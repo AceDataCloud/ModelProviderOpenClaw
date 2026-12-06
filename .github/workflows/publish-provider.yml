@@ -250,3 +250,11 @@ jobs:
           CURRENT: ${{ needs.archive.outputs.current }}
         run: |
           python3 scripts/provider-release.py claw "$VERSION" "$DIGEST" "$SOURCE" "$CURRENT" --wait
+
+  verify-installs:
+    needs: [archive, npm, verify-clawhub]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/published-distribution.yml
+    with:
+      provider_version: ${{ needs.archive.outputs.version }}

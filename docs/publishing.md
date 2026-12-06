@@ -4,6 +4,8 @@ A successful push build on `main` starts [Publish stable model provider](https:/
 
 CI checks the provider at the source commit. The publisher projects the allocated version into both package manifests, compares the resulting contents with CI, and records the exact commit in the release tag. Each registry job uses the same immutable GitHub archive. GitHub Actions reports each outcome, npm verifies public tarball bytes and ClawHub verifies the public version, commit and archive digest. The independent service workflows retain their existing owners.
 
+After both registries verify, the stable workflow runs the existing published-distribution checks for that exact version. Fresh OpenClaw installations load the npm and ClawHub packages separately and compare each installed model catalog with its manifest. For model launches, verify the new model ID and its advertised capabilities against the live API.
+
 ## Publisher identity
 
 | Registry | Configuration for `@acedatacloud/openclaw-provider` |
