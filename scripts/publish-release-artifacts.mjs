@@ -77,7 +77,8 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
     for (const file of files) copyFileSync(join(directory, file), join(destination, file));
     process.exit(0);
   }
-  if (!process.env.NODE_AUTH_TOKEN?.trim()) throw new Error("Existing npm publishing token is not configured");
+  const canUseOIDC = process.env.GITHUB_ACTIONS === "true" &&
+    Boolean(process.env.ACTIONS_ID_TOKEN_REQUEST_URL && process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN);
   const accepted = new Set((process.env.NPM_ALREADY_SUBMITTED ?? "").split(",").map(x => x.trim()).filter(Boolean));
   const records = [];
   const save = () => writeFileSync("npm-publication-receipt.json", JSON.stringify(records, null, 2) + "\n");
@@ -100,10 +101,20 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
       if (accepted.has(spec)) {
         record.state = "accepted-previous-run";
       } else {
+        if (!process.env.NODE_AUTH_TOKEN?.trim() && !canUseOIDC) {
+          throw new Error("npm publishing requires a write token or GitHub Actions OIDC");
+        }
         // A successful npm response may remain invisible during registry processing.
         // Record it once, continue unrelated packages, and never retry this upload.
-        const distTag = artifact.version.includes("-llm.") ? "llm-preview" : "latest";
-        execFileSync("npm", ["publish", path, "--tag", distTag, "--access", "public", "--ignore-scripts", "--registry=https://registry.npmjs.org"], { stdio: "inherit" });
+        let distTag = artifact.version.includes("-llm.") ? "llm-preview" : "latest";
+        if (process.env.NPM_PROVIDER_CURRENT === "false") distTag = "backfill";
+        try {
+          execFileSync("npm", ["publish", path, "--tag", distTag, "--access", "public", "--ignore-scripts", "--registry=https://registry.npmjs.org"], { stdio: "inherit" });
+        } catch (error) {
+          record.state = "upload-error";
+          save();
+          throw error;
+        }
         record.state = "accepted-this-run";
       }
     } else record.state = "verified";
