@@ -1,4 +1,5 @@
 """Select, create or resume an immutable stable provider release from a verified CI archive."""
+import argparse
 import hashlib
 import json
 import os
@@ -6,9 +7,10 @@ import re
 import subprocess
 import sys
 import tarfile
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import urlopen
 
@@ -130,26 +132,72 @@ def select(candidate, destination, retry):
     outputs(create="true", version=version, source=commit, current="true")
 
 
-def claw(version, digest, commit, current):
-    base = "https://clawhub.ai/api/v1/packages/" + quote(PACKAGE, safe="")
+def claw_read(url):
     try:
-        with urlopen(f"{base}/versions/{version}", timeout=30) as res:
-            data = json.load(res)["version"]
+        with urlopen(url, timeout=25) as res:
+            return json.load(res)
     except HTTPError as exc:
         if exc.code != 404:
             raise
-        outputs(publish="true")
-        return
-    if (data["artifact"]["sha256"], data["verification"].get("sourceCommit")) != (
-        digest.removeprefix("sha256:"), commit
-    ):
-        raise ValueError("ClawHub has a different immutable archive or source commit")
-    if current:
-        with urlopen(base, timeout=30) as res:
-            if json.load(res)["package"]["latestVersion"] != version:
-                raise ValueError("ClawHub latest does not match the stable release")
-    print(f"Verified ClawHub {PACKAGE}@{version} ({digest})")
-    outputs(publish="false")
+        return None
+
+
+def claw(version, digest, commit, current, *, workflow_sha=None, wait=False, timeout=2400):
+    parse_version(version)
+    base = "https://clawhub.ai/api/v1/packages/" + quote(PACKAGE, safe="")
+    exact = f"{base}/versions/{version}"
+    deadline = time.monotonic() + timeout
+    previous = None
+    while True:
+        try:
+            release = claw_read(exact)
+            if release is not None:
+                data = release["version"]
+                if (data["artifact"]["sha256"], data["verification"].get("sourceCommit")) != (
+                    digest.removeprefix("sha256:"), commit
+                ):
+                    raise ValueError("ClawHub has a different immutable archive or source commit")
+                if not current or claw_read(base)["package"]["latestVersion"] == version:
+                    print(f"Verified ClawHub {PACKAGE}@{version} ({digest})")
+                    outputs(publish="false")
+                    return
+                if not wait:
+                    raise ValueError("ClawHub latest does not match the stable release")
+                status = "waiting for the latest tag"
+            else:
+                receipt = claw_read(f"{exact}/publication") or {}
+                state = receipt.get("state", "absent")
+                status = state
+                if state not in {"absent", "pending", "published"}:
+                    raise ValueError(f"ClawHub publication {state}: {receipt}")
+                if not wait:
+                    if state in {"pending", "published"}:
+                        print(f"ClawHub {PACKAGE}@{version}: {state}, proceeding to public verification")
+                        outputs(publish="false")
+                        return
+                    if commit != workflow_sha:
+                        raise ValueError(
+                            f"ClawHub needs a package maintainer to backfill {PACKAGE}@{version}. "
+                            f"The release source {commit} differs from the trusted workflow commit {workflow_sha}. "
+                            "Publish the exact GitHub Release archive with its original source, then rerun verification."
+                        )
+                    outputs(publish="true")
+                    return
+        except HTTPError as exc:
+            if not wait or (exc.code != 429 and not 500 <= exc.code < 600):
+                raise
+            status = f"HTTP {exc.code}"
+        except (URLError, TimeoutError) as exc:
+            if not wait:
+                raise
+            status = str(exc)
+        if status != previous:
+            print(f"ClawHub {PACKAGE}@{version}: {status}", file=sys.stderr)
+            previous = status
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Timed out verifying ClawHub {PACKAGE}@{version}: {status}")
+        time.sleep(min(15, remaining))
 
 
 if __name__ == "__main__":
@@ -163,6 +211,16 @@ if __name__ == "__main__":
         if fingerprint(released) != fingerprint(tested):
             raise ValueError("Release contents differ from the tested CI package")
     elif cmd == "claw":
-        claw(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == "true")
+        parser = argparse.ArgumentParser()
+        parser.add_argument("version")
+        parser.add_argument("digest")
+        parser.add_argument("commit")
+        parser.add_argument("current", choices=("true", "false"))
+        mode = parser.add_mutually_exclusive_group(required=True)
+        mode.add_argument("--workflow-sha")
+        mode.add_argument("--wait", action="store_true")
+        args = parser.parse_args(sys.argv[2:])
+        claw(args.version, args.digest, args.commit, args.current == "true",
+             workflow_sha=args.workflow_sha, wait=args.wait)
     else:
         raise SystemExit("Unknown command")

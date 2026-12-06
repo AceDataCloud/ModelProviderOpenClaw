@@ -40,3 +40,24 @@ it("compares package contents independently of archive layout and assigned versi
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+it("submits a missing ClawHub version only with a matching workflow commit", () => {
+  const code =
+    "m['claw'].__globals__.update(claw_read=lambda url: None, outputs=lambda **v: print(v['publish'])); " +
+    "m['claw']('2026.12.9','sha256:archive','old-commit',True,workflow_sha=sys.argv[2])";
+  expect(python(code, "old-commit").split("\n").at(-1)).toBe("true");
+  expect(() => python(code, "new-commit")).toThrow(/needs a package maintainer to backfill/);
+});
+
+it("verifies an already accepted release without matching the newer workflow commit", () => {
+  const code = [
+    "g=m['claw'].__globals__",
+    "g.update(claw_read=lambda url: {'state':'pending'} if url.endswith('/publication') else None, outputs=lambda **v: print(v['publish']))",
+    "m['claw']('2026.12.9','sha256:archive','old-commit',True,workflow_sha='new-commit')",
+    "responses=iter([None,{'state':'pending'},{'version':{'artifact':{'sha256':'archive'},'verification':{'sourceCommit':'old-commit'}}},{'package':{'latestVersion':'2026.12.9'}}])",
+    "g.update(claw_read=lambda url: next(responses))",
+    "g['time'].sleep=lambda delay: None",
+    "m['claw']('2026.12.9','sha256:archive','old-commit',True,wait=True)",
+  ].join("; ");
+  expect(python(code).split("\n").filter(line => line === "false")).toHaveLength(2);
+});

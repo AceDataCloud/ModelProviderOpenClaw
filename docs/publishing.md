@@ -6,8 +6,6 @@ CI checks the provider at the source commit. The publisher projects the allocate
 
 After both registries verify, the stable workflow runs the existing published-distribution checks for that exact version. Fresh OpenClaw installations load the npm and ClawHub packages separately and compare each installed model catalog with its manifest. For model launches, verify the new model ID and its advertised capabilities against the live API.
 
-ClawHub trusted publishing ties the source commit to the GitHub run identity. For a missing ClawHub version, the publisher dispatches the upload on the immutable release tag and waits for its result. The tag run verifies its GitHub Release archive and only handles ClawHub. Older release tags that predate this dispatch support can still be verified when already public; a missing ClawHub upload on such a tag needs a maintainer backfill using the original archive and its recorded source.
-
 ## Publisher identity
 
 | Registry | Configuration for `@acedatacloud/openclaw-provider` |
@@ -23,4 +21,4 @@ Run the following after resolving a registry permission or availability problem.
 gh workflow run publish-provider.yml --repo AceDataCloud/ModelProviderOpenClaw --ref main -f version=2026.12.8
 ```
 
-To resume a new release, rerun the failed workflow with its original successful main CI run ID. The resulting tag and committed source can also be used to inspect the prior stable version or pin a client while upgrading.
+ClawHub trusted publishing requires the Actions commit to match the release's source commit. A run for a superseded CI commit waits for the newer commit's own CI. If a historical version is still missing from ClawHub, a package maintainer can publish the exact GitHub Release archive with its original repository, tag and commit using ClawHub's documented manual override. Rerun the command above to verify that public archive. A version already awaiting checks proceeds directly to verification.
