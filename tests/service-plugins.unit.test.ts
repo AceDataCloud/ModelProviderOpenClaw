@@ -44,7 +44,7 @@ describe("independent service plugins", () => {
     if (def.kind === "search" || def.kind === "tools" || def.kind === "text") continue;
     it(`${def.label} registers exactly its native capability and owned optional tools`, () => {
       const { rows, api } = registry(); const plugin = createServicePlugin(def); plugin.register!(api);
-      const manifest = JSON.parse(readFileSync(new URL(`../service-plugins/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
+      const manifest = JSON.parse(readFileSync(new URL(`./fixtures/legacy-services/${def.service}/openclaw.plugin.json`, import.meta.url), "utf8"));
       expect(rows.provider.map(x => x.id)).toEqual([def.id]);
       expect([...rows.image, ...rows.video, ...rows.music, ...rows.speech].map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) ? [def.id, def.id] : [def.id]);
       expect(rows.video.map(x => x.id)).toEqual(["midjourney", "flux"].includes(def.service) || def.kind === "video" ? [def.id] : []);
@@ -106,7 +106,7 @@ describe("independent service plugins", () => {
 it("standalone Tripo exposes all nine optional tools with a scoped key and recovers the original task", async () => {
   const { rows, api, resolve } = registry();
   tripo.register!(api);
-  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/tripo/openclaw.plugin.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-services/tripo/openclaw.plugin.json", import.meta.url), "utf8"));
   expect(rows.provider).toHaveLength(0);
   expect([...rows.image, ...rows.video, ...rows.music, ...rows.speech, ...rows.search]).toHaveLength(0);
   expect(rows.tools.map(row => row.name)).toEqual(manifest.contracts.tools);
@@ -427,7 +427,7 @@ it("standalone Qwen Image queries original task IDs and treats only delivered im
 it("standalone SERP uses its own key and fixed origin for both search entry points", async () => {
   const { rows, api, resolve } = registry();
   serp.register!(api);
-  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/google-search/openclaw.plugin.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-services/google-search/openclaw.plugin.json", import.meta.url), "utf8"));
   const provider = rows.search[0];
   expect(rows.search.map(x => x.id)).toEqual(manifest.contracts.webSearchProviders);
   expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);
@@ -488,7 +488,7 @@ it("standalone SERP uses its own key and fixed origin for both search entry poin
 it("standalone MiniMax uses its scoped key, preserves task IDs and guards deletion", async () => {
   const { rows, api, resolve } = registry();
   minimax.register!(api);
-  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/minimax/openclaw.plugin.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-services/minimax/openclaw.plugin.json", import.meta.url), "utf8"));
   expect(rows.video.map(x => x.id)).toEqual(["ace-minimax"]);
   expect(rows.video[0].models).toEqual(["MiniMax-H3"]);
   expect(rows.tools.map(x => x.name)).toEqual(manifest.contracts.tools);

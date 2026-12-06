@@ -69,7 +69,7 @@ describe("independent OpenAI chat provider", () => {
 
   it("uses the OpenAI product artwork shared with GPT Image, not the Ace collection icon", () => {
     const icon = readFileSync(new URL("./fixtures/legacy-chat/openai/assets/icon.png", import.meta.url));
-    expect(icon).toEqual(readFileSync(new URL("../service-plugins/gpt-image/assets/icon.png", import.meta.url)));
+    expect(icon).toEqual(readFileSync(new URL("./fixtures/legacy-services/gpt-image/assets/icon.png", import.meta.url)));
     expect(icon.equals(readFileSync(new URL("../assets/icon.png", import.meta.url)))).toBe(false);
   });
 });

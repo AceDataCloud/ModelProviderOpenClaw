@@ -20,10 +20,9 @@ function fixture(providerVersion = "2026.12.3") {
   const root = mkdtempSync(join(tmpdir(), "openclaw-release-"));
   const packages = join(root, "packages");
   const source = join(root, "source", "package");
-  const services = join(root, "services");
   const run = join(root, "run");
   const bin = join(root, "bin");
-  for (const dir of [packages, source, services, run, bin])
+  for (const dir of [packages, source, run, bin])
     mkdirSync(dir, { recursive: true });
   const pack = (name: string, version: string) => {
     writeFileSync(
@@ -41,12 +40,7 @@ function fixture(providerVersion = "2026.12.3") {
     return file;
   };
   const provider = pack("@acedatacloud/openclaw-provider", providerVersion);
-  const service = pack("@acedatacloud/acemusic-openclaw", "0.2.1");
-  mkdirSync(join(services, "acemusic"));
-  writeFileSync(
-    join(services, "acemusic", "package.json"),
-    JSON.stringify({ name: "@acedatacloud/acemusic-openclaw" }),
-  );
+  pack("@acedatacloud/acemusic-openclaw", "0.2.1");
   const integrity = `sha512-${createHash("sha512")
     .update(readFileSync(join(packages, provider)))
     .digest("base64")}`;
@@ -74,14 +68,13 @@ exit 2
     PATH: `${bin}:${process.env.PATH}`,
     NODE_AUTH_TOKEN: "fixture",
     NPM_RELEASE_SCOPE: "provider",
-    RELEASE_SERVICES_ROOT: services,
     FAKE_INTEGRITY: integrity,
     FAKE_MARKER: marker,
   };
-  return { root, packages, services, run, provider, service, marker, env };
+  return { root, packages, run, provider, marker, env };
 }
 
-it("stages only the provider for a provider release while retaining explicit all scope", () => {
+it("stages only the provider even when an older archive includes standalone packages", () => {
   const f = fixture();
   try {
     const selected = join(f.root, "provider-selected");
@@ -95,7 +88,7 @@ it("stages only the provider for a provider release while retaining explicit all
       cwd: f.run,
       env: { ...f.env, NPM_RELEASE_SCOPE: "all" },
     });
-    expect(readdirSync(all).sort()).toEqual([f.provider, f.service].sort());
+    expect(readdirSync(all)).toEqual([f.provider]);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

@@ -76,7 +76,7 @@ it("keeps standalone and collection tools separate and uses the scoped key", asy
   const dedicated = rows.find(row => row.name === "ace_service_shorturl_create")!;
   const collection = rows.find(row => row.name === "acedata_shorturl_create")!;
   expect(dedicated.optional && collection.optional).toBe(true);
-  const manifest = JSON.parse(readFileSync(new URL("../service-plugins/shorturl/openclaw.plugin.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-services/shorturl/openclaw.plugin.json", import.meta.url), "utf8"));
   expect(manifest.contracts.tools).toEqual([dedicated.name]);
   expect(manifest.toolMetadata[dedicated.name]).toEqual({ optional: true, replaySafe: false, sideEffecting: true });
   const fetchFn = vi.fn().mockImplementation(async () => Response.json({ success: true, data: { url: "https://suro.id/test" } }));

@@ -12,7 +12,7 @@ on:
       packages:
         description: 'Package set for this release'
         type: choice
-        options: [all, acemusic, provider, gpt-image, seedream, nano-banana, happyhorse, qwen-image, midjourney, flux, kling, grok, fish-audio, tripo, google-search, minimax, shorturl, localization]
+        options: [provider]
         default: provider
       already_submitted:
         description: 'Exact name@version accepted by npm in a prior attempt; verify without uploading again'
@@ -40,9 +40,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             test "$GITHUB_REF" = refs/heads/main
             case "$RELEASE_SCOPE" in
-              gpt-image|seedream|nano-banana|happyhorse|qwen-image|midjourney|flux|kling|grok|fish-audio|tripo|google-search|minimax|shorturl|localization) [[ "$RELEASE_TAG" =~ ^${RELEASE_SCOPE}-v0\.[0-9]+\.[0-9]+$ ]] ;;
               provider) [[ "$RELEASE_TAG" =~ ^v[0-9]{4}\.[0-9]+\.[0-9]+(-llm\.[1-9][0-9]*)?$ ]] ;;
-              all|acemusic) [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ;;
               *) exit 1 ;;
             esac
             echo "ref=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
@@ -54,7 +52,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: ModelProviderOpenClaw
-          ref: ${{ (inputs.packages == 'provider' || inputs.packages == 'acemusic' || inputs.packages == 'all') && github.sha || steps.ref.outputs.ref }}
+          ref: ${{ inputs.packages == 'provider' && github.sha || steps.ref.outputs.ref }}
 
       - name: Check the pushed provider tag
         if: github.event_name == 'push'
@@ -64,7 +62,7 @@ jobs:
         run: test "$RELEASE_TAG" = "v$(node -p "require('./package.json').version")"
 
       - name: Check the scoped release tag against the selected main revision
-        if: inputs.packages == 'provider' || inputs.packages == 'acemusic' || inputs.packages == 'all'
+        if: inputs.packages == 'provider'
         working-directory: ModelProviderOpenClaw
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -78,19 +76,6 @@ jobs:
           else
             test "$?" -eq 2
           fi
-
-      - name: Verify the exact standalone service release tag
-        if: inputs.packages == 'gpt-image' || inputs.packages == 'seedream' || inputs.packages == 'nano-banana' || inputs.packages == 'happyhorse' || inputs.packages == 'qwen-image' || inputs.packages == 'midjourney' || inputs.packages == 'flux' || inputs.packages == 'kling' || inputs.packages == 'grok' || inputs.packages == 'fish-audio' || inputs.packages == 'tripo' || inputs.packages == 'google-search' || inputs.packages == 'minimax' || inputs.packages == 'shorturl' || inputs.packages == 'localization'
-        working-directory: ModelProviderOpenClaw
-        env:
-          RELEASE_TAG: ${{ steps.ref.outputs.ref }}
-          RELEASE_SERVICE: ${{ inputs.packages }}
-        run: |
-          set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
-          test "$RELEASE_TAG" = "$RELEASE_SERVICE-v$(node -p 'require(`./service-plugins/${process.env.RELEASE_SERVICE}/package.json`).version')"
-          git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
-          test "$(git rev-parse HEAD)" = "$(git rev-parse 'FETCH_HEAD^{commit}')"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -127,16 +112,10 @@ jobs:
         working-directory: ModelProviderOpenClaw
         run: pnpm pack --pack-destination .
 
-      - name: Package the independent services
-        working-directory: ModelProviderOpenClaw
-        run: |
-          node scripts/build-service-plugins.mjs
-          node scripts/check-service-plugins.mjs
-
       - name: Stage the selected release packages
         working-directory: ModelProviderOpenClaw
         env:
-          # A pushed v* tag names the provider; all services require an explicit dispatch.
+          # The model provider is the only published package from this repository.
           NPM_RELEASE_SCOPE: ${{ inputs.packages || 'provider' }}
         run: node scripts/publish-release-artifacts.mjs . --stage release-artifacts
 
@@ -184,7 +163,7 @@ jobs:
           tag_name: ${{ steps.ref.outputs.ref }}
           name: ${{ steps.ref.outputs.ref }}
           prerelease: ${{ contains(steps.ref.outputs.ref, '-llm.') }}
-          make_latest: ${{ (contains(steps.ref.outputs.ref, '-llm.') || (inputs.packages != '' && inputs.packages != 'provider' && inputs.packages != 'all' && inputs.packages != 'acemusic')) && 'false' || 'legacy' }}
+          make_latest: ${{ contains(steps.ref.outputs.ref, '-llm.') && 'false' || 'legacy' }}
           generate_release_notes: true
           files: ModelProviderOpenClaw/release-artifacts/*.tgz
           fail_on_unmatched_files: true

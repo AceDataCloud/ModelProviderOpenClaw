@@ -91,39 +91,6 @@ jobs:
           );
           NODE
 
-      - name: Build and install each candidate service plugin
-        working-directory: ModelProviderOpenClaw
-        env:
-          SERVICE_PLUGIN_HOST: ${{ runner.temp }}/openclaw-stable/node_modules/openclaw/openclaw.mjs
-        run: |
-          node scripts/build-service-plugins.mjs
-          node scripts/check-service-plugins.mjs
-      - name: Verify published service plugin releases
-        working-directory: ModelProviderOpenClaw
-        env:
-          SERVICE_PLUGIN_HOST: ${{ runner.temp }}/openclaw-stable/node_modules/openclaw/openclaw.mjs
-        run: |
-          # Keep the public compatibility checks from this release for packages
-          # still owned here. Skills covers Suno on its own release workflow.
-          git fetch --depth=1 origin refs/tags/v2026.11.13
-          git worktree add --detach "$RUNNER_TEMP/openclaw-published-source" FETCH_HEAD
-          for channel in clawhub npm; do
-            SERVICE_PLUGIN_CHANNEL="$channel" SERVICE_PLUGIN_RELEASE_ROOT="$RUNNER_TEMP/openclaw-published-source" node scripts/check-service-plugins.mjs
-          done
-
-          # The separately shipped ACE Music 0.2.0 has an npm release.
-          export OPENCLAW_HOME="$RUNNER_TEMP/published-home-acemusic"
-          export OPENCLAW_STATE_DIR="$RUNNER_TEMP/published-state-acemusic"
-          export OPENCLAW_CONFIG_PATH="$OPENCLAW_STATE_DIR/openclaw.json"
-          node "$SERVICE_PLUGIN_HOST" plugins install 'npm:@acedatacloud/acemusic-openclaw@0.2.0' --force --accept-capabilities
-          node "$SERVICE_PLUGIN_HOST" plugins inspect ace-acemusic --runtime --json > published-acemusic-runtime-inspect.json
-          jq -e '(.plugin | .status == "loaded" and .packageName == "@acedatacloud/acemusic-openclaw" and .packageVersion == "0.2.0" and .musicGenerationProviderIds == ["ace-acemusic"]) and all(.diagnostics[]; .level != "error")' published-acemusic-runtime-inspect.json
-          npm view @acedatacloud/openclaw-provider@2026.10.12 dist --json --registry=https://registry.npmjs.org > provider-public-dist.json
-
-      - name: Verify guarded downloads of existing media
-        working-directory: ModelProviderOpenClaw
-        run: node scripts/verify-public-media.mjs && node scripts/verify-media-adapters.mjs
-
       - name: Stage public CI package archives
         working-directory: ModelProviderOpenClaw
         run: node scripts/publish-release-artifacts.mjs . --stage ci-public-artifacts
@@ -137,7 +104,3 @@ jobs:
             ModelProviderOpenClaw/pnpm-lock.yaml
             ModelProviderOpenClaw/*runtime-inspect.json
             ModelProviderOpenClaw/stable-models.json
-            ModelProviderOpenClaw/media-download-proof.json
-            ModelProviderOpenClaw/media-adapter-proof.json
-            ModelProviderOpenClaw/service-plugin-proof/*.json
-            ModelProviderOpenClaw/provider-public-dist.json
