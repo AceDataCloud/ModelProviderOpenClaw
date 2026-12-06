@@ -19,10 +19,11 @@ it("skips held and transferred packages when recovering an old public release", 
       return archive;
     };
     const provider = pack("@acedatacloud/openclaw-provider", "2026.12.4");
-    const claude = pack("@acedatacloud/claude-openclaw", "0.1.0");
+    const fish = pack("@acedatacloud/fish-audio-openclaw", "0.1.1");
+    pack("@acedatacloud/claude-openclaw", "0.1.0");
     pack("@acedatacloud/webextrator-openclaw", "0.1.0");
     pack("@acedatacloud/suno-openclaw", "0.1.6");
-    for (const [dir, name] of [["suno", "@acedatacloud/suno-openclaw"], ["claude", "@acedatacloud/claude-openclaw"], ["webextrator", "@acedatacloud/webextrator-openclaw"]]) {
+    for (const [dir, name] of [["fish-audio", "@acedatacloud/fish-audio-openclaw"], ["suno", "@acedatacloud/suno-openclaw"], ["claude", "@acedatacloud/claude-openclaw"], ["webextrator", "@acedatacloud/webextrator-openclaw"]]) {
       mkdirSync(join(services, dir), { recursive: true });
       // These rows predate the Suno handoff and the WebExtrator hold.
       writeFileSync(join(services, dir, "package.json"), JSON.stringify({ name, version: "0.1.0", publishConfig: { access: "public" } }));
@@ -32,14 +33,15 @@ it("skips held and transferred packages when recovering an old public release", 
     execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", output], {
       cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "all" },
     });
-    expect(readdirSync(output).sort()).toEqual([provider, claude].sort());
-    const claudeOutput = join(root, "claude-only");
-    execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", claudeOutput], {
-      cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "claude" },
+    expect(readdirSync(output).sort()).toEqual([provider, fish].sort());
+    const fishOutput = join(root, "fish-only");
+    execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", fishOutput], {
+      cwd: resolve("."), env: { ...env, NPM_RELEASE_SCOPE: "fish-audio" },
     });
-    expect(readdirSync(claudeOutput)).toEqual([claude]);
+    expect(readdirSync(fishOutput)).toEqual([fish]);
     for (const [scope, message] of [
       ["suno", "Suno is released from AceDataCloud/Skills"],
+      ["claude", "Use @acedatacloud/openclaw-provider"],
       ["webextrator", "WebExtrator release is on hold"],
     ]) {
       expect(() => execFileSync(process.execPath, ["scripts/publish-release-artifacts.mjs", packages, "--stage", join(root, "blocked")], {
@@ -60,7 +62,8 @@ it("marks fresh WebExtrator packages private and keeps the hold in the release w
     const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
     expect(choices).not.toContain("webextrator");
     expect(choices).not.toContain("suno");
-    expect(choices).toContain("claude");
+    expect(choices).not.toContain("claude");
+    expect(choices).toContain("provider");
     expect(workflow).toContain('test "$GITHUB_REF" = refs/heads/main');
   }
   const workflow = readFileSync(".github/workflows/release.yml", "utf8");

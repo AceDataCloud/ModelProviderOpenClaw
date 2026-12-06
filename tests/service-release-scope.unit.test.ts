@@ -14,12 +14,6 @@ it.each([
   { scope: "minimax", name: "@acedatacloud/minimax-openclaw", version: "0.1.1" },
   { scope: "shorturl", name: "@acedatacloud/shorturl-openclaw", version: "0.1.0" },
   { scope: "localization", name: "@acedatacloud/localization-openclaw", version: "0.1.0" },
-  { scope: "glm", name: "@acedatacloud/glm-openclaw", version: "0.1.0" },
-  { scope: "kimi", name: "@acedatacloud/kimi-openclaw", version: "0.1.0" },
-  { scope: "deepseek", name: "@acedatacloud/deepseek-openclaw", version: "0.1.0" },
-  { scope: "claude", name: "@acedatacloud/claude-openclaw", version: "0.1.0" },
-  { scope: "openai", name: "@acedatacloud/openai-openclaw", version: "0.1.0" },
-  { scope: "gemini", name: "@acedatacloud/gemini-openclaw", version: "0.1.0" },
 ])("stages only the $scope archive for a scoped release", ({ scope, name, version }) => {
   const root = mkdtempSync(join(tmpdir(), "serp-release-scope-"));
   try {
@@ -48,7 +42,7 @@ it.each([
   }
 });
 
-it.each(["gpt-image", "seedream", "nano-banana", "happyhorse", "shorturl", "localization", "glm", "kimi", "deepseek", "claude", "openai", "gemini"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
+it.each(["gpt-image", "seedream", "nano-banana", "happyhorse", "shorturl", "localization"])("accepts the exact %s tag in the existing-release recovery workflow", scope => {
   const workflow = readFileSync(".github/workflows/publish-existing-release.yml", "utf8");
   const choices = workflow.match(/options: \[([^\]]+)\]/)?.[1].split(",").map(item => item.trim());
   expect(choices).toContain(scope);

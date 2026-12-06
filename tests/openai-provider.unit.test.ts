@@ -10,7 +10,7 @@ const imagePriced = ["gpt-4o-all", "gpt-4o-image", "gpt-5-all", "gpt-5.1-all"];
 describe("independent OpenAI chat provider", () => {
   it("projects the reviewed IDs and preserves each model's protocol", () => {
     const provider = buildOpenAIProvider();
-    const manifest = JSON.parse(readFileSync(new URL("../service-plugins/openai/openclaw.plugin.json", import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-chat/openai/openclaw.plugin.json", import.meta.url), "utf8"));
     expect(provider.models).toHaveLength(42);
     expect(provider.models.map((model) => model.id)).toEqual([...OPENAI_MODEL_IDS]);
     expect(manifest.modelCatalog.providers["ace-openai"].models).toEqual(provider.models);
@@ -68,7 +68,7 @@ describe("independent OpenAI chat provider", () => {
   });
 
   it("uses the OpenAI product artwork shared with GPT Image, not the Ace collection icon", () => {
-    const icon = readFileSync(new URL("../service-plugins/openai/assets/icon.png", import.meta.url));
+    const icon = readFileSync(new URL("./fixtures/legacy-chat/openai/assets/icon.png", import.meta.url));
     expect(icon).toEqual(readFileSync(new URL("../service-plugins/gpt-image/assets/icon.png", import.meta.url)));
     expect(icon.equals(readFileSync(new URL("../assets/icon.png", import.meta.url)))).toBe(false);
   });

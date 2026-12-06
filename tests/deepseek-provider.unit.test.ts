@@ -8,7 +8,7 @@ const toolIds = ["deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flas
 
 describe("independent DeepSeek text provider", () => {
   it("publishes the six current API IDs with conservative capabilities and exact billing metadata", () => {
-    const manifest = JSON.parse(readFileSync(new URL("../service-plugins/deepseek/openclaw.plugin.json", import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-chat/deepseek/openclaw.plugin.json", import.meta.url), "utf8"));
     const provider = buildDeepseekProvider();
     expect(provider.models.map((model) => model.id).sort()).toEqual(ids);
     expect(manifest.modelCatalog.providers["ace-deepseek"].models).toEqual(provider.models);

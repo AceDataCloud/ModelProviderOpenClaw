@@ -8,7 +8,7 @@ const ids = ["kimi-k2.6", "kimi-k2.7-code", "kimi-k3", "kimi-k3.1-pro"].sort();
 
 describe("independent Kimi text provider", () => {
   it("publishes the four current API models with their own route and billing metadata", () => {
-    const manifest = JSON.parse(readFileSync(new URL("../service-plugins/kimi/openclaw.plugin.json", import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL("./fixtures/legacy-chat/kimi/openclaw.plugin.json", import.meta.url), "utf8"));
     const provider = buildKimiProvider();
     expect(provider.models.map((model) => model.id).sort()).toEqual(ids);
     expect(manifest.modelCatalog.providers["ace-kimi"].models).toEqual(provider.models);
