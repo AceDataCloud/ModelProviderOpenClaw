@@ -5,7 +5,7 @@ import { prepare } from "../src/services/client.js";
 import { mapImageRequest, operationModels } from "../src/services/media.js";
 import { toolSchema } from "../src/services/tools.js";
 import plugin from "../src/service-plugins/seedream.js";
-import collection from "../index.js";
+import { registerMediaProviders } from "../src/services/media.js";
 
 const observed = JSON.parse(readFileSync(new URL("./fixtures/seedream-public-models.json", import.meta.url), "utf8"));
 const service = serviceById("seedream");
@@ -77,11 +77,11 @@ describe("Seedream public model coverage", () => {
     expect(() => prepare(service, unsupported.tool, unsupported.params)).toThrow();
   });
 
-  it.each([[plugin, "ace-seedream"], [collection, "acedatacloud-seedream"]] as const)("registers the same public models and native capabilities for %s", (entry, id) => {
+  it.each([[plugin.register!, "ace-seedream"], [registerMediaProviders, "acedatacloud-seedream"]] as const)("registers the same public models and native capabilities for %s", (register, id) => {
     const providers: any[] = [];
     const catalogs: any[] = [];
     const api = new Proxy({ registerImageGenerationProvider: (p: any) => providers.push(p), registerModelCatalogProvider: (c: any) => catalogs.push(c) }, { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
-    entry.register!(api);
+    register(api);
     const provider = providers.find(p => p.id === id);
     expect(provider.models).toEqual(observed.models);
     expect(provider.capabilities.generate.maxCount).toBe(15);

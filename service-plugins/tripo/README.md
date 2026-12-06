@@ -13,7 +13,7 @@ Enable the optional tools in your agent's tool policy. Use `ace_service_tripo_ge
 
 Prompts and reference URLs are sent to `api.acedata.cloud`. Confirm the user's intent, rights to reference assets and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) before billable operations. Save the returned task ID and use the same ID for lookup after timeouts or delivery failures; do not submit a replacement task blindly. A pending task is not a delivered model. On success, use the returned `model_url` to retrieve the model.
 
-[ClawHub listing](https://clawhub.ai/acedatacloud/plugins/tripo-openclaw) · [Tripo API](https://platform.acedata.cloud/api/v1/services/tripo/?lang=en) · [Source](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub listing](https://clawhub.ai/acedatacloud/plugins/tripo-openclaw) · [Tripo API](https://platform.acedata.cloud/api/v1/services/tripo/?lang=en) · [Source](https://github.com/AceDataCloud/ModelProviderOpenClaw)
 
 ## 中文指南
 
@@ -32,4 +32,4 @@ openclaw plugins inspect ace-tripo --runtime --json
 
 提示词与参考素材 URL 会发送到 `api.acedata.cloud`。计费操作前请确认用户意图、参考素材使用权和[当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。保存返回的任务 ID；超时或交付失败时查询原任务，不要盲目重复提交。等待中不代表模型已交付；成功后通过返回的 `model_url` 获取模型。
 
-[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/tripo-openclaw) · [Tripo API](https://platform.acedata.cloud/api/v1/services/tripo/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/tripo-openclaw) · [Tripo API](https://platform.acedata.cloud/api/v1/services/tripo/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)

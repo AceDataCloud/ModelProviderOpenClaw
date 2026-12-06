@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ProviderWrapStreamFnContext } from "openclaw/plugin-sdk/plugin-entry";
-import { resolveDynamicChatModel } from "../index.js";
+import plugin, { resolveDynamicChatModel } from "../index.js";
+import type { OpenClawPluginApi, ProviderPlugin } from "openclaw/plugin-sdk/plugin-entry";
 import {
   prepareAcedataRuntimeAuth,
   resolveAcedataThinkingProfile,
@@ -16,6 +17,37 @@ function model(id: string) {
 }
 
 describe("provider runtime", () => {
+  it.each([
+    ["glm-4.5", "off", { thinking: { type: "disabled" } }],
+    ["kimi-k2.6", "low", { thinking: { type: "enabled" } }],
+    ["kimi-k2.7-code", "high", {}],
+    ["kimi-k3", "high", { reasoning_effort: "high" }],
+    ["gemini-4-neon", "high", { thinking: { type: "enabled" }, reasoning_effort: "high" }],
+  ] as const)("preserves the tool conversation and family controls for %s on the unified entry", async (id, thinkingLevel, controls) => {
+    let provider!: ProviderPlugin;
+    plugin.register!({
+      registerProvider: (value: ProviderPlugin) => { provider = value; },
+      registerModelCatalogProvider: () => {},
+    } as unknown as OpenClawPluginApi);
+    const target = model(id);
+    const qualified = `acedatacloud/${id}`;
+    const tools = [{ type: "function", function: { name: "lookup", parameters: { type: "object" } } }];
+    const messages = [{ role: "tool", tool_call_id: "call_1", content: "found" }];
+    const payload = { tools, messages, thinking: { type: "enabled" }, reasoning_effort: "high" };
+    for (const wrap of [provider.wrapStreamFn!, provider.wrapSimpleCompletionStreamFn!]) {
+      let options: Parameters<Stream>[2];
+      const stream: Stream = (wire, _context, args) => {
+        expect(wire.id).toBe(id);
+        options = args;
+        return {} as ReturnType<Stream>;
+      };
+      wrap({ streamFn: stream, provider: "acedatacloud", modelId: qualified, thinkingLevel })!(
+        { ...target, id: qualified }, context, { onPayload: value => ({ ...value as object, stream: true }) },
+      );
+      expect(await options!.onPayload!(payload, target)).toEqual({ tools, messages, stream: true, ...controls });
+    }
+  });
+
   it("carries bearer authentication through the embedded runtime transport", async () => {
     const prepared = await prepareAcedataRuntimeAuth({
       provider: "acedatacloud",

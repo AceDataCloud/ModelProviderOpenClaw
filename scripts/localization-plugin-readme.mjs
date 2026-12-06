@@ -27,7 +27,7 @@ The returned \`data.localized_content\` retains the JSON structure and non-strin
 
 Each invocation sends at most one translation request and never retries automatically. If a timeout or unexpected response makes the result uncertain, inspect request history before deciding whether to submit again. For HTTP 401 or 403, check the key and service access; for 429, check the rate limit. Do not send sensitive content unless the user has authorized it.
 
-[ClawHub listing](${listing}) · [Localization API](https://platform.acedata.cloud/api/v1/services/localization/?lang=en) · [Source](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub listing](${listing}) · [Localization API](https://platform.acedata.cloud/api/v1/services/localization/?lang=en) · [Source](https://github.com/AceDataCloud/ModelProviderOpenClaw)
 `;
   const chinese = `# Localization by Ace Data Cloud · OpenClaw
 
@@ -55,7 +55,7 @@ openclaw plugins inspect ${def.id} --runtime --json
 
 每次调用最多发送一次翻译请求，不自动重试。超时或返回异常时先检查请求历史，再决定是否重新提交。遇到 401 或 403 时检查密钥与服务权限；遇到 429 时检查频率限制。只有用户授权时才发送敏感内容。
 
-[ClawHub 条目](${listing}) · [Localization API](https://platform.acedata.cloud/api/v1/services/localization/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](${listing}) · [Localization API](https://platform.acedata.cloud/api/v1/services/localization/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)
 `;
   const skill = `---
 name: ${def.id}

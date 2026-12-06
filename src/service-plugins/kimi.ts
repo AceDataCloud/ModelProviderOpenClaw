@@ -4,12 +4,13 @@ import type {
   OpenClawConfig,
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-  ProviderWrapStreamFnContext,
 } from "openclaw/plugin-sdk/plugin-entry";
 import { GENERATED_CHAT_MODELS } from "../chat/generated-catalog.js";
 import { buildAcedataChatProvider } from "../chat/provider-catalog.js";
-import { resolveAcedataThinkingProfile, wrapAcedataStream } from "../chat/runtime.js";
+import { resolveAcedataThinkingProfile } from "../chat/runtime.js";
 import { SERVICE_PLUGINS } from "./definitions.js";
+import { wrapKimiStream } from "../chat/kimi-stream.js";
+export { wrapKimiStream };
 
 const PROVIDER = "ace-kimi";
 const DEFAULT_MODEL = `${PROVIDER}/kimi-k3.1-pro`;
@@ -20,31 +21,6 @@ type ModelProviderConfig = NonNullable<NonNullable<OpenClawConfig["models"]>["pr
 
 function bareKimiId(id: string): string {
   return id.replace(/^ace-kimi\//, "");
-}
-
-export function wrapKimiStream(ctx: ProviderWrapStreamFnContext): ProviderWrapStreamFnContext["streamFn"] {
-  const wrapped = wrapAcedataStream({ ...ctx, modelId: bareKimiId(ctx.modelId) });
-  if (!wrapped) return undefined;
-  return (model, context, options) => {
-    const id = bareKimiId(model.id);
-    const onPayload = options?.onPayload;
-    return wrapped({ ...model, id }, context, {
-      ...options,
-      onPayload: async (payload, requestModel) => {
-        const next = (await onPayload?.(payload, requestModel)) ?? payload;
-        if (!next || typeof next !== "object" || Array.isArray(next) || !supported.has(id)) return next;
-        const { thinking, reasoning_effort, ...rest } = next as Record<string, unknown>;
-        if (id === "kimi-k2.6") {
-          const value = ctx.thinkingLevel === undefined
-            ? thinking
-            : { type: ctx.thinkingLevel === "off" ? "disabled" : "enabled" };
-          return { ...rest, ...(value === undefined ? {} : { thinking: value }) };
-        }
-        if (id === "kimi-k2.7-code") return rest;
-        return { ...rest, ...(reasoning_effort === undefined ? {} : { reasoning_effort }) };
-      },
-    });
-  };
 }
 
 export function buildKimiProvider(): ModelProviderConfig {

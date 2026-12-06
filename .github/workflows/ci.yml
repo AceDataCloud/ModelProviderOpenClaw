@@ -13,7 +13,7 @@ jobs:
       - name: Checkout this plugin
         uses: actions/checkout@v4
         with:
-          path: OpenClawProvider
+          path: ModelProviderOpenClaw
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -26,31 +26,31 @@ jobs:
           version: 9.15.4
 
       - name: Install dependencies
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm install --frozen-lockfile
 
       - name: Verify complete catalog projections
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm sync-catalog:check && pnpm sync-services:check
 
       - name: Typecheck
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm typecheck
 
       - name: Unit tests
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm test
 
       - name: Build
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm build
 
       - name: Check package
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm pack --pack-destination .
 
       - name: Inspect packed plugin on the build SDK host
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           OPENCLAW_HOME: ${{ runner.temp }}/provider-home
           OPENCLAW_STATE_DIR: ${{ runner.temp }}/provider-state
@@ -65,7 +65,7 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/openclaw-stable" --no-audit --no-fund --package-lock=false openclaw@2026.10.4
 
       - name: Verify current stable SDK and packed-plugin compatibility
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           OPENCLAW_HOME: ${{ runner.temp }}/provider-stable-home
           OPENCLAW_STATE_DIR: ${{ runner.temp }}/provider-stable-state
@@ -92,14 +92,14 @@ jobs:
           NODE
 
       - name: Build and install each candidate service plugin
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           SERVICE_PLUGIN_HOST: ${{ runner.temp }}/openclaw-stable/node_modules/openclaw/openclaw.mjs
         run: |
           node scripts/build-service-plugins.mjs
           node scripts/check-service-plugins.mjs
       - name: Verify published service plugin releases
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           SERVICE_PLUGIN_HOST: ${{ runner.temp }}/openclaw-stable/node_modules/openclaw/openclaw.mjs
         run: |
@@ -107,12 +107,12 @@ jobs:
           git fetch --depth=1 origin refs/tags/v2026.11.13
           git worktree add --detach "$RUNNER_TEMP/openclaw-published-source" FETCH_HEAD
           cd "$RUNNER_TEMP/openclaw-published-source"
-          ln -s "$GITHUB_WORKSPACE/OpenClawProvider/node_modules" node_modules
+          ln -s "$GITHUB_WORKSPACE/ModelProviderOpenClaw/node_modules" node_modules
           pnpm build
           node scripts/build-service-plugins.mjs
           SERVICE_PLUGIN_CHANNEL=clawhub node scripts/check-service-plugins.mjs
           SERVICE_PLUGIN_CHANNEL=npm node scripts/check-service-plugins.mjs
-          cd "$GITHUB_WORKSPACE/OpenClawProvider"
+          cd "$GITHUB_WORKSPACE/ModelProviderOpenClaw"
 
           # The separately shipped ACE Music 0.2.0 has an npm release.
           export OPENCLAW_HOME="$RUNNER_TEMP/published-home-acemusic"
@@ -124,11 +124,11 @@ jobs:
           npm view @acedatacloud/openclaw-provider@2026.10.12 dist --json --registry=https://registry.npmjs.org > provider-public-dist.json
 
       - name: Verify guarded downloads of existing media
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: node scripts/verify-public-media.mjs && node scripts/verify-media-adapters.mjs
 
       - name: Stage public CI package archives
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: node scripts/publish-release-artifacts.mjs . --stage ci-public-artifacts
 
       - name: Save build and resolved lockfile
@@ -136,11 +136,11 @@ jobs:
         with:
           name: provider-package
           path: |
-            OpenClawProvider/ci-public-artifacts/*.tgz
-            OpenClawProvider/pnpm-lock.yaml
-            OpenClawProvider/*runtime-inspect.json
-            OpenClawProvider/stable-models.json
-            OpenClawProvider/media-download-proof.json
-            OpenClawProvider/media-adapter-proof.json
-            OpenClawProvider/service-plugin-proof/*.json
-            OpenClawProvider/provider-public-dist.json
+            ModelProviderOpenClaw/ci-public-artifacts/*.tgz
+            ModelProviderOpenClaw/pnpm-lock.yaml
+            ModelProviderOpenClaw/*runtime-inspect.json
+            ModelProviderOpenClaw/stable-models.json
+            ModelProviderOpenClaw/media-download-proof.json
+            ModelProviderOpenClaw/media-adapter-proof.json
+            ModelProviderOpenClaw/service-plugin-proof/*.json
+            ModelProviderOpenClaw/provider-public-dist.json

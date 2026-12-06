@@ -5,7 +5,7 @@ import { mapImageRequest, operationModels } from "../src/services/media.js";
 import { prepare } from "../src/services/client.js";
 import { toolSchema } from "../src/services/tools.js";
 import plugin from "../src/service-plugins/gpt-image.js";
-import collection from "../index.js";
+import { registerMediaProviders } from "../src/services/media.js";
 
 const observed = JSON.parse(readFileSync(new URL("./fixtures/gpt-image-public-models.json", import.meta.url), "utf8"));
 const added = [
@@ -64,7 +64,7 @@ describe("GPT Image public model coverage", () => {
       registerImageGenerationProvider: (provider: any) => providers.push(provider),
       registerModelCatalogProvider: (catalog: any) => catalogs.push(catalog),
     }, { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
-    collection.register!(api);
+    registerMediaProviders(api);
     const provider = providers.find(p => p.id === "acedatacloud-gpt-image");
     expect(provider.models).toEqual(observed.generate);
     expect(provider.capabilities.edit).toMatchObject({ enabled: true, supportsSize: true, maxCount: 10, maxInputImages: 16 });
@@ -124,7 +124,7 @@ describe("GPT Image public model coverage", () => {
     const providers: any[] = [];
     const api = new Proxy({ registerImageGenerationProvider: (provider: any) => providers.push(provider) },
       { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
-    collection.register!(api);
+    registerMediaProviders(api);
     const provider = providers.find(p => p.id === "acedatacloud-gpt-image");
     const fetchFn = vi.fn().mockResolvedValue(Response.json({ error: "fixture" }, { status: 400 }));
     vi.stubGlobal("fetch", fetchFn);
@@ -145,7 +145,7 @@ describe("GPT Image public model coverage", () => {
     const providers: any[] = [];
     const api = new Proxy({ registerImageGenerationProvider: (provider: any) => providers.push(provider) },
       { get: (target, key) => (target as any)[key] ?? (() => {}) }) as any;
-    collection.register!(api);
+    registerMediaProviders(api);
     const provider = providers.find(p => p.id === "acedatacloud-gpt-image");
     const fetchFn = vi.fn().mockResolvedValue(Response.json({ error: "fixture" }, { status: 400 }));
     vi.stubGlobal("fetch", fetchFn);

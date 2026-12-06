@@ -16,7 +16,7 @@ import { expect, it } from "vitest";
 
 const script = resolve("scripts/publish-release-artifacts.mjs");
 
-function fixture() {
+function fixture(providerVersion = "2026.12.3") {
   const root = mkdtempSync(join(tmpdir(), "openclaw-release-"));
   const packages = join(root, "packages");
   const source = join(root, "source", "package");
@@ -40,7 +40,7 @@ function fixture() {
     ]);
     return file;
   };
-  const provider = pack("@acedatacloud/openclaw-provider", "2026.12.3");
+  const provider = pack("@acedatacloud/openclaw-provider", providerVersion);
   const service = pack("@acedatacloud/acemusic-openclaw", "0.2.1");
   mkdirSync(join(services, "acemusic"));
   writeFileSync(
@@ -64,7 +64,7 @@ if [ "$1" = view ]; then
   if [ "$FAKE_MODE" = already ] || [ -f "$FAKE_MARKER" ]; then printf '{"integrity":"%s"}' "$FAKE_INTEGRITY"; exit 0; fi
   echo '{"error":{"code":"E404"}}'; exit 1
 fi
-if [ "$1" = publish ]; then echo publish >> "$FAKE_MARKER"; exit 0; fi
+if [ "$1" = publish ]; then echo "$*" > "$FAKE_MARKER.args"; echo publish >> "$FAKE_MARKER"; exit 0; fi
 exit 2
 `,
   );
@@ -96,6 +96,16 @@ it("stages only the provider for a provider release while retaining explicit all
       env: { ...f.env, NPM_RELEASE_SCOPE: "all" },
     });
     expect(readdirSync(all).sort()).toEqual([f.provider, f.service].sort());
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+it("publishes an LLM preview on its own npm tag", () => {
+  const f = fixture("2026.12.6-llm.1");
+  try {
+    execFileSync(process.execPath, [script, f.packages], { cwd: f.run, env: f.env });
+    expect(readFileSync(f.marker + ".args", "utf8")).toContain("--tag llm-preview");
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

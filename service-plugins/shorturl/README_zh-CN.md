@@ -26,4 +26,4 @@ openclaw plugins inspect ace-shorturl --runtime --json
 
 目标地址会发至 `https://api.acedata.cloud/shorturl`，返回的 `data.url` 是短链接。只发送适合分享的链接，不要发送密钥、私有链接或含机密信息的查询参数。接口同步返回；插件不提供自定义后缀或有效期。每次调用最多发出一次创建请求，不会自动重试。结果不确定时先检查请求历史，再决定是否重新创建。遇到 401 或 403 时检查密钥与服务权限；遇到 429 时先检查频率限制。
 
-[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/shorturl-openclaw) · [Short URL API](https://platform.acedata.cloud/api/v1/services/shorturl/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/shorturl-openclaw) · [Short URL API](https://platform.acedata.cloud/api/v1/services/shorturl/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)

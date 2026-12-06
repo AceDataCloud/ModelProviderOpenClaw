@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { OpenClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
-import aggregate from "../index.js";
+import { registerServiceTools } from "../src/services/tools.js";
 import shorturl from "../src/service-plugins/shorturl.js";
 import { serviceById } from "../src/services/catalog.js";
 import { ServiceClient, prepare } from "../src/services/client.js";
@@ -71,7 +71,7 @@ it("keeps standalone and collection tools separate and uses the scoped key", asy
     runtime: { modelAuth: { resolveApiKeyForProvider: resolve } },
     registerTool: (factory: any, options: any) => rows.push({ factory, ...options }),
   }, { get: (target, key) => (target as any)[key] ?? (() => {}) }) as unknown as OpenClawPluginApi;
-  aggregate.register!(api);
+  registerServiceTools(api);
   shorturl.register!(api);
   const dedicated = rows.find(row => row.name === "ace_service_shorturl_create")!;
   const collection = rows.find(row => row.name === "acedata_shorturl_create")!;

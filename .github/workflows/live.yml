@@ -12,7 +12,7 @@ jobs:
       - name: Checkout this plugin
         uses: actions/checkout@v4
         with:
-          path: OpenClawProvider
+          path: ModelProviderOpenClaw
 
       - name: Checkout openclaw monorepo (for workspace plugin-sdk)
         uses: actions/checkout@v4
@@ -33,11 +33,11 @@ jobs:
           version: 9.15.4
 
       - name: Install dependencies
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         run: pnpm install --no-frozen-lockfile
 
       - name: Live API smoke test
-        working-directory: OpenClawProvider
+        working-directory: ModelProviderOpenClaw
         env:
           ACEDATA_API_KEY: ${{ secrets.ACEDATACLOUD_API_KEY }}
           ENABLE_LIVE_TESTS: '1'

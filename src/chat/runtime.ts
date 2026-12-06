@@ -71,9 +71,8 @@ export function wrapAcedataStream(
     context,
     options,
   ) => {
-    const entry = GENERATED_CHAT_MODELS.find(
-      (row) => row.id === catalogModelId(model.id),
-    );
+    const id = catalogModelId(model.id);
+    const entry = GENERATED_CHAT_MODELS.find((row) => row.id === id);
     const headers =
       entry?.api === "anthropic-messages" &&
       new URL(model.baseUrl).origin === "https://api.acedata.cloud" &&
@@ -84,9 +83,9 @@ export function wrapAcedataStream(
     const toggleOnly =
       entry?.thinkingToggle && entry.reasoningEfforts.length === 0;
     const glmThinkingOff =
-      ctx.provider === "ace-glm" && toggleOnly && ctx.thinkingLevel === "off";
+      id.startsWith("glm-") && toggleOnly && ctx.thinkingLevel === "off";
     const onPayload = options?.onPayload;
-    return stream(model, context, {
+    return stream(id === model.id ? model : { ...model, id }, context, {
       ...options,
       ...(headers ? { headers } : {}),
       ...(toggleOnly

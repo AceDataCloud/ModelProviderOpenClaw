@@ -1,122 +1,40 @@
-# Configure Ace Data Cloud in OpenClaw
+# Configure the Ace Data Cloud model provider
 
-Install the package from [ClawHub](https://clawhub.ai/acedatacloud/plugins/openclaw-provider)
-and use the onboarding prompt for the API key:
+Install the LLM preview by its exact version in the OpenClaw instance you use. The stable combined release remains available for existing workflows. Inspect the installed plugin before selecting a model.
 
 ```sh
-openclaw plugins install clawhub:@acedatacloud/openclaw-provider
+openclaw plugins install clawhub:@acedatacloud/openclaw-provider@2026.12.6-llm.1
 openclaw onboard --auth-choice acedatacloud-api-key
+openclaw plugins inspect acedatacloud --runtime --json
+openclaw models list --provider acedatacloud --all
 ```
 
-The command installs the version currently listed on ClawHub. For Gemini 4 Neon,
-the npm release can be installed and selected explicitly:
-
-```sh
-openclaw plugins install npm:@acedatacloud/openclaw-provider@2026.12.4
-openclaw models set acedatacloud/gemini-4-neon
-```
-
-The package is vendor maintained. Review the host's install prompts and the
-listing's security audit. Official publisher status and default bundling are
-separate OpenClaw decisions. On OpenClaw 2026.10.4, this community release can
-load with a `provenance-invalid` warning. Review the source and diagnostics with
-`openclaw plugins inspect acedatacloud --runtime --json`; installation does not
-grant official-publisher status or trusted-only host features.
-
-## Self-installed plugin and managed deployment
-
-The installation above adds this provider to an OpenClaw instance that you
-operate. It supplies the model catalog and optional media/search tools described
-in this package; allowlist only the tools that you need.
-
-An Ace Data Cloud managed OpenClaw deployment is a separate setup path. Its
-creation wizard can seed one platform chat model and an instance-specific
-credential into the native configuration. The pinned runtime does not install
-this provider package or its 119 optional tools automatically. Connect to that
-instance's native dashboard for chat; check its OpenClaw version and install the
-provider separately if you need these plugin capabilities. Redeployment preserves
-existing native settings. Deployment duration and model/API usage are billed
-separately.
-
-## Authentication and model selection
-
-For environment-based authentication, set `ACEDATA_API_KEY` or
-`ACEDATACLOUD_API_KEY` in the environment where OpenClaw runs. Non-interactive
-onboarding accepts `--acedata-api-key`; prefer the interactive prompt to avoid
-putting keys in shell history.
-
-Select a model and inspect the full available catalog:
+Onboarding accepts an Ace application key with access to your selected model. You can also set `ACEDATA_API_KEY` or `ACEDATACLOUD_API_KEY` in the OpenClaw process environment. The provider keeps an existing explicit model selection. A fresh configuration defaults to `acedatacloud/gpt-4.1-mini`.
 
 ```sh
 openclaw models set acedatacloud/gpt-4.1-mini
-openclaw models list --provider acedatacloud
 openclaw infer model run --model acedatacloud/gpt-4.1-mini --prompt "Reply with OPENCLAW_OK" --local
 ```
 
-Each model selects its documented API and base URL. Claude Opus/Sonnet 5.5 use
-Messages with Bearer authentication; Responses-only models use Responses. Other
-models use their family's Chat Completions endpoint. See [the supported
-catalog](model-catalog.md) for all 92 model IDs, capabilities, and reference costs.
-Image, video, and music generation are separate capabilities.
+The second command sends a billable model request. Model input, streaming, tool calling and reasoning settings depend on the selected model and protocol. A tool-capable model can request a tool allowed by your OpenClaw agent. The host executes it and sends the result back to the model. [Model catalog](model-catalog.md)
 
-```sh
-openclaw models set acedatacloud/gpt-6.1-sol
-openclaw models set acedatacloud/claude-sonnet-5-5
-openclaw models set acedatacloud/gemini-3.8-flash
-```
+## Migrate an existing chat package
 
-The default remains GPT-4.1 mini for new installations. Existing model selections
-are preserved. The model picker exposes only the selected model's supported
-reasoning controls; account access and balance still apply.
+Keep the old package and its credentials available while testing. Configure the unified provider with an Ace key scoped to the same service. A legacy per-family key environment variable is read by its original package. Register the intended key explicitly with the unified provider, particularly when different families use different applications or billing limits.
 
-## Optional web search
+| Existing provider | Unified model example | Migration check |
+|---|---|---|
+| `ace-gemini` | `acedatacloud/gemini-4-neon` | Exercise image input and a streamed tool call on a model that supports them. |
+| `ace-glm` | `acedatacloud/glm-5.3` | Verify the model's supported effort settings and the off switch on toggle-only models. |
+| `ace-kimi` | `acedatacloud/kimi-k3.1-pro` | Check model-specific thinking controls and continuation of tool results. |
+| `ace-openai` | `acedatacloud/gpt-4.1-mini` | Compare the actual Chat Completions or Responses route, tool history and accepted effort. |
+| `ace-claude` | `acedatacloud/claude-sonnet-4-6` | Compare Messages versus Chat Completions, authentication, replay and effort limits. |
+| `ace-deepseek` | `acedatacloud/deepseek-v4-flash` | Compare context length, output limit, tool support and reasoning history for the chosen model. |
 
-Your API key must allow Google Search. The plugin uses the shared Ace Data Cloud
-auth profile or the named environment variables by default. An explicit
-plugin-scoped search key can override it:
+Keep the same bare model ID when moving a workflow. For example, change `ace-glm/glm-5.3` to `acedatacloud/glm-5.3`. Test in a separate profile first. Check the response, a tool call and its follow-up, and the usage record in the intended Ace application. Update explicit model references in agents, defaults and allowlists. Retire the old package after the workflows using it pass. To roll back, select the original provider/model and its original auth profile.
 
-```json
-{
-  "plugins": {
-    "entries": {
-      "acedatacloud": {
-        "enabled": true,
-        "config": { "webSearch": { "apiKey": "YOUR_SEARCH_KEY" } }
-      }
-    }
-  }
-}
-```
+## Existing media or search workflows
 
-```sh
-openclaw infer web search --provider acedatacloud --query "OpenClaw" --limit 2 --json
-```
+The previously published combined release `2026.12.7` includes the `acedata_*` service tools. Pin that version while migrating any workflow that uses those tools, media provider IDs, or service credentials. The LLM-only build registers the chat provider and text catalog. Install the corresponding service plugin separately and verify its runtime ID, tool name, credentials and original-task lookup before upgrading. Face Transform still needs a standalone replacement. [Combined-release cookbook](https://github.com/AceDataCloud/ModelProviderOpenClaw/blob/v2026.12.7/docs/cookbook.md) · [Service packages](https://clawhub.ai/api/v1/packages/search?q=acedatacloud&family=code-plugin&limit=100)
 
-Search uses `/serp/google`, separately from the model base URL. If required, the
-plugin's `webSearch.baseUrl` overrides the search service origin; only set it to a
-service you trust with that search key. The shared model authentication profile is used when no search-specific key
-is configured; it must include search access.
-
-## Publishing and verification
-
-Build and inspect an exact tarball before submitting it to ClawHub. Include the
-public GitHub commit and package version, then wait for publication checks.
-After approval, verify `openclaw plugins search "Ace Data Cloud"`, install using
-the exact ClawHub package/version, onboard in isolated state, and run a model turn.
-Only then record a successful market-discovery milestone. Official publisher
-status and default bundling require separate OpenClaw decisions.
-
-## Short URL
-
-Allow `acedata_shorturl_create` in the agent tool policy. When a user requests a
-shareable short link, pass `{"content":"https://example.org/article","confirm":true}`
-and return `data.url`. A service-scoped key can be configured at
-`plugins.entries.acedatacloud.config.serviceCredentials.shorturl.apiKey`.
-Only send destinations suitable for sharing; do not send credentials, private
-links or confidential query parameters. The tool makes at most one creation
-request and does not retry automatically. If the result is uncertain, check
-request history before deciding whether to submit again.
-
-## Tripo 3D
-
-Call `acedata_tripo_generate` with a prompt, one image URL or ordered views. Use `acedata_tripo_retrieve` with the returned ID. When it succeeds, download the GLB from `data[0].model_url`. For an existing model, use the import, texture, convert, rig check, rig and retarget tools. Batch lookup preserves the requested order. Reuse an idempotency key and identical inputs when retrying a submission.
+A managed Ace OpenClaw instance can already have a model and instance credential configured by its creation wizard. Install this plugin in that instance only when you want to use its provider. Deployment duration and model usage are billed separately.

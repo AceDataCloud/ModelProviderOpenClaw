@@ -93,7 +93,7 @@ openclaw infer image generate --model ace-nano-banana/nano-banana-2-lite --promp
 - **任务 pending/失败**：保留 task/trace，查询原任务；不要重复生成，也不自行替换模型。
 - **使用平台托管实例**：创建向导默认初始化所选聊天模型与实例凭据，不自动安装本媒体插件。先确认实例版本/安装权限，再单独安装并授权本服务；部署时长与模型/API使用分别计费。
 
-[官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/nano-banana-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/OpenClawProvider/issues)
+[官方安装与完整指南](https://clawhub.ai/acedatacloud/plugins/nano-banana-openclaw) · [实时价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) · [问题反馈](https://github.com/AceDataCloud/ModelProviderOpenClaw/issues)
 
 ## 任务批量查询完整性
 

@@ -26,4 +26,4 @@ openclaw models list --provider ace-deepseek --all --json
 
 不要在提示词或截图中放入密钥。请求失败时先检查原始响应及用量记录再决定是否重试；插件不另加自动重试或模型替代。
 
-[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/deepseek-openclaw) · [DeepSeek API](https://platform.acedata.cloud/api/v1/services/deepseek/?lang=en) · [源码](https://github.com/AceDataCloud/OpenClawProvider)
+[ClawHub 条目](https://clawhub.ai/acedatacloud/plugins/deepseek-openclaw) · [DeepSeek API](https://platform.acedata.cloud/api/v1/services/deepseek/?lang=en) · [源码](https://github.com/AceDataCloud/ModelProviderOpenClaw)
