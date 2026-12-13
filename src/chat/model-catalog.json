@@ -1,6 +1,7 @@
 {
   "updatedAt": "2026-10-11",
   "catalogUrl": "https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat",
+  "excluded": {},
   "models": [
     {
       "id": "claude-3-5-haiku-20241022",
