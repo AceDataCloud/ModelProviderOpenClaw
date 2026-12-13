@@ -1,12 +1,7 @@
 {
   "updatedAt": "2026-10-11",
   "catalogUrl": "https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat",
-  "excluded": {
-    "gpt-4o-all": "Image-generation or combined image/chat product; not a standard agent text-inference model.",
-    "gpt-4o-image": "Image-generation or combined image/chat product; not a standard agent text-inference model.",
-    "gpt-5.1-all": "Image-generation or combined image/chat product; not a standard agent text-inference model.",
-    "gpt-5-all": "Image-generation or combined image/chat product; per-request billing is not representable as a text-token cost."
-  },
+  "excluded": {},
   "models": [
     {
       "id": "claude-3-5-haiku-20241022",

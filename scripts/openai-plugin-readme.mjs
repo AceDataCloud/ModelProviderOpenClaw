@@ -25,7 +25,7 @@ The provider can coexist with the Ace collection and other providers. Login pres
 
 The Responses protocol is used for ${responses}; the other IDs use Chat Completions. The selected model is never replaced with another model. The six free aliases use conservative 32768-token context and 4096-token output client limits, text input and no tools; their account quotas and capabilities may differ. The Chat Completions schema does not list \`reasoning_effort=none\`, so this provider does not send it. Model-specific tool and reasoning behavior depends on the selected model and account.
 
-Four catalog IDs with per-request image pricing (\`gpt-4o-all\`, \`gpt-4o-image\`, \`gpt-5-all\`, \`gpt-5.1-all\`) are not exposed as token-priced chat models here. GPT Image has its own independent plugin; these four IDs, embeddings, speech and realtime APIs require separate integration and validation.
+Use the separate GPT Image plugin for image generation.
 
 Prompts, image inputs and tool messages are sent to \`api.acedata.cloud\`. Inference may consume Ace Credits; check [current prices and balance](${pricing}) before use. The host's USD token-cost metadata is an estimate based on the 40 Credits / $7 package, including documented context tiers where available. Your package, discount, cache behavior and usage can differ. Free aliases have zero API cost under the current rule but remain subject to availability and quotas. Installation or model listing is not proof of completed or billed inference.
 
@@ -57,7 +57,7 @@ openclaw models list --provider ${def.id} --all --json
 
 ${responses} 使用 Responses，其余使用 Chat Completions；不会替换所选型号。六个免费别名采用保守的 32768 token 上下文和 4096 token 输出客户端上限，仅声明文本输入、不启用工具；实际配额和能力以账户为准。Chat Completions 当前合同未列出 \`reasoning_effort=none\`，本插件不会发送该值。具体工具及思考行为取决于型号和账户。
 
-公开目录中四个按请求计费的图片型号（\`gpt-4o-all\`、\`gpt-4o-image\`、\`gpt-5-all\`、\`gpt-5.1-all\`）不在此处作为 token 计费聊天模型展示。GPT Image 有独立插件；这四个 ID、Embeddings、语音及实时接口需单独接入和验证。
+图片生成请使用独立的 GPT Image 插件。
 
 提示词、图片输入和工具消息会发送至 \`api.acedata.cloud\`。推理可能消耗 Ace Credits，使用前请核对[当前价格与余额](${pricing})。宿主的美元 token 成本按 40 Credits / 7 美元套餐估算，并在有合同依据时包含上下文分档；实际套餐、折扣、缓存行为和用量可能不同。免费别名按当前规则 API 成本为零，但仍受可用性和配额限制。安装或模型列表不能证明真实推理与扣费成功。
 
