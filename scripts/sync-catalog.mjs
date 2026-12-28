@@ -39,6 +39,9 @@ const models = source.models.map(({ source: evidence, ...model }) => {
     if (!Number.isFinite(model.cost[key]) || model.cost[key] < 0)
       throw new Error(`Invalid ${key} price: ${model.id}`);
   }
+  // New models can rely on online protocol discovery. Only offline overrides
+  // need an explicit input field in the reviewed package snapshot.
+  if (model.input === undefined) model.input = ["text"];
   if (model.input.some((value) => !["text", "image"].includes(value)))
     throw new Error(`Unsupported input: ${model.id}`);
   return model;
