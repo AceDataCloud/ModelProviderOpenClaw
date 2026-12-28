@@ -55,6 +55,17 @@ describe("reviewed chat catalog", () => {
     }
   });
 
+  it.each(["claude-opus-5-6", "claude-sonnet-5-6"])(
+    "routes %s with verified image input through Messages",
+    (id) => {
+      expect(listAcedataChatModels().find((model) => model.id === id)).toMatchObject({
+        api: "anthropic-messages",
+        baseUrl: "https://api.acedata.cloud",
+        input: ["text", "image"],
+      });
+    },
+  );
+
   it("does not copy vision or reasoning effort onto every model", () => {
     const models = listAcedataChatModels();
     expect(models.find((row) => row.id === "gpt-4.1-mini")?.input).toEqual([

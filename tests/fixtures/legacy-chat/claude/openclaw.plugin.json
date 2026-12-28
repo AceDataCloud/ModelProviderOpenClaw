@@ -685,6 +685,35 @@
             }
           },
           {
+            "id": "claude-opus-5-6",
+            "name": "Claude Opus 5.6",
+            "api": "anthropic-messages",
+            "baseUrl": "https://api.acedata.cloud",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 1.47173145,
+              "output": 7.35865725,
+              "cacheRead": 0.073586625,
+              "cacheWrite": 1.839664225
+            },
+            "compat": {
+              "supportsEagerToolInputStreaming": false,
+              "supportsLongCacheRetention": false
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "off": "low"
+            }
+          },
+          {
             "id": "claude-sonnet-4-20250514",
             "name": "Claude Sonnet 4",
             "api": "openai-completions",
@@ -864,6 +893,35 @@
               "high": "high",
               "xhigh": "xhigh",
               "max": "max",
+              "off": "low"
+            }
+          },
+          {
+            "id": "claude-sonnet-5-6",
+            "name": "Claude Sonnet 5.6",
+            "api": "anthropic-messages",
+            "baseUrl": "https://api.acedata.cloud",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32768,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 0.735865725,
+              "output": 3.679328625,
+              "cacheRead": 0.036793225,
+              "cacheWrite": 0.9198322
+            },
+            "compat": {
+              "supportsEagerToolInputStreaming": false,
+              "supportsLongCacheRetention": false
+            },
+            "thinkingLevelMap": {
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
               "off": "low"
             }
           }

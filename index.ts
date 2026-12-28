@@ -8,6 +8,7 @@ import type {
 } from "openclaw/plugin-sdk/plugin-entry";
 import { ACEDATA_PROVIDER_ID } from "./src/constants.js";
 import { buildAcedataChatProvider } from "./src/chat/provider-catalog.js";
+import { modelInput, readImageInputs } from "./src/chat/image-input.js";
 import { wrapKimiStream } from "./src/chat/kimi-stream.js";
 import { GENERATED_CHAT_MODELS } from "./src/chat/generated-catalog.js";
 import {
@@ -31,12 +32,13 @@ function stripAcedataProviderPrefix(modelId: string): string {
 
 function resolveDynamicChatModel(
   ctx: ProviderResolveDynamicModelContext,
+  inputs?: ReadonlyMap<string, boolean>,
 ): ProviderRuntimeModel | undefined {
   const bareId = stripAcedataProviderPrefix(ctx.modelId);
   const known = GENERATED_CHAT_MODELS.find((model) => model.id === bareId);
   if (!known) return undefined;
   const { reasoningEfforts, thinkingToggle, ...model } = known;
-  return { ...model, provider: ACEDATA_PROVIDER_ID };
+  return { ...model, input: modelInput(model, inputs), provider: ACEDATA_PROVIDER_ID };
 }
 
 function wrapModelStream(ctx: ProviderWrapStreamFnContext) {
@@ -50,6 +52,7 @@ const plugin: OpenClawPluginDefinition = definePluginEntry({
   name: "Ace Data Cloud Provider",
   description: "Unified Ace Data Cloud LLM provider for OpenClaw with API key authentication, streaming, and model tool calling.",
   register(api) {
+    let inputs: ReadonlyMap<string, boolean> | undefined;
     api.registerProvider({
       id: ACEDATA_PROVIDER_ID,
       label: "Ace Data Cloud",
@@ -84,11 +87,13 @@ const plugin: OpenClawPluginDefinition = definePluginEntry({
         run: async (ctx) => {
           const apiKey = ctx.resolveProviderApiKey(ACEDATA_PROVIDER_ID).apiKey;
           if (!apiKey) {
+            inputs = undefined;
             return null;
           }
+          inputs = await readImageInputs();
           return {
             provider: {
-              ...buildAcedataChatProvider(),
+              ...buildAcedataChatProvider(inputs),
               apiKey,
             },
           };
@@ -100,7 +105,7 @@ const plugin: OpenClawPluginDefinition = definePluginEntry({
           provider: buildAcedataChatProvider(),
         }),
       },
-      resolveDynamicModel: (ctx) => resolveDynamicChatModel(ctx),
+      resolveDynamicModel: (ctx) => resolveDynamicChatModel(ctx, inputs),
       resolveThinkingProfile: resolveAcedataThinkingProfile,
       wrapStreamFn: wrapModelStream,
       wrapSimpleCompletionStreamFn: wrapModelStream,
