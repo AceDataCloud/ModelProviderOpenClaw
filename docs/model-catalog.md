@@ -1,6 +1,6 @@
 # Supported model catalog
 
-The current source catalog contains **112 model entries** across seven families, including six documented free-tier aliases and retained legacy entries. The published collection version may contain an earlier catalog. Membership is derived from the [Ace Data Cloud directory](https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat) and bound API contracts; models are not restricted to the subset used for smoke tests.
+The current source catalog contains **114 model entries** across seven families, including six documented free-tier aliases and retained legacy entries. The published collection version may contain an earlier catalog. Membership is derived from the [Ace Data Cloud directory](https://platform.acedata.cloud/api/v1/models/catalog/?modality=chat) and bound API contracts; models are not restricted to the subset used for smoke tests.
 
 Each request preserves the selected public model ID. The plugin does not add fallback or substitute models. Unknown IDs are not assigned invented capabilities. Runtime discovery also contains embeddings, image models and retired entries; those do not become chat models.
 
@@ -12,11 +12,16 @@ The provider ships a reviewed snapshot of the [Ace chat model directory](https:/
 | ---------------- | -----: | ------------------------------------------------------------------ |
 | Chat Completions |    101 | `/openai`, `/v1`, `/gemini`, `/grok`, `/deepseek`, `/kimi`, `/glm` |
 | Responses        |      8 | `/openai/responses`                                                |
-| Messages         |      3 | `/v1/messages`, with explicit Bearer authentication                |
+| Messages         |      5 | `/v1/messages`, with explicit Bearer authentication                |
 
 Input and reasoning metadata are model-specific. Image input is advertised only when both the model definition and the current public Ace Data Cloud catalog support it. Native PDF/audio/video input is not copied onto Chat Completions models. Reasoning levels and toggles use the selected host protocol; toggle-only hosts do not receive an unsupported `reasoning_effort`.
 
 Context/output limits use the reviewed public model definitions from [Models.dev](https://github.com/anomalyco/models.dev/tree/dev/models). The entries `gpt-4`, `gpt-4o`, `gemini-2.5-flash-lite`, and `gemini-3.5-flash-lite` use conservative plugin budgets. Native model capacities do not by themselves establish the limits of this host and route. Account access, service limits, and upstream availability may impose additional limits.
+
+Claude Opus 5.6 and Sonnet 5.6 accept text and image input through Messages.
+The plugin budgets 32,768 context tokens and 8,192 output tokens for each.
+These conservative client limits use observed successful platform requests.
+The reference cost uses the same 40-credit package as the other Claude entries.
 
 ## Model list
 
@@ -40,11 +45,13 @@ Context/output limits use the reviewed public model definitions from [Models.dev
 | `claude-opus-4-8` | openai-completions | yes | low, medium, high, xhigh, max |
 | `claude-opus-5` | openai-completions | yes | low, medium, high, xhigh, max |
 | `claude-opus-5-5` | anthropic-messages | yes | low, medium, high, xhigh, max |
+| `claude-opus-5-6` | anthropic-messages | yes | low, medium, high |
 | `claude-sonnet-4-20250514` | openai-completions | yes | low, medium, high |
 | `claude-sonnet-4-5-20250929` | openai-completions | yes | low, medium, high |
 | `claude-sonnet-4-6` | openai-completions | yes | low, medium, high, max |
 | `claude-sonnet-5` | openai-completions | yes | low, medium, high, xhigh, max |
 | `claude-sonnet-5-5` | anthropic-messages | yes | low, medium, high, xhigh, max |
+| `claude-sonnet-5-6` | anthropic-messages | yes | low, medium, high |
 | `deepseek-r1` | openai-completions | no | model-managed |
 | `deepseek-r1-0528` | openai-completions | no | model-managed |
 | `deepseek-v3` | openai-completions | no | — |
